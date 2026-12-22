@@ -3,142 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EnotSkin — Апгрейдер и Донат</title>
+<title>EnotSkin — Апгрейдер и Магазин</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
-  body { background: #0b0d13; color: #fff; padding-bottom: 75px; }
-  header { background: #141824; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #23293a; }
-  .logo { font-weight: 900; font-size: 20px; } .logo span { color: #facc15; }
-  .bal { background: #0b0d13; padding: 6px 12px; border-radius: 10px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
-  .btn-y { background: #facc15; color: #000; border: none; padding: 8px 14px; border-radius: 10px; font-weight: 800; cursor: pointer; }
-  .box { max-width: 600px; margin: 16px auto; padding: 16px; background: #141824; border-radius: 18px; border: 1px solid #23293a; text-align: center; }
-  .sec { display: none; } .sec.active { display: block; }
-  .wheel { width: 170px; height: 170px; border-radius: 50%; border: 8px solid #8b5cf6; margin: 16px auto; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .wheel b { font-size: 32px; color: #facc15; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-  .card { background: #0b0d13; padding: 12px; border-radius: 12px; border: 1px solid #23293a; }
-  .tabs { display: flex; gap: 6px; overflow-x: auto; justify-content: center; margin-bottom: 10px; }
-  .tab { background: #0b0d13; color: #94a3b8; border: 1px solid #23293a; padding: 8px 12px; border-radius: 10px; font-weight: 700; cursor: pointer; }
-  .tab.active { background: #facc15; color: #000; }
-  input { width: 100%; padding: 10px; margin: 8px 0; border-radius: 10px; border: 1px solid #23293a; background: #0b0d13; color: #fff; text-align: center; font-size: 16px; }
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: #141824; border-top: 1px solid #23293a; display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 0; }
-  nav button { background: none; border: none; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer; }
-  nav button.active { color: #facc15; }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; padding: 16px; z-index: 99; }
-  .modal.open { display: flex; }
-  a.tg { display: inline-block; background: #229ED9; color: #fff; padding: 10px 16px; border-radius: 10px; text-decoration: none; font-weight: 700; margin-top: 10px; }
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
+body{background:#0b0d13;color:#fff;padding-bottom:80px}
+header{background:#141824;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #23293a}
+.logo{font-weight:900;font-size:20px}.logo span{color:#facc15}
+.bal{background:#0b0d13;padding:6px 12px;border-radius:10px;font-weight:700;display:flex;gap:8px;align-items:center}
+.btn-y{background:#facc15;color:#000;border:none;padding:8px 14px;border-radius:10px;font-weight:800;cursor:pointer}
+.box{max-width:720px;margin:14px auto;padding:16px;background:#141824;border-radius:18px;border:1px solid #23293a;text-align:center}
+.sec{display:none}.sec.active{display:block}
+.upg-arena{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:14px 0}
+@media(max-width:520px){.upg-arena{grid-template-columns:1fr}}
+.slot-box{background:#0b0d13;border:1px dashed #334155;border-radius:14px;padding:14px 10px;min-height:110px;display:flex;flex-direction:column;justify-content:center}
+.slot-lbl{font-size:11px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px}
+.slot-item{font-size:16px;font-weight:800;color:#facc15}
+.slot-price{font-size:13px;color:#cbd5e1;margin-top:4px}
+.wheel-wrap{position:relative;width:164px;height:164px;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.wheel{width:156px;height:156px;border-radius:50%;background:conic-gradient(#22c55e 0% 0%,#334155 0% 100%);display:flex;align-items:center;justify-content:center;box-shadow:0 0 24px rgba(0,0,0,.6)}
+.wheel-inner{width:118px;height:118px;border-radius:50%;background:#141824;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.wheel-inner b{font-size:26px;color:#facc15}
+.arrow-orbit{position:absolute;inset:0;transition:transform 3s cubic-bezier(.12,.85,.2,1);z-index:5;pointer-events:none}
+.arrow-head{position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid #facc15;filter:drop-shadow(0 0 6px #facc15)}
+.pick-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;text-align:left}
+.pick-list{background:#0b0d13;border:1px solid #23293a;border-radius:12px;padding:10px;max-height:230px;overflow-y:auto}
+.pick-title{font-size:12px;font-weight:800;color:#94a3b8;margin-bottom:8px;text-align:center}
+.p-item{background:#141824;border:1px solid #23293a;padding:8px;border-radius:8px;margin-bottom:6px;cursor:pointer;display:flex;justify-content:space-between;font-size:12px;gap:4px}
+.p-item.sel{border-color:#facc15;background:#1e2230}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.card{background:#0b0d13;padding:12px;border-radius:12px;border:1px solid #23293a}
+.tabs{display:flex;gap:6px;overflow-x:auto;justify-content:center;margin-bottom:10px}
+.tab{background:#0b0d13;color:#94a3b8;border:1px solid #23293a;padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+.tab.active{background:#facc15;color:#000}
+input{width:100%;padding:10px;margin:8px 0;border-radius:10px;border:1px solid #23293a;background:#0b0d13;color:#fff;text-align:center;font-size:16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#141824;border-top:1px solid #23293a;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0;z-index:40}
+nav button{background:none;border:none;color:#94a3b8;font-weight:700;font-size:12px;cursor:pointer}
+nav button.active{color:#facc15}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:16px;z-index:99}
+.modal.open{display:flex}
+a.tg{display:inline-block;background:#229ED9;color:#fff;padding:10px 16px;border-radius:10px;text-decoration:none;font-weight:700;margin-top:10px}
 </style>
 </head>
 <body>
-
 <header>
   <div class="logo">🦝 ENOT<span>SKIN</span></div>
-  <div class="bal"><span id="b">100</span> ₽ <button class="btn-y" onclick="pay('Пополнение баланса СБП', 0)">+ СБП</button></div>
+  <div class="bal"><span id="b">250</span> ₽ <button class="btn-y" onclick="pay('Пополнение баланса СБП',0)">+ СБП</button></div>
 </header>
-
 <div id="s1" class="box sec active">
   <h2>⚡ Апгрейдер EnotSkin</h2>
-  <div class="wheel"><b id="ch">50%</b><small>Шанс</small></div>
-  <div class="tabs">
-    <button class="tab" onclick="sc(25, 3.8, this)">25% (x3.8)</button>
-    <button class="tab active" onclick="sc(50, 1.9, this)">50% (x1.9)</button>
-    <button class="tab" onclick="sc(75, 1.25, this)">75% (x1.25)</button>
+  <p style="font-size:12px;color:#94a3b8;margin-top:4px">Зелёная зона — победа | Серая зона — проигрыш</p>
+  <div class="upg-arena">
+    <div class="slot-box"><div class="slot-lbl">Твой предмет</div><div class="slot-item" id="left-name">Не выбран</div><div class="slot-price" id="left-price">0 ₽</div></div>
+    <div class="wheel-wrap"><div class="arrow-orbit" id="arrow"><div class="arrow-head"></div></div><div class="wheel" id="wheel"><div class="wheel-inner"><b id="ch">0%</b><small style="color:#94a3b8;font-size:11px">ШАНС</small></div></div></div>
+    <div class="slot-box"><div class="slot-lbl">Желаемый предмет</div><div class="slot-item" id="right-name">Не выбран</div><div class="slot-price" id="right-price">0 ₽</div></div>
   </div>
-  <input type="number" id="bet" value="50" min="10">
-  <button class="btn-y" style="width:100%; padding:14px; font-size:16px;" onclick="spin()">КРУТИТЬ АПГРЕЙД</button>
-  <p id="msg" style="margin-top:12px; font-weight:700;"></p>
+  <button class="btn-y" style="width:100%;padding:14px;font-size:16px" onclick="spin()">КРУТИТЬ АПГРЕЙД</button>
+  <p id="msg" style="margin-top:10px;font-weight:700;min-height:20px"></p>
+  <div class="pick-cols">
+    <div class="pick-list"><div class="pick-title">🎒 Твой инвентарь</div><div id="my-inv-pick"></div></div>
+    <div class="pick-list"><div class="pick-title">🎯 Желаемый предмет</div><div id="target-pick"></div></div>
+  </div>
 </div>
-
 <div id="s2" class="box sec">
-  <h2>🛒 Магазин доната</h2>
-  <div class="tabs" style="margin-top:10px;">
-    <button class="tab active" onclick="fg('pubg', this)">PUBG</button>
-    <button class="tab" onclick="fg('roblox', this)">Roblox</button>
-    <button class="tab" onclick="fg('standoff', this)">Standoff 2</button>
-    <button class="tab" onclick="fg('cs2', this)">CS2</button>
+  <h2>🛒 Магазин предметов и доната</h2>
+  <div class="tabs" style="margin-top:10px">
+    <button class="tab active" onclick="fg('pubg',this)">PUBG</button>
+    <button class="tab" onclick="fg('standoff',this)">Standoff 2</button>
+    <button class="tab" onclick="fg('cs2',this)">CS2</button>
   </div>
   <div class="grid" id="grid"></div>
 </div>
-
 <div id="s3" class="box sec">
   <h2>🎒 Инвентарь и вывод</h2>
-  <div id="inv" style="margin-top:12px; color:#94a3b8;">Пока пусто. Выиграй в апгрейдере!</div>
+  <div id="inv" style="margin-top:12px"></div>
 </div>
-
 <div id="s4" class="box sec">
-  <h2>🦝 Поддержка и реклама</h2>
-  <p style="color:#94a3b8; margin-top:8px;">Выдача доната по ID, вопросы по СБП и сотрудничество для блогеров:</p>
+  <h2>🦝 Поддержка и сотрудничество</h2>
+  <p style="color:#94a3b8;margin-top:8px">Выдача призов по ID, вопросы по оплате СБП и реклама:</p>
   <a class="tg" href="https://t.me" target="_blank">Написать @enotskin_support</a>
 </div>
-
 <nav>
-  <button class="active" onclick="go('s1', this)">⚡ Апгрейд</button>
-  <button onclick="go('s2', this)">🛒 Донат</button>
-  <button onclick="go('s3', this)">🎒 Вывод</button>
-  <button onclick="go('s4', this)">💬 Инфо</button>
+  <button class="active" onclick="go('s1',this)">⚡ Апгрейд</button>
+  <button onclick="go('s2',this)">🛒 Магазин</button>
+  <button onclick="go('s3',this)">🎒 Инвентарь</button>
+  <button onclick="go('s4',this)">💬 Инфо</button>
 </nav>
-
 <div id="m" class="modal">
-  <div class="box" style="width:100%; max-width:340px;">
+  <div class="box" style="width:100%;max-width:340px">
     <h3 id="mt">Оплата СБП</h3>
-    <p id="mp" style="margin:6px 0; color:#facc15; font-weight:800;"></p>
+    <p id="mp" style="margin:6px 0;color:#facc15;font-weight:800"></p>
+    <p id="mhint" style="font-size:12px;color:#94a3b8;margin-bottom:6px">Данные заказа скопируются — вставь их в комментарий при оплате!</p>
     <input type="number" id="sum-input" placeholder="Введи сумму в ₽ (например, 300)">
-    <input type="text" id="pid" placeholder="Введи Player ID / Ник / Трейд">
-    <a class="btn-y" style="display:block; text-decoration:none; padding:12px; margin-top:6px;" href="https://t.me" target="_blank">Оплатить по СБП</a>
-    <button onclick="document.getElementById('m').classList.remove('open')" style="background:none; border:none; color:#94a3b8; margin-top:12px;">Закрыть</button>
+    <input type="text" id="pid" placeholder="Введи Player ID / Ник / Trade URL">
+    <button class="btn-y" id="pay-btn" style="width:100%;padding:12px;margin-top:6px" onclick="sendOrder()">Оплатить по СБП</button>
+    <button onclick="document.getElementById('m').classList.remove('open')" style="background:none;border:none;color:#94a3b8;margin-top:12px">Закрыть</button>
   </div>
 </div>
-
 <script>
-let bal = 100, chance = 50, mult = 1.9, inv = [];
-const items = [
-  {g:'pubg', n:'60 UC', p:89}, {g:'pubg', n:'325 UC', p:449}, {g:'pubg', n:'660 UC', p:890}, {g:'pubg', n:'Royale Pass', p:950},
-  {g:'roblox', n:'80 Robux', p:110}, {g:'roblox', n:'400 Robux', p:490}, {g:'roblox', n:'800 Robux', p:950}, {g:'roblox', n:'1700 Robux', p:1990},
-  {g:'standoff', n:'100 Голды', p:115}, {g:'standoff', n:'500 Голды', p:540}, {g:'standoff', n:'1000 Голды', p:1050}, {g:'standoff', n:'Кейс Ножей', p:1490},
-  {g:'cs2', n:'AK-47 Скин', p:390}, {g:'cs2', n:'AWP Скин', p:650}, {g:'cs2', n:'Ключ CS2', p:240}, {g:'cs2', n:'Нож Рандом', p:4990}
-];
-function go(id, el) {
-  document.querySelectorAll('.sec').forEach(x => x.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('nav button').forEach(x => x.classList.remove('active'));
-  el.classList.add('active');
-}
-function sc(c, m, el) {
-  chance = c; mult = m; document.getElementById('ch').innerText = c + '%';
-  document.querySelectorAll('#s1 .tab').forEach(x => x.classList.remove('active')); el.classList.add('active');
-}
-function spin() {
-  let bet = Number(document.getElementById('bet').value);
-  let msg = document.getElementById('msg');
-  if (bet < 10 || bet > bal) { msg.style.color = '#ef4444'; msg.innerText = 'Мало средств!'; return; }
-  bal -= bet;
-  if (Math.random() * 100 <= chance) {
-    let win = Math.round(bet * mult); bal += win; inv.push('Приз ' + win + ' ₽');
-    document.getElementById('inv').innerHTML = inv.map(i => `<div class="card" style="margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;"><span>${i}</span><button class="btn-y" onclick="pay('Вывод: ${i}', -1)">Вывести</button></div>`).join('');
-    msg.style.color = '#22c55e'; msg.innerText = '🎉 Победа: +' + win + ' ₽!';
-  } else { msg.style.color = '#ef4444'; msg.innerText = '❌ Не повезло!'; }
-  document.getElementById('b').innerText = bal;
-}
-function fg(g, el) {
-  document.querySelectorAll('#s2 .tab').forEach(x => x.classList.remove('active')); el.classList.add('active');
-  document.getElementById('grid').innerHTML = items.filter(x => x.g === g).map(x => `<div class="card"><b>${x.n}</b><p style="color:#facc15; margin:8px 0; font-weight:800;">${x.p} ₽</p><button class="btn-y" style="width:100%;" onclick="pay('${x.n}', ${x.p})">Купить СБП</button></div>`).join('');
-}
-function pay(t, p) {
-  document.getElementById('mt').innerText = t;
-  let sInput = document.getElementById('sum-input');
-  if (p === 0) {
-    document.getElementById('mp').innerText = 'Введи любую сумму пополнения';
-    sInput.style.display = 'block'; sInput.value = '';
-  } else if (p > 0) {
-    document.getElementById('mp').innerText = 'К оплате: ' + p + ' ₽';
-    sInput.style.display = 'none';
-  } else {
-    document.getElementById('mp').innerText = 'Укажи ID для вывода приза';
-    sInput.style.display = 'none';
-  }
-  document.getElementById('m').classList.add('open');
-}
-fg('pubg', document.querySelector('#s2 .tab'));
-</script>
-</body>
-</html>
+const PAY_URL="https://donationalerts.com",TG_USER="enotskin_support";
+let curOrder={title:"",price:0},myItems=[{id:1,n:'60 UC (PUBG)',p:109},{id:2,n:'100 Голды (SO2)',p:145},{id:3,n:'Ключ кейса CS2',p:299}],selLeft=null,selRight=null,chance=0,deg=0,spinning=false;
+const targets=[{n:'325 UC (PUBG)',p:549},{n:'660 UC (PUBG)',p:1090},{n:'Royale Pass (PUBG)',p:1150},{n:'1800 UC (PUBG)',p:2790},{n:'500 Голды (SO2)',p:659},{n:'1000 Голды (SO2)',p:1290},{n:'Кейс Ножей (SO2)',p:1790},{n:'M9 Bayonet (SO2)',p:4490},{n:'AK-47 | Скин (CS2)',p:479},{n:'AWP | Скин (CS2)',p:799},{n:'Перчатки (CS2)',p:3990},{n:'Нож Рандом (CS2)',p:5990}];
+const shopItems=[{g:'pubg',n:'60 UC',p:109},{g:'pubg',n:'325 UC',p:549},{g:'pubg',n:'660 UC',p:1090},{g:'pubg',n:'Royale Pass',p:1150},{g:'pubg',n:'1800 UC',p:2790},{g:'pubg',n:'3850 UC',p:5490},{g:'standoff',n:'100 Голды',p:145},{g:'standoff',n:'500 Голды',p:659},{g:'standoff',n:'1000 Голды',p:1290},{g:'standoff',n:'Кейс Ножей',p:1790},{g:'standoff',n:'3000 Голды',p:3690},{g:'standoff',n:'M9 Bayonet',p:4490},{g:'cs2',n:'Ключ кейса CS2',p:299},{g:'cs2',n:'AK-47 | Скин',p:479},{g:'cs2',n:'AWP | Скин',p:799},{g:'cs2',n:'M4A1-S | Скин',p:990},{g:'cs2',n:'Перчатки CS2',p:3990},{g:'cs2',n:'Нож Рандом CS2',p:5990}];
+function makeRow(n,p,s,fn){const r=document.createElement('div');r.className=s?'p-item sel':'p-item';const sp=document.createElement('span');sp.textContent=n;const b=document.createElement('b');b.textContent=p+' ₽';r.appendChild(sp);r.appendChild(b);r.onclick=fn;return r}
+function render(){const l=document.getElementById('my-inv-pick');l.innerHTML='';if(!myItems.length)l.textContent='Инвентарь пуст';else myItems.forEach((x,i)=>l.appendChild(makeRow(x.n,x.p,selLeft&&selLeft.id===x.id,()=>pickL(i))));const r=document.getElementById('target-pick');r.innerHTML='';targets.forEach((t,i)=>r.appendChild(makeRow(t.n,t.p,selRight&&selRight.n===t.n,()=>pickR(i))));const iv=document.getElementById('inv');iv.innerHTML='';if(!myItems.length)iv.textContent='Пока нет предметов';else myItems.forEach(it=>{const c=document.createElement('div');c.className='card';c.style.cssText='margin-bottom:8px;display:flex;justify-content:space-between;align-items:center';const lb=document.createElement('span');lb.textContent=it.n+' ('+it.p+' ₽)';const bt=document.createElement('button');bt.className='btn-y';bt.textContent='Вывести';bt.onclick=()=>pay('Вывод: '+it.n,-1);c.appendChild(lb);c.appendChild(bt);iv.appendChild(c)})}
