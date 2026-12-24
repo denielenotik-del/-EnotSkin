@@ -11,7 +11,6 @@
       --panel-light: #22262f;
       --border: #2c313c;
       --accent: #f5b915;
-      --accent-dark: #d49c06;
       --green: #10b981;
       --red: #ef4444;
       --text: #f3f4f6;
@@ -244,7 +243,7 @@
       border: 1px dashed var(--border);
       border-radius: 14px;
       padding: 12px 10px;
-      min-height: 128px;
+      min-height: 136px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -340,15 +339,23 @@
       height: 3px;
       width: 36px;
       border-radius: 3px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
-    .skin-svg-wrap {
-      height: 68px;
+    .skin-img-wrap {
+      height: 84px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 4px 0;
+      margin: 2px 0;
+      position: relative;
+    }
+
+    .skin-img {
+      max-width: 100%;
+      max-height: 82px;
+      object-fit: contain;
+      display: block;
     }
 
     .skin-name {
@@ -479,7 +486,6 @@
       font-size: 13px;
     }
 
-    /* ПОПОЛНЕНИЕ */
     .topup-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -768,7 +774,7 @@
   <section id="page-shop" class="page">
     <div class="section-head">
       <h2>Магазин скинов CS2</h2>
-      <span>До 1 000 $</span>
+      <span id="shopCountBadge">16 скинов • до 1 000 $</span>
     </div>
     <div class="skins-grid" id="shopGrid"></div>
   </section>
@@ -898,55 +904,43 @@
   </div>
 
   <script>
-    function renderWeaponSVG(type, c1, c2) {
-      if (type === 'knife') {
-        return `<svg width="110" height="54" viewBox="0 0 120 60">
-          <path d="M12 36 L44 30 L48 38 L15 44 Z" fill="#27272a" stroke="#52525b" stroke-width="1.5"/>
-          <path d="M46 31 Q82 14 112 22 Q92 38 48 37 Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>
-          <path d="M55 31 L95 23" stroke="${c2}" stroke-width="2" opacity="0.7"/>
-        </svg>`;
-      }
-      if (type === 'awp') {
-        return `<svg width="120" height="56" viewBox="0 0 130 60">
-          <rect x="6" y="28" width="28" height="11" rx="2" fill="${c2}"/>
-          <rect x="30" y="26" width="52" height="9" rx="2" fill="${c1}"/>
-          <rect x="82" y="28" width="42" height="3.5" fill="#71717a"/>
-          <rect x="44" y="17" width="26" height="6" rx="2" fill="#18181b" stroke="${c1}" stroke-width="1.2"/>
-          <rect x="52" y="35" width="9" height="11" fill="#27272a"/>
-        </svg>`;
-      }
-      if (type === 'rifle') {
-        return `<svg width="116" height="56" viewBox="0 0 124 60">
-          <path d="M8 31 L30 27 L32 37 L10 42 Z" fill="${c2}"/>
-          <rect x="30" y="26" width="50" height="9" rx="2" fill="${c1}"/>
-          <rect x="80" y="28" width="36" height="4" fill="#71717a"/>
-          <path d="M54 35 L63 35 L67 49 L57 49 Z" fill="${c2}"/>
-        </svg>`;
-      }
-      return `<svg width="96" height="54" viewBox="0 0 100 60">
-        <rect x="24" y="20" width="52" height="12" rx="3" fill="${c1}"/>
-        <rect x="76" y="22" width="12" height="5" fill="#71717a"/>
-        <path d="M26 32 L38 32 L34 48 L22 48 Z" fill="${c2}"/>
-      </svg>`;
-    }
+    const IMG_CDN = "https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/econ/default_generated/";
 
     const SHOP_SKINS = [
-      { id: 's1', name: 'P250 | Sand Dune', wear: 'После полевых', price: 25, color: '#94a3b8', type: 'pistol', c1: '#c2b280', c2: '#786c4a' },
-      { id: 's2', name: 'Glock-18 | Oxide Blaze', wear: 'Немного поношенное', price: 60, color: '#3b82f6', type: 'pistol', c1: '#475569', c2: '#f97316' },
-      { id: 's3', name: 'USP-S | Ticket to Hell', wear: 'Прямо с завода', price: 120, color: '#8b5cf6', type: 'pistol', c1: '#18181b', c2: '#f8fafc' },
-      { id: 's4', name: 'AK-47 | Slate', wear: 'Немного поношенное', price: 210, color: '#8b5cf6', type: 'rifle', c1: '#27272a', c2: '#09090b' },
-      { id: 's5', name: 'AWP | Atheris', wear: 'После полевых', price: 340, color: '#8b5cf6', type: 'awp', c1: '#0f172a', c2: '#10b981' },
-      { id: 's6', name: 'M4A4 | Desolate Space', wear: 'Немного поношенное', price: 490, color: '#ec4899', type: 'rifle', c1: '#1e1b4b', c2: '#38bdf8' },
-      { id: 's7', name: 'Desert Eagle | Printstream', wear: 'После полевых', price: 720, color: '#ef4444', type: 'pistol', c1: '#f8fafc', c2: '#18181b' },
-      { id: 's8', name: 'AWP | Fever Dream', wear: 'Прямо с завода', price: 950, color: '#ef4444', type: 'awp', c1: '#18181b', c2: '#ec4899' }
+      { id: 's1', name: 'USP-S | Forest Leaves', wear: 'После полевых', price: 20, color: '#94a3b8', img: IMG_CDN + 'weapon_usp_silencer_sp_leaves_light_png.png' },
+      { id: 's2', name: 'AK-47 | Safari Mesh', wear: 'После полевых', price: 45, color: '#94a3b8', img: IMG_CDN + 'weapon_ak47_sp_mesh_tan_light_png.png' },
+      { id: 's3', name: 'P250 | Sand Dune', wear: 'Прямо с завода', price: 65, color: '#94a3b8', img: IMG_CDN + 'weapon_p250_so_sand_light_png.png' },
+      { id: 's4', name: 'Glock-18 | Oxide Blaze', wear: 'Немного поношенное', price: 95, color: '#3b82f6', img: IMG_CDN + 'weapon_glock_aa_vertigo_light_png.png' },
+      { id: 's5', name: 'SSG 08 | Abyss', wear: 'После полевых', price: 130, color: '#3b82f6', img: IMG_CDN + 'weapon_ssg08_aq_leviathan_light_png.png' },
+      { id: 's6', name: 'Desert Eagle | Bronze Deco', wear: 'Прямо с завода', price: 165, color: '#3b82f6', img: IMG_CDN + 'weapon_deagle_am_bronze_sparkle_light_png.png' },
+      { id: 's7', name: 'USP-S | Ticket to Hell', wear: 'Немного поношенное', price: 210, color: '#8b5cf6', img: IMG_CDN + 'weapon_usp_silencer_cu_usp_krokos_light_png.png' },
+      { id: 's8', name: 'M4A1-S | Night Terror', wear: 'После полевых', price: 260, color: '#8b5cf6', img: IMG_CDN + 'weapon_m4a1_silencer_cu_m4a1s_insomnia_light_png.png' },
+      { id: 's9', name: 'AWP | Phobos', wear: 'Немного поношенное', price: 320, color: '#8b5cf6', img: IMG_CDN + 'weapon_awp_gs_awp_phobos_light_png.png' },
+      { id: 's10', name: 'AK-47 | Slate', wear: 'После полевых', price: 390, color: '#8b5cf6', img: IMG_CDN + 'weapon_ak47_gs_ak47_professional_light_png.png' },
+      { id: 's11', name: 'AWP | Atheris', wear: 'Немного поношенное', price: 470, color: '#8b5cf6', img: IMG_CDN + 'weapon_awp_cu_awp_viper_light_png.png' },
+      { id: 's12', name: 'USP-S | Jawbreaker', wear: 'После полевых', price: 560, color: '#ec4899', img: IMG_CDN + 'weapon_usp_silencer_cu_usp_jawbreaker_light_png.png' },
+      { id: 's13', name: 'M4A4 | Desolate Space', wear: 'После полевых', price: 650, color: '#ec4899', img: IMG_CDN + 'weapon_m4a1_cu_m4a4_desolate_space_light_png.png' },
+      { id: 's14', name: 'USP-S | Neo-Noir', wear: 'После полевых', price: 760, color: '#ef4444', img: IMG_CDN + 'weapon_usp_silencer_cu_usp_noir_light_png.png' },
+      { id: 's15', name: 'AK-47 | Aquamarine Revenge', wear: 'Поношенное', price: 880, color: '#ef4444', img: IMG_CDN + 'weapon_ak47_cu_ak47_courage_alt_light_png.png' },
+      { id: 's16', name: 'AWP | Fever Dream', wear: 'Прямо с завода', price: 980, color: '#ec4899', img: IMG_CDN + 'weapon_awp_cu_awp_psychopath_light_png.png' }
     ];
 
     const UPGRADE_TARGETS = [
       ...SHOP_SKINS,
-      { id: 't1', name: 'AK-47 | Redline', wear: 'После полевых', price: 1450, color: '#ef4444', type: 'rifle', c1: '#18181b', c2: '#ef4444' },
-      { id: 't2', name: 'AK-47 | Asiimov', wear: 'Немного поношенное', price: 2600, color: '#ef4444', type: 'rifle', c1: '#f8fafc', c2: '#f97316' },
-      { id: 't3', name: 'Navaja Knife | Tiger Tooth', wear: 'Прямо с завода', price: 4800, color: '#f5b915', type: 'knife', c1: '#f59e0b', c2: '#78350f' }
+      { id: 't1', name: 'AK-47 | Redline', wear: 'После полевых', price: 1450, color: '#ef4444', img: IMG_CDN + 'weapon_ak47_cu_ak47_cobra_light_png.png' },
+      { id: 't2', name: 'Desert Eagle | Printstream', wear: 'После полевых', price: 2100, color: '#ef4444', img: IMG_CDN + 'weapon_deagle_cu_deag_printstream_light_png.png' },
+      { id: 't3', name: 'AK-47 | Asiimov', wear: 'Немного поношенное', price: 2900, color: '#ef4444', img: IMG_CDN + 'weapon_ak47_cu_ak47_asiimov_light_png.png' },
+      { id: 't4', name: 'AWP | Hyper Beast', wear: 'После полевых', price: 3800, color: '#ef4444', img: IMG_CDN + 'weapon_awp_cu_awp_mastery_light_png.png' },
+      { id: 't5', name: 'Navaja Knife | Tiger Tooth', wear: 'Прямо с завода', price: 5200, color: '#f5b915', img: IMG_CDN + 'weapon_knife_gypsy_jackknife_an_tiger_orange_light_png.png' },
+      { id: 't6', name: 'Bayonet | Doppler', wear: 'Прямо с завода', price: 8500, color: '#f5b915', img: IMG_CDN + 'weapon_bayonet_am_doppler_phase2_light_png.png' }
     ];
+
+    const ALL_SKINS_MAP = {};
+    UPGRADE_TARGETS.forEach(s => { ALL_SKINS_MAP[s.id] = s; });
+
+    function imgTag(skin, customStyle = '') {
+      return `<img class="skin-img" style="${customStyle}" src="${skin.img}" alt="${skin.name}" loading="lazy" onerror="this.onerror=null;this.src='https://placehold.co/240x120/191c22/f5b915?text=CS2+SKIN';" />`;
+    }
 
     const PROMO_CODES = {
       'BST50-MRJKD2HGMD': 50,
@@ -1117,11 +1111,12 @@
 
     function renderShop() {
       const grid = document.getElementById('shopGrid');
+      document.getElementById('shopCountBadge').textContent = `${SHOP_SKINS.length} скинов • до 1 000 $`;
       grid.innerHTML = SHOP_SKINS.map(skin => `
         <div class="skin-card" onclick="inspectSkin('${skin.id}')">
           <div>
             <div class="rarity-bar" style="background:${skin.color};"></div>
-            <div class="skin-svg-wrap">${renderWeaponSVG(skin.type, skin.c1, skin.c2)}</div>
+            <div class="skin-img-wrap">${imgTag(skin)}</div>
             <div class="skin-name">${skin.name}</div>
             <div class="skin-wear">${skin.wear}</div>
           </div>
@@ -1138,12 +1133,10 @@
       if (!skin) return;
       document.getElementById('inspectTitle').textContent = skin.name;
       document.getElementById('inspectBody').innerHTML = `
-        <div style="background:var(--panel-light); border-radius:14px; padding:24px; margin-bottom:14px;">
-          <div style="transform:scale(1.45); display:inline-block;">
-            ${renderWeaponSVG(skin.type, skin.c1, skin.c2)}
-          </div>
+        <div style="background:var(--panel-light); border-radius:14px; padding:18px; margin-bottom:14px; display:flex; justify-content:center; align-items:center;">
+          ${imgTag(skin, 'max-height:140px; max-width:90%;')}
         </div>
-        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Износ: <strong style="color:#fff;">${skin.wear}</strong></div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Внешний вид: <strong style="color:#fff;">${skin.wear}</strong></div>
         <div style="font-size:18px; font-weight:800; color:var(--accent); margin-bottom:16px;">Цена: ${skin.price} $</div>
         <button class="action-btn" onclick="buySkin('${skin.id}'); closeModal('inspectModal');">Купить за ${skin.price} $</button>
       `;
@@ -1181,26 +1174,30 @@
         box.innerHTML = `<div class="empty-inv">В инвентаре пока пусто.<br/>Купите скин в магазине или выиграйте в апгрейдере.</div>`;
         return;
       }
-      box.innerHTML = `<div class="skins-grid">` + inventory.map((item, idx) => `
+      box.innerHTML = `<div class="skins-grid">` + inventory.map((item, idx) => {
+        const resolved = item.img ? item : (ALL_SKINS_MAP[item.id] || item);
+        return `
         <div class="skin-card">
           <div>
-            <div class="rarity-bar" style="background:${item.color};"></div>
-            <div class="skin-svg-wrap">${renderWeaponSVG(item.type, item.c1, item.c2)}</div>
-            <div class="skin-name">${item.name}</div>
-            <div class="skin-cost" style="margin-top:4px;">${item.price} $</div>
+            <div class="rarity-bar" style="background:${resolved.color || '#f5b915'};"></div>
+            <div class="skin-img-wrap">${imgTag(resolved)}</div>
+            <div class="skin-name">${resolved.name}</div>
+            <div class="skin-cost" style="margin-top:4px;">${resolved.price} $</div>
           </div>
           <div class="inv-actions">
             <button class="btn-up" onclick="sendToUpgrade(${idx})">В апгрейд</button>
             <button class="btn-out" onclick="withdrawSkin(${idx})">Вывести</button>
           </div>
         </div>
-      `).join('') + `</div>`;
+      `;
+      }).join('') + `</div>`;
     }
 
     function sendToUpgrade(idx) {
       const item = inventory[idx];
       if (!item) return;
-      selectedSource = { mode: 'skin', invIndex: idx, skin: item };
+      const resolved = item.img ? item : (ALL_SKINS_MAP[item.id] || item);
+      selectedSource = { mode: 'skin', invIndex: idx, skin: resolved };
       updateUpgradeSlots();
       openTab('upgrade');
     }
@@ -1300,13 +1297,16 @@
       if (!inventory.length) {
         list.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:12px; padding:12px;">В инвентаре нет скинов — выберите ставку с баланса выше.</div>`;
       } else {
-        list.innerHTML = inventory.map((item, idx) => `
+        list.innerHTML = inventory.map((item, idx) => {
+          const resolved = item.img ? item : (ALL_SKINS_MAP[item.id] || item);
+          return `
           <div class="skin-card" onclick="selectInvSource(${idx})">
-            <div class="skin-svg-wrap">${renderWeaponSVG(item.type, item.c1, item.c2)}</div>
-            <div class="skin-name">${item.name}</div>
-            <div class="skin-cost">${item.price} $</div>
+            <div class="skin-img-wrap">${imgTag(resolved)}</div>
+            <div class="skin-name">${resolved.name}</div>
+            <div class="skin-cost">${resolved.price} $</div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
       document.getElementById('sourceModal').classList.add('open');
     }
@@ -1324,7 +1324,8 @@
     function selectInvSource(idx) {
       const item = inventory[idx];
       if (!item) return;
-      selectedSource = { mode: 'skin', invIndex: idx, skin: item };
+      const resolved = item.img ? item : (ALL_SKINS_MAP[item.id] || item);
+      selectedSource = { mode: 'skin', invIndex: idx, skin: resolved };
       closeModal('sourceModal');
       updateUpgradeSlots();
     }
@@ -1337,7 +1338,7 @@
       list.innerHTML = available.map(t => `
         <div class="skin-card" onclick="selectTargetSkin('${t.id}')">
           <div class="rarity-bar" style="background:${t.color};"></div>
-          <div class="skin-svg-wrap">${renderWeaponSVG(t.type, t.c1, t.c2)}</div>
+          <div class="skin-img-wrap">${imgTag(t)}</div>
           <div class="skin-name">${t.name}</div>
           <div class="skin-cost">${t.price} $</div>
         </div>
@@ -1373,7 +1374,7 @@
       } else {
         const s = selectedSource.skin;
         left.classList.add('filled');
-        left.innerHTML = `${renderWeaponSVG(s.type, s.c1, s.c2)}<div class="slot-title">${s.name}</div><div class="slot-price">${s.price} $</div>`;
+        left.innerHTML = `${imgTag(s, 'max-height:58px;')}<div class="slot-title">${s.name}</div><div class="slot-price">${s.price} $</div>`;
       }
 
       if (!selectedTarget) {
@@ -1382,7 +1383,7 @@
       } else {
         const t = selectedTarget;
         right.classList.add('filled');
-        right.innerHTML = `${renderWeaponSVG(t.type, t.c1, t.c2)}<div class="slot-title">${t.name}</div><div class="slot-price">${t.price} $</div>`;
+        right.innerHTML = `${imgTag(t, 'max-height:58px;')}<div class="slot-title">${t.name}</div><div class="slot-price">${t.price} $</div>`;
       }
 
       const chance = calcChance();
