@@ -3,535 +3,413 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>UPGRADER</title>
+  <title>BUSTER — Апгрейдер и Магазин CS2</title>
   <style>
     :root {
-      --bg: #0e1015;
-      --panel: #161920;
-      --panel-light: #1e222b;
-      --border: #272b36;
-      --yellow: #f5b800;
-      --text: #ffffff;
-      --muted: #7d8594;
-      --win: #10b981;
-      --lose: #ef4444;
+      --bg: #111317;
+      --panel: #191c22;
+      --panel-light: #22262f;
+      --border: #2c313c;
+      --accent: #f5b915;
+      --accent-dark: #d49c06;
+      --green: #10b981;
+      --red: #ef4444;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-      user-select: none;
-      -webkit-user-select: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     body {
       background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 80px;
-      overflow-x: hidden;
+      padding-bottom: 84px;
     }
 
-    .top-bar {
+    .topbar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
-      background: #13161c;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
-    .logo-group {
+    .brand {
       display: flex;
       align-items: center;
       gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.8px;
+      color: #fff;
     }
 
-    .chevron-logo {
-      color: var(--yellow);
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      background: var(--accent);
+      color: #111;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 900;
-      font-size: 20px;
-      line-height: 1;
+      font-size: 15px;
     }
 
-    .brand-title {
-      font-weight: 900;
-      font-size: 14px;
-      letter-spacing: 0.6px;
-    }
-
-    .balance-group {
+    .top-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .balance-pill {
-      background: var(--panel-light);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 14px;
       display: flex;
       align-items: center;
-      gap: 4px;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      gap: 6px;
     }
 
-    .currency {
-      color: var(--yellow);
+    .plus-btn {
+      background: var(--accent);
+      color: #111;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       font-weight: 900;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .support-top-btn {
+    .support-icon-btn {
       background: var(--panel-light);
       border: 1px solid var(--border);
       color: var(--text);
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-weight: 800;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
       font-size: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .wallet-btn {
-      background: var(--yellow);
-      color: #000;
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      font-weight: 900;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
     }
 
     .page {
       display: none;
-      flex-direction: column;
       padding: 14px;
-      gap: 14px;
+      max-width: 520px;
+      margin: 0 auto;
     }
 
     .page.active {
-      display: flex;
+      display: block;
     }
 
-    .section-title {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-    }
-
-    .section-title .arrows {
-      color: var(--yellow);
-      font-size: 18px;
-    }
-
-    .wheel-stage {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin: 2px 0;
-    }
-
-    .side-tools {
-      position: absolute;
-      left: 0;
-      top: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .tool-icon {
-      width: 34px;
-      height: 34px;
+    .wheel-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 18px;
+      padding: 18px 14px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      color: var(--muted);
-      font-size: 14px;
-      cursor: pointer;
+      margin-bottom: 14px;
     }
 
-    .tool-icon.active {
-      color: var(--yellow);
-      border-color: rgba(245, 184, 0, 0.45);
-    }
-
-    .wheel-outer {
+    .wheel-wrap {
       position: relative;
-      width: 240px;
-      height: 240px;
-      border-radius: 50%;
-      background: #14171f;
-      border: 1px solid var(--border);
+      width: 220px;
+      height: 220px;
       display: flex;
       align-items: center;
       justify-content: center;
+      margin: 6px 0 14px;
     }
 
-    .label-100 {
-      position: absolute;
-      top: 10px;
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .label-50-left {
-      position: absolute;
-      left: 8px;
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .label-50-right {
-      position: absolute;
-      right: 8px;
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .progress-ring {
-      width: 190px;
-      height: 190px;
+    .wheel-ring {
+      width: 220px;
+      height: 220px;
       border-radius: 50%;
-      background: conic-gradient(from 180deg, #f5b800 0deg 180deg, #222630 180deg 360deg);
+      background: conic-gradient(var(--accent) 0% 45%, #2a2f3a 45% 100%);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
     }
 
     .wheel-center {
-      width: 152px;
-      height: 152px;
+      width: 172px;
+      height: 172px;
       border-radius: 50%;
-      background: #14171f;
-      border: 1px solid #262b36;
+      background: var(--panel);
+      border: 2px solid var(--border);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 2;
       text-align: center;
+      padding: 10px;
     }
 
-    .chance-big {
-      font-size: 30px;
+    .chance-val {
+      font-size: 32px;
       font-weight: 800;
-      color: #ffffff;
+      color: #fff;
       line-height: 1.1;
     }
 
-    .chance-desc {
-      font-size: 12px;
+    .chance-lbl {
+      font-size: 11px;
       color: var(--muted);
-      margin-top: 3px;
-      font-weight: 600;
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    .needle-rotor {
+    .pointer-arm {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 4;
+      inset: 0;
       pointer-events: none;
-      transform: rotate(180deg);
       will-change: transform;
     }
 
-    .needle-arrow {
+    .pointer-head {
       position: absolute;
-      top: 14px;
+      top: -6px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 8px solid transparent;
-      border-right: 8px solid transparent;
-      border-bottom: 18px solid var(--yellow);
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 14px solid #fff;
     }
 
-    .slots-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .slot-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-top: 2px solid var(--yellow);
-      border-radius: 12px;
-      padding: 12px 10px;
-      min-height: 164px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      cursor: pointer;
-    }
-
-    .slot-box.right {
-      border-top-color: #3a3f4d;
-    }
-
-    .slot-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: #e2e8f0;
-      line-height: 1.25;
-    }
-
-    .slot-sub {
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 3px;
-    }
-
-    .slot-skin-wrap {
-      width: 115px;
-      height: 66px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 2px 0;
-    }
-
-    .slot-skin-wrap svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .slot-chevron {
-      font-size: 28px;
-      font-weight: 900;
-      color: var(--yellow);
-      line-height: 1;
-      margin: 6px 0;
-    }
-
-    .slot-price {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--yellow);
-      background: rgba(245, 184, 0, 0.12);
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-
-    .mult-bar {
+    .mult-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 6px;
+      width: 100%;
+      margin-bottom: 12px;
     }
 
     .mult-btn {
-      background: var(--panel);
+      background: var(--panel-light);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 9px 0;
+      padding: 8px 4px;
       border-radius: 8px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
     }
 
     .mult-btn.active {
-      background: rgba(245, 184, 0, 0.16);
-      border-color: var(--yellow);
-      color: var(--yellow);
+      background: rgba(245, 185, 21, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    .primary-btn {
+    .upgrade-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .slot-box {
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .slot-box.filled {
+      border-style: solid;
+      border-color: rgba(245, 185, 21, 0.45);
+    }
+
+    .slot-title {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.3;
+    }
+
+    .slot-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .status-msg {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .action-btn {
       width: 100%;
-      padding: 15px;
-      border-radius: 12px;
+      background: var(--accent);
+      color: #111;
       border: none;
-      background: #f5b800;
-      color: #111318;
+      border-radius: 12px;
+      padding: 14px;
       font-size: 15px;
-      font-weight: 900;
+      font-weight: 800;
       letter-spacing: 0.4px;
       cursor: pointer;
     }
 
-    .primary-btn:disabled {
+    .action-btn:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .status-line {
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      min-height: 20px;
-    }
-
-    .shop-header-info {
+    .section-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--panel);
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .section-head span {
       font-size: 12px;
       color: var(--muted);
     }
 
     .skins-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
     .skin-card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
-      gap: 5px;
-      text-align: center;
+      cursor: pointer;
     }
 
-    .skin-card.rarity-blue { border-bottom: 3px solid #3b82f6; }
-    .skin-card.rarity-purple { border-bottom: 3px solid #8b5cf6; }
-    .skin-card.rarity-pink { border-bottom: 3px solid #ec4899; }
-    .skin-card.rarity-red { border-bottom: 3px solid #ef4444; }
-    .skin-card.rarity-gold { border-bottom: 3px solid #f5b800; }
+    .rarity-bar {
+      height: 3px;
+      width: 36px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+    }
 
-    .skin-img-wrap {
-      width: 100%;
-      height: 84px;
+    .skin-svg-wrap {
+      height: 68px;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #1a1e27;
-      border-radius: 8px;
-      cursor: pointer;
-      padding: 4px;
-    }
-
-    .skin-img-wrap svg {
-      width: 100%;
-      height: 100%;
-      display: block;
+      margin: 4px 0;
     }
 
     .skin-name {
       font-size: 12px;
-      font-weight: 800;
-      color: var(--text);
+      font-weight: 700;
+      color: #fff;
       line-height: 1.25;
+      margin-top: 6px;
     }
 
     .skin-wear {
       font-size: 10px;
       color: var(--muted);
+      margin-top: 2px;
     }
 
-    .skin-buy-btn {
-      width: 100%;
-      margin-top: 4px;
-      padding: 8px 6px;
-      border-radius: 8px;
-      background: var(--panel-light);
-      color: var(--yellow);
+    .skin-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .skin-cost {
+      font-size: 13px;
       font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-      border: 1px solid rgba(245, 184, 0, 0.35);
+      color: var(--accent);
     }
 
-    .inv-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      width: 100%;
-      margin-top: 4px;
-    }
-
-    .inv-btn {
-      padding: 7px 4px;
-      border-radius: 8px;
-      border: none;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .inv-btn.use {
-      background: var(--yellow);
-      color: #000;
-    }
-
-    .inv-btn.withdraw {
+    .mini-buy {
       background: var(--panel-light);
       color: #fff;
       border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
     }
 
     .trade-box {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .trade-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 8px;
       font-size: 12px;
-      font-weight: 700;
     }
 
-    .steam-link {
-      color: var(--yellow);
+    .trade-link-help {
+      color: var(--accent);
       text-decoration: none;
-      font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .trade-input-row {
@@ -543,157 +421,160 @@
       flex: 1;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 9px 10px;
       color: #fff;
       font-size: 12px;
+      outline: none;
       user-select: text;
-      -webkit-user-select: text;
     }
 
     .save-trade-btn {
-      background: var(--yellow);
-      color: #000;
+      background: var(--accent);
+      color: #111;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 0 12px;
       font-weight: 800;
       font-size: 12px;
       cursor: pointer;
     }
 
-    .task-row {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    .inv-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
     }
 
-    .task-row h4 { font-size: 14px; margin-bottom: 3px; }
-    .task-row p { font-size: 12px; color: var(--yellow); font-weight: 700; }
-
-    .task-go {
-      background: var(--yellow);
-      color: #000;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .task-go.done {
-      background: var(--panel-light);
-      color: var(--muted);
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      display: none;
-      align-items: flex-end;
-      z-index: 60;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-sheet {
-      width: 100%;
-      background: #161920;
-      border-top: 1px solid var(--border);
-      border-radius: 18px 18px 0 0;
-      padding: 16px;
-      max-height: 82vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .modal-head h3 {
-      font-size: 15px;
-      font-weight: 800;
-    }
-
-    .close-btn {
-      background: var(--panel-light);
-      border: none;
-      color: #fff;
-      padding: 6px 12px;
-      border-radius: 8px;
+    .btn-up {
+      background: rgba(245, 185, 21, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(245, 185, 21, 0.4);
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .inspect-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 10px;
-      padding: 10px 0;
-    }
-
-    .inspect-svg-wrap {
-      width: 260px;
-      height: 150px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .inspect-svg-wrap svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .support-card {
-      background: var(--panel-light);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      text-decoration: none;
-      color: #fff;
-      gap: 10px;
-    }
-
-    .support-card h4 {
-      font-size: 14px;
-      margin-bottom: 3px;
-    }
-
-    .support-card p {
+    .btn-out {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 6px 4px;
+      border-radius: 7px;
       font-size: 11px;
-      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .support-badge {
-      background: var(--yellow);
-      color: #000;
-      padding: 7px 12px;
-      border-radius: 8px;
+    .empty-inv {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* ПОПОЛНЕНИЕ */
+    .topup-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .topup-card h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .topup-card p {
       font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .contact-field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .contact-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #fff;
+      font-size: 13px;
+      margin-bottom: 12px;
+      outline: none;
+      user-select: text;
+    }
+
+    .contact-input:focus {
+      border-color: var(--accent);
+    }
+
+    .pay-link-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      background: var(--accent);
+      color: #111;
+      border: none;
+      text-decoration: none;
       font-weight: 800;
-      white-space: nowrap;
+      font-size: 14px;
+      padding: 13px;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+
+    .code-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      outline: none;
+      user-select: text;
+    }
+
+    .code-apply-btn {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .code-status {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 16px;
     }
 
     .bottom-nav {
@@ -701,13 +582,12 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: #13161c;
+      background: var(--panel);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 8px 4px 12px;
-      z-index: 30;
+      padding: 6px 4px 10px;
+      z-index: 40;
     }
 
     .nav-btn {
@@ -717,688 +597,863 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       font-size: 10px;
       font-weight: 700;
       cursor: pointer;
     }
 
     .nav-btn.active {
-      color: var(--yellow);
+      color: var(--accent);
     }
 
-    .nav-btn .ico {
-      font-size: 18px;
-    }
-
-    .center-bag {
-      background: var(--yellow);
-      color: #000;
-      width: 44px;
-      height: 36px;
-      border-radius: 10px;
+    .nav-center-badge {
+      background: var(--accent);
+      color: #111;
+      width: 36px;
+      height: 28px;
+      border-radius: 9px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      font-weight: 900;
-      margin: 0 auto;
+      font-size: 15px;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 520px;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 18px 16px 28px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h3 {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .close-modal {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      color: #fff;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .support-link-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      color: #fff;
+      text-decoration: none;
+      margin-bottom: 10px;
+    }
+
+    .support-link-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .support-link-card span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stake-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stake-chip {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 10px 4px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <div class="top-bar">
-    <div class="logo-group">
-      <div class="chevron-logo">︽</div>
-      <div class="brand-title">UPGRADER</div>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">B</div>
+      <span>BUSTER</span>
     </div>
-    <div class="balance-group">
+    <div class="top-actions">
       <div class="balance-pill">
-        <span id="balance">0</span>
-        <span class="currency">$</span>
+        <span id="balanceDisplay">0 $</span>
+        <button class="plus-btn" onclick="openTab('topup')" title="Пополнить">+</button>
       </div>
-      <button type="button" class="support-top-btn" onclick="openSupportModal()" title="Поддержка">🎧</button>
-      <button type="button" class="wallet-btn" onclick="switchPage('rewards')" title="Задания">+</button>
+      <button class="support-icon-btn" onclick="openSupport()" title="Поддержка">🎧</button>
     </div>
-  </div>
+  </header>
 
-  <!-- 1. АПГРЕЙДЕР -->
-  <div id="page-upgrade" class="page active">
-    <div class="section-title">
-      <span class="arrows">︽</span>
-      <span>UPGRADER</span>
-    </div>
-
-    <div class="wheel-stage">
-      <div class="side-tools">
-        <div class="tool-icon" onclick="toggleFast(this)" title="Быстрая прокрутка">⚡</div>
-        <div class="tool-icon" onclick="openSupportModal()" title="Поддержка">🎧</div>
-      </div>
-
-      <div class="wheel-outer">
-        <div class="label-100">100%</div>
-        <div class="label-50-left">50%</div>
-        <div class="label-50-right">50%</div>
-
-        <div class="progress-ring" id="progressRing">
+  <main id="page-upgrade" class="page active">
+    <div class="wheel-card">
+      <div class="wheel-wrap">
+        <div class="wheel-ring" id="wheelRing">
           <div class="wheel-center">
-            <div class="chance-big" id="chanceText">50.00%</div>
-            <div class="chance-desc" id="chanceLabel">средний шанс</div>
+            <div class="chance-val" id="chanceDisplay">45.0%</div>
+            <div class="chance-lbl">Шанс апгрейда</div>
           </div>
         </div>
-
-        <div class="needle-rotor" id="needleRotor">
-          <div class="needle-arrow"></div>
+        <div class="pointer-arm" id="pointerArm">
+          <div class="pointer-head"></div>
         </div>
       </div>
-    </div>
 
-    <div class="slots-grid">
-      <div class="slot-box" onclick="openBetOrInventoryModal()">
-        <div class="slot-title">Выберите скины или баланс для использования</div>
-        <div id="leftSlotContent">
-          <div class="slot-chevron">︾</div>
-          <div class="slot-sub">Баланс или ваш скин</div>
-        </div>
-        <div class="slot-price" id="leftSlotPrice">Ставка: 50 $</div>
-      </div>
-
-      <div class="slot-box right" onclick="openDesiredSkinModal()">
-        <div class="slot-title">Выберите желаемый предмет для апгрейда</div>
-        <div id="rightSlotContent"></div>
-        <div class="slot-price" id="rightSlotPrice">Цель: 280 $</div>
+      <div class="mult-row">
+        <button class="mult-btn" onclick="setMult(1.5, this)">1.5x</button>
+        <button class="mult-btn active" onclick="setMult(2, this)">2x</button>
+        <button class="mult-btn" onclick="setMult(3, this)">3x</button>
+        <button class="mult-btn" onclick="setMult(5, this)">5x</button>
+        <button class="mult-btn" onclick="setMult(10, this)">10x</button>
       </div>
     </div>
 
-    <div class="mult-bar" id="multBar">
-      <button type="button" class="mult-btn" onclick="setMultiplier(1.5, this)">1.5x</button>
-      <button type="button" class="mult-btn active" onclick="setMultiplier(2, this)">2x</button>
-      <button type="button" class="mult-btn" onclick="setMultiplier(3, this)">3x</button>
-      <button type="button" class="mult-btn" onclick="setMultiplier(5, this)">5x</button>
-      <button type="button" class="mult-btn" onclick="setMultiplier(10, this)">10x</button>
+    <div class="upgrade-slots">
+      <div class="slot-box" id="leftSlot" onclick="openSourceModal()">
+        <div style="font-size: 22px; color: var(--muted);">+</div>
+        <div class="slot-title">Выберите скин или ставку ($)</div>
+      </div>
+      <div class="slot-box" id="rightSlot" onclick="openTargetModal()">
+        <div style="font-size: 22px; color: var(--muted);">🎯</div>
+        <div class="slot-title">Выберите желаемый скин</div>
+      </div>
     </div>
 
-    <div class="status-line" id="upgradeStatus">Выберите скин из инвентаря или баланс и нажмите Апгрейд</div>
+    <div class="status-msg" id="upgradeStatus">Выберите ставку слева и желаемый скин справа</div>
 
-    <button type="button" class="primary-btn" id="upgradeBtn" onclick="startUpgrade()">
-      АПГРЕЙД
-    </button>
-  </div>
+    <button class="action-btn" id="upgradeBtn" onclick="startUpgrade()">АПГРЕЙД</button>
+  </main>
 
-  <!-- 2. МАГАЗИН СКИНОВ CS2 (ДО 1000 $) -->
-  <div id="page-shop" class="page">
-    <div class="section-title">
-      <span class="arrows">🛒</span>
-      <span>МАГАЗИН СКИНОВ CS2</span>
+  <section id="page-shop" class="page">
+    <div class="section-head">
+      <h2>Магазин скинов CS2</h2>
+      <span>До 1 000 $</span>
     </div>
-
-    <div class="shop-header-info">
-      <span>Нажмите на скин для осмотра</span>
-      <span style="color:var(--yellow); font-weight:800;">До 1000 $</span>
-    </div>
-
     <div class="skins-grid" id="shopGrid"></div>
-  </div>
+  </section>
 
-  <!-- 3. ИНВЕНТАРЬ И ВЫВОД СКИНОВ -->
-  <div id="page-inventory" class="page">
-    <div class="section-title">
-      <span class="arrows">🎒</span>
-      <span>ИНВЕНТАРЬ И ВЫВОД</span>
-    </div>
-
+  <section id="page-inv" class="page">
     <div class="trade-box">
       <div class="trade-top">
-        <span>Ваша Steam Trade-ссылка:</span>
-        <a class="steam-link" href="https://steamcommunity.com/id/me/tradeoffers/privacy#trade_offer_access_url" target="_blank" rel="noopener noreferrer">
-          Узнать трейд-ссылку ↗
-        </a>
+        <span style="font-weight:700;">Steam Trade-ссылка</span>
+        <a class="trade-link-help" href="https://steamcommunity.com/my/tradeoffers/privacy#trade_offer_access_url" target="_blank" rel="noopener">Узнать трейд-ссылку ↗</a>
       </div>
       <div class="trade-input-row">
-        <input type="text" class="trade-input" id="tradeUrlInput" placeholder="https://steamcommunity.com/tradeoffer/new/?partner=..." />
-        <button type="button" class="save-trade-btn" onclick="saveTradeUrl()">ОК</button>
-      </div>
-      <div id="tradeSavedHint" style="font-size:11px; color:var(--muted);">
-        Укажите трейд-ссылку, чтобы выводить купленные или выигранные скины
+        <input type="text" id="tradeUrlInput" class="trade-input" placeholder="https://steamcommunity.com/tradeoffer/new/?partner=..." />
+        <button class="save-trade-btn" onclick="saveTradeUrl()">ОК</button>
       </div>
     </div>
 
-    <div class="status-line" id="invStatus"></div>
+    <div class="section-head">
+      <h2>Мой инвентарь</h2>
+      <span id="invCount">0 шт.</span>
+    </div>
+    <div id="invContainer"></div>
+  </section>
 
-    <div class="skins-grid" id="inventoryGrid"></div>
-  </div>
-
-  <!-- 4. НАГРАДА (ЗАДАНИЯ ПАРТНЕРОВ) -->
-  <div id="page-rewards" class="page">
-    <div class="section-title">
-      <span class="arrows">🎁</span>
-      <span>ЗАДАНИЯ ПАРТНЕРОВ</span>
+  <section id="page-topup" class="page">
+    <div class="topup-card">
+      <h3>1. Пополнение баланса</h3>
+      <p>Укажите ваш Telegram или Email, чтобы мы отправили вам одноразовый промокод после оплаты.</p>
+      <label class="contact-field-label" for="playerContactInput">Введите свой юз (@username) или Email</label>
+      <input type="text" id="playerContactInput" class="contact-input" placeholder="@username или example@gmail.com" />
+      <button class="pay-link-btn" onclick="proceedToTopup()">
+        Перейти к пополнению ↗
+      </button>
+      <div class="code-status" id="topupContactStatus"></div>
     </div>
 
-    <div class="task-row">
-      <div>
-        <h4>Переход по ссылке партнера</h4>
-        <p>+150 $ на баланс</p>
+    <div class="topup-card">
+      <h3>2. Активация одноразового кода</h3>
+      <p>Введите полученный одноразовый промокод, чтобы зачислить $ на баланс.</p>
+      <div class="code-row">
+        <input type="text" id="promoInput" class="code-input" placeholder="BST100-XXXXXXXXXX" />
+        <button class="code-apply-btn" onclick="redeemCode()">ОК</button>
       </div>
-      <button type="button" class="task-go" onclick="completePartnerTask(this, 150, 'https://t.me/telegram')">Перейти</button>
+      <div class="code-status" id="codeStatus"></div>
     </div>
+  </section>
 
-    <div class="task-row">
-      <div>
-        <h4>Подписка на канал спонсора</h4>
-        <p>+250 $ на баланс</p>
-      </div>
-      <button type="button" class="task-go" onclick="completePartnerTask(this, 250, 'https://t.me/telegram')">Выполнить</button>
-    </div>
-
-    <div class="task-row">
-      <div>
-        <h4>Регистрация у партнера</h4>
-        <p>+400 $ на баланс</p>
-      </div>
-      <button type="button" class="task-go" onclick="completePartnerTask(this, 400, 'https://t.me/telegram')">Забрать</button>
-    </div>
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО -->
-  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-    <div class="modal-sheet">
-      <div class="modal-head">
-        <h3 id="modalTitle">Заголовок</h3>
-        <button type="button" class="close-btn" onclick="forceCloseModal()">Закрыть</button>
-      </div>
-      <div id="modalBody"></div>
-    </div>
-  </div>
-
-  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <div class="bottom-nav">
-    <button type="button" class="nav-btn active" id="nav-upgrade" onclick="switchPage('upgrade')">
-      <span class="ico">︽</span>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-upgrade" onclick="openTab('upgrade')">
+      <span style="font-size:17px;">⚡</span>
       <span>Апгрейд</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-shop" onclick="switchPage('shop')">
-      <span class="ico">🛒</span>
+    <button class="nav-btn" id="nav-shop" onclick="openTab('shop')">
+      <span style="font-size:17px;">🛒</span>
       <span>Магазин</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-inventory" onclick="switchPage('inventory')">
-      <div class="center-bag">🎒</div>
+    <button class="nav-btn" id="nav-inv" onclick="openTab('inv')">
+      <div class="nav-center-badge">🎒</div>
+      <span>Инвентарь</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-rewards" onclick="switchPage('rewards')">
-      <span class="ico">🎁</span>
-      <span>Награда</span>
+    <button class="nav-btn" id="nav-topup" onclick="openTab('topup')">
+      <span style="font-size:17px;">💳</span>
+      <span>Пополнить</span>
     </button>
-    <button type="button" class="nav-btn" id="nav-support" onclick="openSupportModal()">
-      <span class="ico">🎧</span>
+    <button class="nav-btn" onclick="openSupport()">
+      <span style="font-size:17px;">🎧</span>
       <span>Поддержка</span>
     </button>
+  </nav>
+
+  <div class="modal-bg" id="inspectModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="inspectTitle">Осмотр скина</h3>
+        <button class="close-modal" onclick="closeModal('inspectModal')">✕</button>
+      </div>
+      <div id="inspectBody" style="text-align:center;"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="sourceModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Выберите ставку или скин</h3>
+        <button class="close-modal" onclick="closeModal('sourceModal')">✕</button>
+      </div>
+      <div class="stake-chips">
+        <button class="stake-chip" onclick="selectBalanceStake(50)">50 $</button>
+        <button class="stake-chip" onclick="selectBalanceStake(100)">100 $</button>
+        <button class="stake-chip" onclick="selectBalanceStake(250)">250 $</button>
+        <button class="stake-chip" onclick="selectBalanceStake(500)">500 $</button>
+      </div>
+      <div id="sourceInvList" class="skins-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="targetModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Желаемый скин для апгрейда</h3>
+        <button class="close-modal" onclick="closeModal('targetModal')">✕</button>
+      </div>
+      <div id="targetSkinsList" class="skins-grid"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="supportModal">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Поддержка BUSTER</h3>
+        <button class="close-modal" onclick="closeModal('supportModal')">✕</button>
+      </div>
+      <a class="support-link-card" href="https://t.me/BotFather" target="_blank" rel="noopener">
+        <div>
+          <strong>🤖 Вопросы боту</strong>
+          <span>Частые вопросы, помощь с выводом и пополнением</span>
+        </div>
+        <span>↗</span>
+      </a>
+      <a class="support-link-card" href="mailto:tdm.unishatotor3000@gmail.com?subject=Сотрудничество%20BUSTER">
+        <div>
+          <strong>✉️ Сотрудничество (Gmail)</strong>
+          <span>tdm.unishatotor3000@gmail.com</span>
+        </div>
+        <span>↗</span>
+      </a>
+    </div>
   </div>
 
   <script>
-    var balance = 0;
-    var inventory = [];
-    var savedTradeUrl = '';
-
-    try {
-      var b = localStorage.getItem('cs_upgrader_bal_v11');
-      if (b !== null && !isNaN(Number(b))) balance = Number(b);
-
-      var inv = localStorage.getItem('cs_upgrader_inv_v11');
-      if (inv) inventory = JSON.parse(inv);
-
-      var tr = localStorage.getItem('cs_upgrader_trade_v11');
-      if (tr) savedTradeUrl = tr;
-    } catch (e) {}
-
-    function renderSkinSvg(type, c1, c2, accent, tag) {
-      var bodyShape = '';
-      if (type === 'pistol') {
-        bodyShape =
-          '<path d="M55,44 L165,44 L172,54 L168,74 L112,74 L104,116 L76,116 L84,74 L55,74 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
-          '<rect x="64" y="50" width="94" height="12" rx="2" fill="' + accent + '"/>';
-      } else if (type === 'ak') {
-        bodyShape =
-          '<path d="M16,60 L60,54 L84,48 L162,48 L175,55 L218,55 L218,63 L174,63 L166,73 L138,73 L146,112 L124,115 L115,73 L88,73 L80,101 L62,101 L68,73 L18,86 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
-          '<polygon points="86,52 158,52 152,67 84,67" fill="' + accent + '"/>';
-      } else if (type === 'awp') {
-        bodyShape =
-          '<path d="M12,62 L58,56 L228,56 L228,63 L155,64 L146,76 L118,76 L115,94 L96,94 L98,76 L66,76 L58,90 L14,90 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
-          '<rect x="78" y="38" width="64" height="13" rx="4" fill="#181b22" stroke="' + accent + '" stroke-width="2.5"/>' +
-          '<polygon points="62,59 150,59 144,71 62,71" fill="' + accent + '"/>';
-      } else if (type === 'm4') {
-        bodyShape =
-          '<path d="M16,58 L58,56 L76,49 L156,49 L168,55 L216,55 L216,63 L168,63 L158,73 L130,73 L133,106 L115,106 L112,73 L86,73 L80,99 L64,99 L68,73 L16,82 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
-          '<rect x="82" y="52" width="72" height="14" rx="2" fill="' + accent + '"/>';
-      } else {
-        bodyShape =
-          '<path d="M35,76 Q95,48 145,52 L195,42 Q188,72 135,80 L95,86 L52,100 Q36,92 35,76 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
-          '<path d="M138,53 L190,44 Q182,63 135,70 Z" fill="' + accent + '"/>';
+    function renderWeaponSVG(type, c1, c2) {
+      if (type === 'knife') {
+        return `<svg width="110" height="54" viewBox="0 0 120 60">
+          <path d="M12 36 L44 30 L48 38 L15 44 Z" fill="#27272a" stroke="#52525b" stroke-width="1.5"/>
+          <path d="M46 31 Q82 14 112 22 Q92 38 48 37 Z" fill="${c1}" stroke="${c2}" stroke-width="1.5"/>
+          <path d="M55 31 L95 23" stroke="${c2}" stroke-width="2" opacity="0.7"/>
+        </svg>`;
       }
-
-      return '<svg viewBox="0 0 240 136">' +
-        bodyShape +
-        '<text x="120" y="130" fill="#94a3b8" font-family="sans-serif" font-size="11" font-weight="800" text-anchor="middle">' + tag + '</text>' +
-      '</svg>';
+      if (type === 'awp') {
+        return `<svg width="120" height="56" viewBox="0 0 130 60">
+          <rect x="6" y="28" width="28" height="11" rx="2" fill="${c2}"/>
+          <rect x="30" y="26" width="52" height="9" rx="2" fill="${c1}"/>
+          <rect x="82" y="28" width="42" height="3.5" fill="#71717a"/>
+          <rect x="44" y="17" width="26" height="6" rx="2" fill="#18181b" stroke="${c1}" stroke-width="1.2"/>
+          <rect x="52" y="35" width="9" height="11" fill="#27272a"/>
+        </svg>`;
+      }
+      if (type === 'rifle') {
+        return `<svg width="116" height="56" viewBox="0 0 124 60">
+          <path d="M8 31 L30 27 L32 37 L10 42 Z" fill="${c2}"/>
+          <rect x="30" y="26" width="50" height="9" rx="2" fill="${c1}"/>
+          <rect x="80" y="28" width="36" height="4" fill="#71717a"/>
+          <path d="M54 35 L63 35 L67 49 L57 49 Z" fill="${c2}"/>
+        </svg>`;
+      }
+      return `<svg width="96" height="54" viewBox="0 0 100 60">
+        <rect x="24" y="20" width="52" height="12" rx="3" fill="${c1}"/>
+        <rect x="76" y="22" width="12" height="5" fill="#71717a"/>
+        <path d="M26 32 L38 32 L34 48 L22 48 Z" fill="${c2}"/>
+      </svg>`;
     }
 
-    var shopSkins = [
-      { id: 1, name: 'P250 | Sand Dune', wear: 'После полевых испытаний', price: 25, rarity: 'rarity-blue', type: 'pistol', c1: '#786855', c2: '#44382a', accent: '#d6c7b2', tag: 'CS2 • P250' },
-      { id: 2, name: 'Glock-18 | Oxide Blaze', wear: 'Немного поношенное', price: 65, rarity: 'rarity-blue', type: 'pistol', c1: '#3f3f46', c2: '#18181b', accent: '#f97316', tag: 'CS2 • GLOCK-18' },
-      { id: 3, name: 'USP-S | Ticket to Hell', wear: 'После полевых испытаний', price: 120, rarity: 'rarity-purple', type: 'pistol', c1: '#1e1b4b', c2: '#09090b', accent: '#e2e8f0', tag: 'CS2 • USP-S' },
-      { id: 4, name: 'AK-47 | Slate', wear: 'После полевых испытаний', price: 280, rarity: 'rarity-purple', type: 'ak', c1: '#27272a', c2: '#111827', accent: '#10b981', tag: 'CS2 • AK-47 SLATE' },
-      { id: 5, name: 'AWP | Atheris', wear: 'После полевых испытаний', price: 390, rarity: 'rarity-pink', type: 'awp', c1: '#0f172a', c2: '#1e293b', accent: '#22c55e', tag: 'CS2 • AWP ATHERIS' },
-      { id: 6, name: 'M4A4 | Desolate Space', wear: 'После полевых испытаний', price: 540, rarity: 'rarity-pink', type: 'm4', c1: '#1e1b4b', c2: '#312e81', accent: '#38bdf8', tag: 'CS2 • M4A4' },
-      { id: 7, name: 'Desert Eagle | Mecha', wear: 'Немного поношенное', price: 720, rarity: 'rarity-pink', type: 'pistol', c1: '#e2e8f0', c2: '#64748b', accent: '#ef4444', tag: 'CS2 • DESERT EAGLE' },
-      { id: 8, name: 'AWP | Fever Dream', wear: 'Немного поношенное', price: 950, rarity: 'rarity-red', type: 'awp', c1: '#18181b', c2: '#3f3f46', accent: '#ec4899', tag: 'CS2 • AWP FEVER' }
+    const SHOP_SKINS = [
+      { id: 's1', name: 'P250 | Sand Dune', wear: 'После полевых', price: 25, color: '#94a3b8', type: 'pistol', c1: '#c2b280', c2: '#786c4a' },
+      { id: 's2', name: 'Glock-18 | Oxide Blaze', wear: 'Немного поношенное', price: 60, color: '#3b82f6', type: 'pistol', c1: '#475569', c2: '#f97316' },
+      { id: 's3', name: 'USP-S | Ticket to Hell', wear: 'Прямо с завода', price: 120, color: '#8b5cf6', type: 'pistol', c1: '#18181b', c2: '#f8fafc' },
+      { id: 's4', name: 'AK-47 | Slate', wear: 'Немного поношенное', price: 210, color: '#8b5cf6', type: 'rifle', c1: '#27272a', c2: '#09090b' },
+      { id: 's5', name: 'AWP | Atheris', wear: 'После полевых', price: 340, color: '#8b5cf6', type: 'awp', c1: '#0f172a', c2: '#10b981' },
+      { id: 's6', name: 'M4A4 | Desolate Space', wear: 'Немного поношенное', price: 490, color: '#ec4899', type: 'rifle', c1: '#1e1b4b', c2: '#38bdf8' },
+      { id: 's7', name: 'Desert Eagle | Printstream', wear: 'После полевых', price: 720, color: '#ef4444', type: 'pistol', c1: '#f8fafc', c2: '#18181b' },
+      { id: 's8', name: 'AWP | Fever Dream', wear: 'Прямо с завода', price: 950, color: '#ef4444', type: 'awp', c1: '#18181b', c2: '#ec4899' }
     ];
 
-    var desiredSkins = shopSkins.concat([
-      { id: 9, name: 'AK-47 | Redline', wear: 'После полевых испытаний', price: 1650, rarity: 'rarity-pink', type: 'ak', c1: '#18181b', c2: '#27272a', accent: '#ef4444', tag: 'CS2 • AK-47 REDLINE' },
-      { id: 10, name: 'Navaja Knife | Tiger Tooth', wear: 'Прямо с завода', price: 4500, rarity: 'rarity-gold', type: 'knife', c1: '#92400e', c2: '#451a03', accent: '#f5b800', tag: 'CS2 • TIGER TOOTH' }
-    ]);
+    const UPGRADE_TARGETS = [
+      ...SHOP_SKINS,
+      { id: 't1', name: 'AK-47 | Redline', wear: 'После полевых', price: 1450, color: '#ef4444', type: 'rifle', c1: '#18181b', c2: '#ef4444' },
+      { id: 't2', name: 'AK-47 | Asiimov', wear: 'Немного поношенное', price: 2600, color: '#ef4444', type: 'rifle', c1: '#f8fafc', c2: '#f97316' },
+      { id: 't3', name: 'Navaja Knife | Tiger Tooth', wear: 'Прямо с завода', price: 4800, color: '#f5b915', type: 'knife', c1: '#f59e0b', c2: '#78350f' }
+    ];
 
-    function getSkinGraphic(s) {
-      return renderSkinSvg(s.type || 'ak', s.c1 || '#27272a', s.c2 || '#111827', s.accent || '#f5b800', s.tag || 'CS2');
+    const PROMO_CODES = {
+      'BST50-MRJKD2HGMD': 50,
+      'BST50-7PY6UR9BJN': 50,
+      'BST50-8AFA4FU8DZ': 50,
+      'BST50-FGRB42ZW2S': 50,
+      'BST50-XSJXSSWMM4': 50,
+      'BST50-4PTETBBG7Q': 50,
+      'BST50-JPQXFUBTMY': 50,
+      'BST50-HFKRPDTTRV': 50,
+      'BST50-N9M7A6LQ8A': 50,
+      'BST50-VUXTXXYZKW': 50,
+      'BST50-HC6EQ8P25K': 50,
+      'BST50-94HZWGF2AX': 50,
+      'BST50-JJFAV3MFW4': 50,
+      'BST50-WAX2DQSVH5': 50,
+      'BST50-4BC3AA82MQ': 50,
+      'BST50-WPJVDRZ2D5': 50,
+      'BST50-ZE87QESFY7': 50,
+      'BST50-S6UWRNWFNN': 50,
+      'BST50-E86U8ZA7CC': 50,
+      'BST50-6TMDZK93ZX': 50,
+      'BST100-UNDQE3TGYF': 100,
+      'BST100-9Z6285FMZA': 100,
+      'BST100-KAFVBHVWNR': 100,
+      'BST100-L82JRS3TKA': 100,
+      'BST100-8Z9RNX9JZN': 100,
+      'BST100-WM2YFURCC7': 100,
+      'BST100-R6TP8XBPLJ': 100,
+      'BST100-2EVX3JUX6C': 100,
+      'BST100-7AT2YUPQEL': 100,
+      'BST100-4K7JPGUSKZ': 100,
+      'BST100-WM498WJLST': 100,
+      'BST100-ZN3MT8XKBE': 100,
+      'BST100-5SZVWPQ456': 100,
+      'BST100-493YHE67CL': 100,
+      'BST100-B3XZZYNU7S': 100,
+      'BST100-C6FD8NYK6U': 100,
+      'BST100-3HVBYCX82B': 100,
+      'BST100-PZFNQW7LDT': 100,
+      'BST100-37TLR4RSY2': 100,
+      'BST100-53LJ4QCVQ4': 100,
+      'BST250-J6YTSFF7CD': 250,
+      'BST250-FN6YZM2K3Z': 250,
+      'BST250-N4W38PUHKX': 250,
+      'BST250-SVNAYPGEVA': 250,
+      'BST250-3Q38UTXKCV': 250,
+      'BST250-AVB7RRHVPU': 250,
+      'BST250-JKGW4WCQSJ': 250,
+      'BST250-ES3U2P3B7D': 250,
+      'BST250-BV4EX9DA29': 250,
+      'BST250-WUNEEENLZ6': 250,
+      'BST250-PDKTUTBUSR': 250,
+      'BST250-SYWAADNA4E': 250,
+      'BST250-L666Q42NXU': 250,
+      'BST250-892R2C6GAA': 250,
+      'BST250-3D755J5ZZM': 250,
+      'BST250-FE88YNSSW8': 250,
+      'BST250-38LXZRCLP2': 250,
+      'BST250-J5YB7DBU32': 250,
+      'BST250-SK8A8YA43C': 250,
+      'BST250-FY46YSCLLQ': 250,
+      'BST500-BGHDC9CTZ7': 500,
+      'BST500-ADD43SBSY8': 500,
+      'BST500-ACQ8LZMRHW': 500,
+      'BST500-XPLF3NTA7B': 500,
+      'BST500-RSPUHQ34ER': 500,
+      'BST500-2WPZ76AL7L': 500,
+      'BST500-EYUQLNQC4Q': 500,
+      'BST500-S685WD3JKD': 500,
+      'BST500-HGJ75EMYSH': 500,
+      'BST500-E2DD98LPKP': 500,
+      'BST500-FHSPK784R9': 500,
+      'BST500-X4A4TSCVRH': 500,
+      'BST500-M4BNNKEB6X': 500,
+      'BST500-R3PRRR9VP9': 500,
+      'BST500-QK4GGKGAN5': 500,
+      'BST500-NDDCJ4EEFJ': 500,
+      'BST500-9XKX9L33RX': 500,
+      'BST500-4YBCDFE4PF': 500,
+      'BST500-VTGYFUGSLY': 500,
+      'BST500-Y6EXRN2K8A': 500,
+      'BST1000-H2SF9KELCA': 1000,
+      'BST1000-VJB6B9C7V5': 1000,
+      'BST1000-G44R9ZYVU7': 1000,
+      'BST1000-CZM2ZTD6VE': 1000,
+      'BST1000-K6VDF2EY2L': 1000,
+      'BST1000-JU3MZ6FPW2': 1000,
+      'BST1000-Y2VHVACZF6': 1000,
+      'BST1000-GNMUXLJR9F': 1000,
+      'BST1000-UBY3LXDHMF': 1000,
+      'BST1000-75NLXFYSWL': 1000,
+      'BST1000-GQG5EZQQMW': 1000,
+      'BST1000-BGQNR4CPUA': 1000,
+      'BST1000-KC3MZ5ZCTG': 1000,
+      'BST1000-GFXBAVB8AP': 1000,
+      'BST1000-2N4WP6VZEE': 1000,
+      'BST1000-VLC3T44YVL': 1000,
+      'BST1000-47YZXKXF83': 1000,
+      'BST1000-DNH4REP3CS': 1000,
+      'BST1000-5RC7V6JLND': 1000,
+      'BST1000-FXQHRU2PFD': 1000,
+    };
+
+    let balance = Number(localStorage.getItem('buster_balance')) || 0;
+    let inventory = JSON.parse(localStorage.getItem('buster_inv') || '[]');
+    let usedCodes = JSON.parse(localStorage.getItem('buster_codes') || '[]');
+    let tradeUrl = localStorage.getItem('buster_trade') || '';
+    let playerContact = localStorage.getItem('buster_contact') || '';
+
+    let selectedSource = null;
+    let selectedTarget = null;
+    let currentMult = 2;
+    let isSpinning = false;
+    let wheelAngle = 0;
+
+    function syncState() {
+      localStorage.setItem('buster_balance', balance);
+      localStorage.setItem('buster_inv', JSON.stringify(inventory));
+      localStorage.setItem('buster_codes', JSON.stringify(usedCodes));
+      document.getElementById('balanceDisplay').textContent = `${balance} $`;
+      document.getElementById('invCount').textContent = `${inventory.length} шт.`;
+      renderInventory();
     }
 
-    var useInventorySkinIndex = null;
-    var betAmount = 50;
-    var desiredSkin = shopSkins[3];
-    var fastMode = false;
-    var isSpinning = false;
-    var needleAngle = 180;
-
-    function saveState() {
-      try {
-        localStorage.setItem('cs_upgrader_bal_v11', String(balance));
-        localStorage.setItem('cs_upgrader_inv_v11', JSON.stringify(inventory));
-        localStorage.setItem('cs_upgrader_trade_v11', savedTradeUrl);
-      } catch (e) {}
-      document.getElementById('balance').textContent = Math.round(balance);
+    function openTab(tabName) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`page-${tabName}`).classList.add('active');
+      const nav = document.getElementById(`nav-${tabName}`);
+      if (nav) nav.classList.add('active');
     }
 
-    function switchPage(pageName) {
-      var pages = ['upgrade', 'shop', 'inventory', 'rewards'];
-      for (var i = 0; i < pages.length; i++) {
-        var p = pages[i];
-        document.getElementById('page-' + p).classList.remove('active');
-        var nav = document.getElementById('nav-' + p);
-        if (nav) nav.classList.remove('active');
+    function openSupport() {
+      document.getElementById('supportModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function proceedToTopup() {
+      const contactInput = document.getElementById('playerContactInput');
+      const status = document.getElementById('topupContactStatus');
+      const contact = contactInput.value.trim();
+
+      if (!contact || (!contact.includes('@') && contact.length < 3)) {
+        status.style.color = '#ef4444';
+        status.textContent = 'Сначала введите ваш @username в Telegram или Email!';
+        contactInput.focus();
+        return;
       }
-      document.getElementById('page-' + pageName).classList.add('active');
-      var activeNav = document.getElementById('nav-' + pageName);
-      if (activeNav) activeNav.classList.add('active');
 
-      if (pageName === 'shop') renderShop();
-      if (pageName === 'inventory') renderInventory();
-    }
+      playerContact = contact;
+      localStorage.setItem('buster_contact', playerContact);
+      status.style.color = '#10b981';
+      status.textContent = `Контакт (${playerContact}) сохранён! Укажите его же в комментарии при переводе.`;
 
-    function toggleFast(el) {
-      fastMode = !fastMode;
-      el.classList.toggle('active', fastMode);
-    }
-
-    function openSupportModal() {
-      document.getElementById('modalTitle').textContent = 'Поддержка и связь';
-      var html =
-        '<div style="display:flex; flex-direction:column; gap:10px;">' +
-          '<a class="support-card" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">' +
-            '<div>' +
-              '<h4>💬 Вопросы боту</h4>' +
-              '<p>Помощь по балансу, выводам и работе игры</p>' +
-            '</div>' +
-            '<span class="support-badge">Открыть</span>' +
-          '</a>' +
-          '<a class="support-card" href="mailto:tdm.unishatotor3000@gmail.com?subject=%D0%A1%D0%BE%D1%82%D1%80%D1%83%D0%B4%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%20%7C%20Upgrader">' +
-            '<div>' +
-              '<h4>🤝 Сотрудничество (Gmail)</h4>' +
-              '<p>tdm.unishatotor3000@gmail.com</p>' +
-            '</div>' +
-            '<span class="support-badge">Написать</span>' +
-          '</a>' +
-        '</div>';
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalOverlay').classList.add('open');
-    }
-
-    function inspectShopSkin(idx) {
-      var s = shopSkins[idx];
-      document.getElementById('modalTitle').textContent = 'Осмотр предмета';
-      var html =
-        '<div class="inspect-box">' +
-          '<div class="inspect-svg-wrap">' + getSkinGraphic(s) + '</div>' +
-          '<div style="font-size:16px; font-weight:800;">' + s.name + '</div>' +
-          '<div style="font-size:12px; color:var(--muted);">Качество: ' + s.wear + '</div>' +
-          '<div style="font-size:16px; font-weight:900; color:var(--yellow);">Цена: ' + s.price + ' $</div>' +
-          '<button type="button" class="primary-btn" onclick="buySkin(' + idx + '); forceCloseModal();">Купить за ' + s.price + ' $</button>' +
-        '</div>';
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalOverlay').classList.add('open');
-    }
-
-    function getActiveStakeValue() {
-      if (useInventorySkinIndex !== null && inventory[useInventorySkinIndex]) {
-        return inventory[useInventorySkinIndex].price;
-      }
-      return betAmount;
-    }
-
-    function updateWheelUI() {
-      var stake = getActiveStakeValue();
-      var targetPrice = desiredSkin.price;
-
-      if (targetPrice <= stake) {
-        targetPrice = Math.round(stake * 1.5);
-        desiredSkin = Object.assign({}, desiredSkin, { price: targetPrice });
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+        window.Telegram.WebApp.sendData(JSON.stringify({
+          action: 'topup_request',
+          contact: playerContact
+        }));
       }
 
-      var rawChance = (stake / targetPrice) * 95;
-      var chance = Math.min(80, Math.max(5, Number(rawChance.toFixed(2))));
-
-      document.getElementById('chanceText').textContent = chance.toFixed(2) + '%';
-
-      var desc = 'средний шанс';
-      if (chance >= 60) desc = 'высокий шанс';
-      else if (chance <= 25) desc = 'низкий шанс';
-      document.getElementById('chanceLabel').textContent = desc;
-
-      var deg = (chance / 100) * 360;
-      var startDeg = 180 - (deg / 2);
-      document.getElementById('progressRing').style.background =
-        'conic-gradient(from ' + startDeg + 'deg, #f5b800 0deg ' + deg + 'deg, #222630 ' + deg + 'deg 360deg)';
-
-      if (useInventorySkinIndex !== null && inventory[useInventorySkinIndex]) {
-        var invItem = inventory[useInventorySkinIndex];
-        document.getElementById('leftSlotContent').innerHTML =
-          '<div class="slot-skin-wrap">' + getSkinGraphic(invItem) + '</div>' +
-          '<div class="slot-sub">' + invItem.name + '</div>';
-        document.getElementById('leftSlotPrice').textContent = 'Скин: ' + invItem.price + ' $';
-      } else {
-        document.getElementById('leftSlotContent').innerHTML =
-          '<div class="slot-chevron">︾</div>' +
-          '<div class="slot-sub">Использование баланса</div>';
-        document.getElementById('leftSlotPrice').textContent = 'Ставка: ' + betAmount + ' $';
-      }
-
-      document.getElementById('rightSlotContent').innerHTML =
-        '<div class="slot-skin-wrap">' + getSkinGraphic(desiredSkin) + '</div>' +
-        '<div class="slot-sub">' + desiredSkin.name + '</div>';
-      document.getElementById('rightSlotPrice').textContent = 'Цель: ' + targetPrice + ' $';
+      window.open('https://new.donatepay.ru/donate/1549608', '_blank', 'noopener');
     }
 
-    function setMultiplier(mult, btn) {
+    function renderShop() {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = SHOP_SKINS.map(skin => `
+        <div class="skin-card" onclick="inspectSkin('${skin.id}')">
+          <div>
+            <div class="rarity-bar" style="background:${skin.color};"></div>
+            <div class="skin-svg-wrap">${renderWeaponSVG(skin.type, skin.c1, skin.c2)}</div>
+            <div class="skin-name">${skin.name}</div>
+            <div class="skin-wear">${skin.wear}</div>
+          </div>
+          <div class="skin-footer">
+            <span class="skin-cost">${skin.price} $</span>
+            <button class="mini-buy" onclick="event.stopPropagation(); buySkin('${skin.id}')">Купить</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function inspectSkin(id) {
+      const skin = SHOP_SKINS.find(s => s.id === id);
+      if (!skin) return;
+      document.getElementById('inspectTitle').textContent = skin.name;
+      document.getElementById('inspectBody').innerHTML = `
+        <div style="background:var(--panel-light); border-radius:14px; padding:24px; margin-bottom:14px;">
+          <div style="transform:scale(1.45); display:inline-block;">
+            ${renderWeaponSVG(skin.type, skin.c1, skin.c2)}
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--muted); margin-bottom:6px;">Износ: <strong style="color:#fff;">${skin.wear}</strong></div>
+        <div style="font-size:18px; font-weight:800; color:var(--accent); margin-bottom:16px;">Цена: ${skin.price} $</div>
+        <button class="action-btn" onclick="buySkin('${skin.id}'); closeModal('inspectModal');">Купить за ${skin.price} $</button>
+      `;
+      document.getElementById('inspectModal').classList.add('open');
+    }
+
+    function buySkin(id) {
+      const skin = SHOP_SKINS.find(s => s.id === id);
+      if (!skin) return;
+      if (balance < skin.price) {
+        alert('Недостаточно средств на балансе. Пополните баланс во вкладке «Пополнить».');
+        openTab('topup');
+        return;
+      }
+      balance -= skin.price;
+      inventory.push({ ...skin, uid: Date.now() + Math.random() });
+      syncState();
+      alert(`Скин «${skin.name}» добавлен в ваш инвентарь!`);
+    }
+
+    function saveTradeUrl() {
+      const val = document.getElementById('tradeUrlInput').value.trim();
+      if (!val.includes('steamcommunity.com/tradeoffer/new/')) {
+        alert('Введите корректную ссылку обмена Steam.');
+        return;
+      }
+      tradeUrl = val;
+      localStorage.setItem('buster_trade', tradeUrl);
+      alert('Trade-ссылка сохранена!');
+    }
+
+    function renderInventory() {
+      const box = document.getElementById('invContainer');
+      if (!inventory.length) {
+        box.innerHTML = `<div class="empty-inv">В инвентаре пока пусто.<br/>Купите скин в магазине или выиграйте в апгрейдере.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="skins-grid">` + inventory.map((item, idx) => `
+        <div class="skin-card">
+          <div>
+            <div class="rarity-bar" style="background:${item.color};"></div>
+            <div class="skin-svg-wrap">${renderWeaponSVG(item.type, item.c1, item.c2)}</div>
+            <div class="skin-name">${item.name}</div>
+            <div class="skin-cost" style="margin-top:4px;">${item.price} $</div>
+          </div>
+          <div class="inv-actions">
+            <button class="btn-up" onclick="sendToUpgrade(${idx})">В апгрейд</button>
+            <button class="btn-out" onclick="withdrawSkin(${idx})">Вывести</button>
+          </div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    function sendToUpgrade(idx) {
+      const item = inventory[idx];
+      if (!item) return;
+      selectedSource = { mode: 'skin', invIndex: idx, skin: item };
+      updateUpgradeSlots();
+      openTab('upgrade');
+    }
+
+    function withdrawSkin(idx) {
+      const item = inventory[idx];
+      if (!item) return;
+      if (!tradeUrl) {
+        alert('Сначала вставьте и сохраните вашу Steam Trade-ссылку в верхнем поле!');
+        document.getElementById('tradeUrlInput').focus();
+        return;
+      }
+      if (!confirm(`Отправить заявку на вывод «${item.name}» на вашу Trade-ссылку?`)) return;
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+        window.Telegram.WebApp.sendData(JSON.stringify({
+          action: 'withdraw',
+          skin: item.name,
+          price: item.price,
+          tradeUrl: tradeUrl,
+          contact: playerContact
+        }));
+      }
+      inventory.splice(idx, 1);
+      if (selectedSource && selectedSource.mode === 'skin') {
+        selectedSource = null;
+        updateUpgradeSlots();
+      }
+      syncState();
+      alert(`Заявка на вывод «${item.name}» принята! Скин будет отправлен на указанную Trade-ссылку.`);
+    }
+
+    function redeemCode() {
+      const input = document.getElementById('promoInput');
+      const status = document.getElementById('codeStatus');
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        status.style.color = '#ef4444';
+        status.textContent = 'Введите код пополнения.';
+        return;
+      }
+      if (usedCodes.includes(code)) {
+        status.style.color = '#ef4444';
+        status.textContent = 'Этот одноразовый код уже использован.';
+        return;
+      }
+      if (!PROMO_CODES[code]) {
+        status.style.color = '#ef4444';
+        status.textContent = 'Неверный или недействительный код.';
+        return;
+      }
+
+      const amount = PROMO_CODES[code];
+      usedCodes.push(code);
+      delete PROMO_CODES[code];
+      balance += amount;
+      input.value = '';
+      syncState();
+      status.style.color = '#10b981';
+      status.textContent = `Успешно! Зачислено +${amount} $.`;
+    }
+
+    function setMult(mult, btn) {
       if (isSpinning) return;
-      var btns = document.querySelectorAll('#multBar .mult-btn');
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      currentMult = mult;
+      document.querySelectorAll('.mult-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
 
-      var stake = getActiveStakeValue();
-      var newTargetPrice = Math.round(stake * mult);
-      desiredSkin = Object.assign({}, desiredSkin, { price: newTargetPrice });
-      updateWheelUI();
+      const sourcePrice = getSourcePrice();
+      if (sourcePrice > 0) {
+        const desiredPrice = Math.round(sourcePrice * mult);
+        let closest = UPGRADE_TARGETS[0];
+        let minDiff = Math.abs(closest.price - desiredPrice);
+        for (const t of UPGRADE_TARGETS) {
+          const diff = Math.abs(t.price - desiredPrice);
+          if (diff < minDiff && t.price > sourcePrice) {
+            minDiff = diff;
+            closest = t;
+          }
+        }
+        if (closest.price > sourcePrice) {
+          selectedTarget = closest;
+        }
+      }
+      updateUpgradeSlots();
     }
 
-    function openBetOrInventoryModal() {
-      if (isSpinning) return;
-      document.getElementById('modalTitle').textContent = 'Выберите скин из инвентаря или баланс';
+    function getSourcePrice() {
+      if (!selectedSource) return 0;
+      return selectedSource.mode === 'balance' ? selectedSource.amount : selectedSource.skin.price;
+    }
 
-      var html = '<div style="margin-bottom:8px; font-size:12px; color:var(--muted);">Ваши скины в инвентаре:</div>';
-      if (inventory.length === 0) {
-        html += '<div style="background:var(--panel-light); padding:10px; border-radius:8px; font-size:12px; color:var(--muted); margin-bottom:12px;">В инвентаре пока пусто — купите скин в Магазине или выберите ставку с баланса ниже.</div>';
+    function openSourceModal() {
+      if (isSpinning) return;
+      const list = document.getElementById('sourceInvList');
+      if (!inventory.length) {
+        list.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); font-size:12px; padding:12px;">В инвентаре нет скинов — выберите ставку с баланса выше.</div>`;
       } else {
-        html += '<div class="skins-grid" style="margin-bottom:14px;">';
-        for (var i = 0; i < inventory.length; i++) {
-          var s = inventory[i];
-          html += '<div class="skin-card" onclick="pickInventoryForUpgrade(' + i + ')" style="cursor:pointer;">' +
-            '<div class="skin-img-wrap">' + getSkinGraphic(s) + '</div>' +
-            '<div class="skin-name">' + s.name + '</div>' +
-            '<div class="slot-price">' + s.price + ' $</div>' +
-          '</div>';
-        }
-        html += '</div>';
+        list.innerHTML = inventory.map((item, idx) => `
+          <div class="skin-card" onclick="selectInvSource(${idx})">
+            <div class="skin-svg-wrap">${renderWeaponSVG(item.type, item.c1, item.c2)}</div>
+            <div class="skin-name">${item.name}</div>
+            <div class="skin-cost">${item.price} $</div>
+          </div>
+        `).join('');
       }
+      document.getElementById('sourceModal').classList.add('open');
+    }
 
-      html += '<div style="margin-bottom:8px; font-size:12px; color:var(--muted);">Или выберите ставку с баланса ($):</div>';
-      var bets = [25, 50, 100, 250, 500, balance > 0 ? Math.round(balance) : 1000];
-      html += '<div class="skins-grid">';
-      for (var j = 0; j < bets.length; j++) {
-        html += '<div class="skin-card" onclick="pickBalanceBet(' + bets[j] + ')" style="cursor:pointer;">' +
-          '<div style="font-size:30px; margin:8px 0; color:var(--yellow); font-weight:900;">$</div>' +
-          '<div class="skin-name">Баланс</div>' +
-          '<div class="slot-price">' + bets[j] + ' $</div>' +
-        '</div>';
+    function selectBalanceStake(amount) {
+      if (balance < amount) {
+        alert(`На балансе недостаточно средств (нужно ${amount} $).`);
+        return;
       }
-      html += '</div>';
-
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalOverlay').classList.add('open');
+      selectedSource = { mode: 'balance', amount: amount };
+      closeModal('sourceModal');
+      updateUpgradeSlots();
     }
 
-    function pickInventoryForUpgrade(idx) {
-      useInventorySkinIndex = idx;
-      forceCloseModal();
-      updateWheelUI();
+    function selectInvSource(idx) {
+      const item = inventory[idx];
+      if (!item) return;
+      selectedSource = { mode: 'skin', invIndex: idx, skin: item };
+      closeModal('sourceModal');
+      updateUpgradeSlots();
     }
 
-    function pickBalanceBet(val) {
-      useInventorySkinIndex = null;
-      betAmount = val;
-      forceCloseModal();
-      updateWheelUI();
-    }
-
-    function openDesiredSkinModal() {
+    function openTargetModal() {
       if (isSpinning) return;
-      document.getElementById('modalTitle').textContent = 'Желаемый предмет для апгрейда';
-      var stake = getActiveStakeValue();
-      var html = '<div class="skins-grid">';
-      for (var i = 0; i < desiredSkins.length; i++) {
-        var s = desiredSkins[i];
-        if (s.price > stake) {
-          html += '<div class="skin-card ' + s.rarity + '" onclick="pickDesiredSkin(' + i + ')" style="cursor:pointer;">' +
-            '<div class="skin-img-wrap">' + getSkinGraphic(s) + '</div>' +
-            '<div class="skin-name">' + s.name + '</div>' +
-            '<div class="slot-price">' + s.price + ' $</div>' +
-          '</div>';
-        }
+      const sourcePrice = getSourcePrice();
+      const list = document.getElementById('targetSkinsList');
+      const available = UPGRADE_TARGETS.filter(t => t.price > sourcePrice);
+      list.innerHTML = available.map(t => `
+        <div class="skin-card" onclick="selectTargetSkin('${t.id}')">
+          <div class="rarity-bar" style="background:${t.color};"></div>
+          <div class="skin-svg-wrap">${renderWeaponSVG(t.type, t.c1, t.c2)}</div>
+          <div class="skin-name">${t.name}</div>
+          <div class="skin-cost">${t.price} $</div>
+        </div>
+      `).join('');
+      document.getElementById('targetModal').classList.add('open');
+    }
+
+    function selectTargetSkin(id) {
+      const t = UPGRADE_TARGETS.find(x => x.id === id);
+      if (!t) return;
+      selectedTarget = t;
+      closeModal('targetModal');
+      updateUpgradeSlots();
+    }
+
+    function calcChance() {
+      const sPrice = getSourcePrice();
+      if (!sPrice || !selectedTarget || selectedTarget.price <= sPrice) return 0;
+      const raw = (sPrice / selectedTarget.price) * 95;
+      return Math.min(80, Math.max(2, Number(raw.toFixed(1))));
+    }
+
+    function updateUpgradeSlots() {
+      const left = document.getElementById('leftSlot');
+      const right = document.getElementById('rightSlot');
+
+      if (!selectedSource) {
+        left.classList.remove('filled');
+        left.innerHTML = `<div style="font-size:22px; color:var(--muted);">+</div><div class="slot-title">Выберите скин или ставку ($)</div>`;
+      } else if (selectedSource.mode === 'balance') {
+        left.classList.add('filled');
+        left.innerHTML = `<div style="font-size:28px;">💵</div><div class="slot-title">Ставка с баланса</div><div class="slot-price">${selectedSource.amount} $</div>`;
+      } else {
+        const s = selectedSource.skin;
+        left.classList.add('filled');
+        left.innerHTML = `${renderWeaponSVG(s.type, s.c1, s.c2)}<div class="slot-title">${s.name}</div><div class="slot-price">${s.price} $</div>`;
       }
-      html += '</div>';
-      document.getElementById('modalBody').innerHTML = html;
-      document.getElementById('modalOverlay').classList.add('open');
-    }
 
-    function pickDesiredSkin(idx) {
-      desiredSkin = desiredSkins[idx];
-      var btns = document.querySelectorAll('#multBar .mult-btn');
-      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-      forceCloseModal();
-      updateWheelUI();
-    }
+      if (!selectedTarget) {
+        right.classList.remove('filled');
+        right.innerHTML = `<div style="font-size:22px; color:var(--muted);">🎯</div><div class="slot-title">Выберите желаемый скин</div>`;
+      } else {
+        const t = selectedTarget;
+        right.classList.add('filled');
+        right.innerHTML = `${renderWeaponSVG(t.type, t.c1, t.c2)}<div class="slot-title">${t.name}</div><div class="slot-price">${t.price} $</div>`;
+      }
 
-    function closeModal(e) {
-      if (e.target.id === 'modalOverlay') forceCloseModal();
-    }
-
-    function forceCloseModal() {
-      document.getElementById('modalOverlay').classList.remove('open');
+      const chance = calcChance();
+      document.getElementById('chanceDisplay').textContent = `${chance.toFixed(1)}%`;
+      document.getElementById('wheelRing').style.background =
+        `conic-gradient(var(--accent) 0% ${chance}%, #2a2f3a ${chance}% 100%)`;
     }
 
     function startUpgrade() {
       if (isSpinning) return;
-      var status = document.getElementById('upgradeStatus');
-      var stake = getActiveStakeValue();
-      var usingSkin = (useInventorySkinIndex !== null && inventory[useInventorySkinIndex]);
+      const sPrice = getSourcePrice();
+      if (!selectedSource || !selectedTarget || selectedTarget.price <= sPrice) {
+        alert('Выберите ставку слева и более дорогой скин справа.');
+        return;
+      }
 
-      if (usingSkin) {
-        inventory.splice(useInventorySkinIndex, 1);
-        useInventorySkinIndex = null;
-        saveState();
-      } else {
-        if (balance < betAmount || betAmount <= 0) {
-          status.textContent = 'Недостаточно $! Выполните задания во вкладке «Награда»';
-          status.style.color = '#ef4444';
+      if (selectedSource.mode === 'balance') {
+        if (balance < selectedSource.amount) {
+          alert('Недостаточно средств на балансе.');
           return;
         }
-        balance -= betAmount;
-        saveState();
+        balance -= selectedSource.amount;
+      } else {
+        inventory.splice(selectedSource.invIndex, 1);
       }
+      syncState();
 
       isSpinning = true;
-      var btn = document.getElementById('upgradeBtn');
-      var rotor = document.getElementById('needleRotor');
+      const btn = document.getElementById('upgradeBtn');
+      const status = document.getElementById('upgradeStatus');
+      const arm = document.getElementById('pointerArm');
       btn.disabled = true;
-      status.style.color = '#f5b800';
-      status.textContent = 'Идёт апгрейд...';
+      status.style.color = 'var(--muted)';
+      status.textContent = 'Выполняется апгрейд...';
 
-      var targetPrice = desiredSkin.price;
-      var chance = Math.min(80, Math.max(5, Number(((stake / targetPrice) * 95).toFixed(2))));
+      const chance = calcChance();
+      const winDeg = (chance / 100) * 360;
+      const rollDeg = Math.random() * 360;
+      const isWin = rollDeg <= winDeg;
 
-      var deg = (chance / 100) * 360;
-      var winStart = 180 - (deg / 2);
-      var winEnd = 180 + (deg / 2);
+      const currentMod = wheelAngle % 360;
+      const delta = (rollDeg - currentMod + 360) % 360;
+      wheelAngle += 360 * 5 + delta;
 
-      var rollDeg = Math.random() * 360;
-      var isWin = (rollDeg >= winStart && rollDeg <= winEnd);
+      arm.style.transition = 'transform 3.2s cubic-bezier(0.15, 0.85, 0.2, 1)';
+      arm.style.transform = `rotate(${wheelAngle}deg)`;
 
-      var spins = fastMode ? 360 * 3 : 360 * 6;
-      var currentMod = needleAngle % 360;
-      var delta = (rollDeg - currentMod + 360) % 360;
-      needleAngle += spins + delta;
+      const wonItem = { ...selectedTarget, uid: Date.now() + Math.random() };
 
-      var duration = fastMode ? 1.2 : 3.5;
-      rotor.style.transition = 'transform ' + duration + 's cubic-bezier(0.15, 0.85, 0.2, 1)';
-      rotor.style.transform = 'rotate(' + needleAngle + 'deg)';
-
-      setTimeout(function () {
+      setTimeout(() => {
         if (isWin) {
-          inventory.push(Object.assign({}, desiredSkin, { price: targetPrice }));
-          saveState();
-          status.textContent = 'УСПЕХ! ' + desiredSkin.name + ' добавлен в инвентарь!';
-          status.style.color = '#10b981';
+          inventory.push(wonItem);
+          status.style.color = 'var(--green)';
+          status.textContent = `УСПЕХ! Вы получили «${wonItem.name}» в инвентарь!`;
         } else {
-          status.textContent = 'Не повезло! Стрелка остановилась вне жёлтого сектора';
-          status.style.color = '#ef4444';
+          status.style.color = 'var(--red)';
+          status.textContent = 'Не повезло — попробуйте снова.';
         }
+        selectedSource = null;
+        updateUpgradeSlots();
+        syncState();
         btn.disabled = false;
         isSpinning = false;
-        updateWheelUI();
-      }, duration * 1000 + 100);
+      }, 3300);
     }
 
-    function renderShop() {
-      var grid = document.getElementById('shopGrid');
-      var html = '';
-      for (var i = 0; i < shopSkins.length; i++) {
-        var s = shopSkins[i];
-        html += '<div class="skin-card ' + s.rarity + '">' +
-          '<div class="skin-img-wrap" onclick="inspectShopSkin(' + i + ')">' +
-            getSkinGraphic(s) +
-          '</div>' +
-          '<div class="skin-name">' + s.name + '</div>' +
-          '<div class="skin-wear">' + s.wear + '</div>' +
-          '<button type="button" class="skin-buy-btn" onclick="buySkin(' + i + ')">Купить за ' + s.price + ' $</button>' +
-        '</div>';
-      }
-      grid.innerHTML = html;
-    }
-
-    function buySkin(idx) {
-      var s = shopSkins[idx];
-      if (balance < s.price) {
-        alert('Не хватает $ на балансе! Выполните задания во вкладке «Награда».');
-        return;
-      }
-      balance -= s.price;
-      inventory.push(Object.assign({}, s));
-      saveState();
-      alert('Скин «' + s.name + '» куплен и добавлен в Инвентарь!');
-    }
-
-    function saveTradeUrl() {
-      var val = document.getElementById('tradeUrlInput').value.trim();
-      if (!val || val.indexOf('steamcommunity.com/tradeoffer') === -1) {
-        document.getElementById('tradeSavedHint').textContent = 'Введите корректную ссылку Steam Trade Offer!';
-        document.getElementById('tradeSavedHint').style.color = '#ef4444';
-        return;
-      }
-      savedTradeUrl = val;
-      saveState();
-      document.getElementById('tradeSavedHint').textContent = 'Трейд-ссылка сохранена ✓';
-      document.getElementById('tradeSavedHint').style.color = '#10b981';
-    }
-
-    function renderInventory() {
-      document.getElementById('tradeUrlInput').value = savedTradeUrl;
-      var grid = document.getElementById('inventoryGrid');
-      if (inventory.length === 0) {
-        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted); font-size:13px;">Ваш инвентарь пуст. Купите скин в Магазине!</div>';
-        return;
-      }
-      var html = '';
-      for (var i = 0; i < inventory.length; i++) {
-        var item = inventory[i];
-        html += '<div class="skin-card ' + (item.rarity || 'rarity-purple') + '">' +
-          '<div class="skin-img-wrap">' + getSkinGraphic(item) + '</div>' +
-          '<div class="skin-name">' + item.name + '</div>' +
-          '<div class="slot-price">' + item.price + ' $</div>' +
-          '<div class="inv-actions">' +
-            '<button type="button" class="inv-btn use" onclick="sendToUpgrader(' + i + ')">В апгрейд</button>' +
-            '<button type="button" class="inv-btn withdraw" onclick="withdrawSkin(' + i + ')">Вывести</button>' +
-          '</div>' +
-        '</div>';
-      }
-      grid.innerHTML = html;
-    }
-
-    function sendToUpgrader(idx) {
-      useInventorySkinIndex = idx;
-      switchPage('upgrade');
-      updateWheelUI();
-    }
-
-    function withdrawSkin(idx) {
-      var tradeUrl = document.getElementById('tradeUrlInput').value.trim() || savedTradeUrl;
-      if (!tradeUrl || tradeUrl.indexOf('steamcommunity.com/tradeoffer') === -1) {
-        document.getElementById('invStatus').textContent = 'Сначала вставьте и сохраните вашу Steam трейд-ссылку сверху!';
-        document.getElementById('invStatus').style.color = '#ef4444';
-        return;
-      }
-
-      savedTradeUrl = tradeUrl;
-      var item = inventory[idx];
-      inventory.splice(idx, 1);
-      saveState();
-      renderInventory();
-
-      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
-        try {
-          window.Telegram.WebApp.sendData(JSON.stringify({
-            action: 'withdraw',
-            skin: item.name,
-            price: item.price,
-            trade_url: savedTradeUrl
-          }));
-        } catch (e) {}
-      }
-
-      document.getElementById('invStatus').textContent = 'Заявка на вывод «' + item.name + '» отправлена! Ожидайте трейд.';
-      document.getElementById('invStatus').style.color = '#10b981';
-    }
-
-    function completePartnerTask(btn, reward, url) {
-      if (btn.classList.contains('done')) return;
-      if (url) {
-        window.open(url, '_blank');
-      }
-      btn.classList.add('done');
-      btn.textContent = 'Выполнено ✓';
-      balance += reward;
-      saveState();
-    }
-
-    saveState();
-    updateWheelUI();
+    document.getElementById('tradeUrlInput').value = tradeUrl;
+    document.getElementById('playerContactInput').value = playerContact;
+    renderShop();
+    updateUpgradeSlots();
+    syncState();
   </script>
 </body>
 </html>
