@@ -2,167 +2,1403 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EnotSkin — Донат в PUBG, CS2, Standoff 2 и Апгрейдер</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UPGRADER</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: #0e1015; color: #ffffff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; padding: 20px; }
-    
-    header { width: 100%; max-width: 960px; display: flex; justify-content: space-between; align-items: center; background: #171a23; padding: 15px 25px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #262b38; flex-wrap: wrap; gap: 15px; }
-    .logo { font-size: 24px; font-weight: 800; color: #ff8c00; letter-spacing: 0.5px; }
-    .nav-tabs { display: flex; gap: 10px; flex-wrap: wrap; }
-    .tab-btn { background: #1f2430; color: #cbd5e1; border: 1px solid #2e3545; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
-    .tab-btn.active { background: #ff8c00; color: #000; border-color: #ff8c00; }
-    
-    .balance-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .balance { font-size: 16px; font-weight: bold; color: #4ade80; background: #1f2430; padding: 8px 14px; border-radius: 8px; }
-    .btn { background: #ff8c00; color: #000; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-    .btn:hover { background: #ffa333; }
-    .btn:disabled { background: #3b4254; color: #888; cursor: not-allowed; }
-    .btn-sbp { background: #5b2d90; color: #fff; }
-    .btn-sbp:hover { background: #7038b0; }
-    .btn-tg { background: #229ED9; color: #fff; }
-    .btn-tg:hover { background: #2cb1f0; }
+    :root {
+      --bg: #0e1015;
+      --panel: #161920;
+      --panel-light: #1e222b;
+      --border: #272b36;
+      --yellow: #f5b800;
+      --text: #ffffff;
+      --muted: #7d8594;
+      --win: #10b981;
+      --lose: #ef4444;
+    }
 
-    .section { display: none; width: 100%; max-width: 960px; flex: 1; }
-    .section.active { display: block; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    /* Фильтр игр */
-    .game-filters { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-    .filter-btn { background: #171a23; color: #94a3b8; border: 1px solid #262b38; padding: 8px 16px; border-radius: 20px; cursor: pointer; font-size: 14px; font-weight: 600; transition: 0.2s; }
-    .filter-btn:hover { border-color: #475569; color: #fff; }
-    .filter-btn.active { background: #ff8c00; color: #000; border-color: #ff8c00; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 80px;
+      overflow-x: hidden;
+    }
 
-    /* Магазин доната */
-    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; }
-    .shop-card { background: #171a23; border: 1px solid #262b38; border-radius: 12px; padding: 18px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s; }
-    .shop-card:hover { transform: translateY(-2px); border-color: #3b4254; }
-    .shop-tag { font-size: 11px; text-transform: uppercase; color: #ff8c00; font-weight: bold; margin-bottom: 6px; }
-    .shop-title { font-size: 18px; font-weight: bold; margin-bottom: 6px; }
-    .shop-desc { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
-    .shop-price { font-size: 20px; color: #4ade80; font-weight: bold; margin-bottom: 14px; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #13161c;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
 
-    /* Апгрейдер */
-    .upgrader-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 700px) { .upgrader-grid { grid-template-columns: 1fr; } }
-    .card { background: #171a23; border: 1px solid #262b38; border-radius: 12px; padding: 20px; }
-    .card h2 { font-size: 17px; margin-bottom: 15px; color: #cbd5e1; }
-    .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .item { background: #1f2430; border: 2px solid transparent; border-radius: 8px; padding: 12px; cursor: pointer; text-align: center; transition: 0.2s; }
-    .item:hover { border-color: #475569; }
-    .item.active { border-color: #ff8c00; background: #28231d; }
-    .item-name { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-    .item-price { font-size: 13px; color: #4ade80; }
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    .upgrader-panel { grid-column: 1 / -1; background: #171a23; border: 1px solid #262b38; border-radius: 12px; padding: 25px; text-align: center; }
-    .chance-display { font-size: 36px; font-weight: bold; color: #ff8c00; margin: 10px 0; }
-    .progress-bar { width: 100%; max-width: 500px; height: 24px; background: #0e1015; border-radius: 12px; margin: 15px auto; overflow: hidden; position: relative; border: 1px solid #262b38; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #ff8c00, #4ade80); width: 0%; transition: width 0.3s; }
-    .marker { position: absolute; top: 0; bottom: 0; width: 4px; background: #ffffff; left: 0%; transition: left 2.5s cubic-bezier(0.15, 0.85, 0.35, 1); box-shadow: 0 0 8px #fff; }
-    .result-msg { margin-top: 15px; font-size: 16px; font-weight: bold; min-height: 24px; }
+    .chevron-logo {
+      color: var(--yellow);
+      font-weight: 900;
+      font-size: 20px;
+      line-height: 1;
+    }
 
-    /* Инвентарь */
-    .inv-empty { text-align: center; color: #94a3b8; padding: 30px; }
-    .inv-actions { display: flex; gap: 8px; margin-top: 10px; }
-    .inv-actions .btn { flex: 1; padding: 8px; font-size: 13px; }
+    .brand-title {
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.6px;
+    }
 
-    /* Подвал и поддержка */
-    footer { width: 100%; max-width: 960px; margin-top: 30px; background: #171a23; border: 1px solid #262b38; border-radius: 12px; padding: 18px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
-    .footer-info { font-size: 13px; color: #94a3b8; }
+    .balance-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
 
-    /* Модальное окно */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; z-index: 100; }
-    .modal.open { display: flex; }
-    .modal-content { background: #171a23; border: 1px solid #262b38; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; text-align: center; }
-    .modal-content input { width: 100%; padding: 12px; margin: 15px 0; border-radius: 8px; border: 1px solid #334155; background: #0e1015; color: #fff; font-size: 15px; }
-    .modal-actions { display: flex; gap: 10px; justify-content: center; }
+    .balance-pill {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .currency {
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    .support-top-btn {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .wallet-btn {
+      background: var(--yellow);
+      color: #000;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .page {
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+      gap: 14px;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title .arrows {
+      color: var(--yellow);
+      font-size: 18px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 2px 0;
+    }
+
+    .side-tools {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tool-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .tool-icon.active {
+      color: var(--yellow);
+      border-color: rgba(245, 184, 0, 0.45);
+    }
+
+    .wheel-outer {
+      position: relative;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: #14171f;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .label-100 {
+      position: absolute;
+      top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .label-50-left {
+      position: absolute;
+      left: 8px;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .label-50-right {
+      position: absolute;
+      right: 8px;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .progress-ring {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      background: conic-gradient(from 180deg, #f5b800 0deg 180deg, #222630 180deg 360deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .wheel-center {
+      width: 152px;
+      height: 152px;
+      border-radius: 50%;
+      background: #14171f;
+      border: 1px solid #262b36;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .chance-big {
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .chance-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .needle-rotor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+      transform: rotate(180deg);
+      will-change: transform;
+    }
+
+    .needle-arrow {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 18px solid var(--yellow);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .slot-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--yellow);
+      border-radius: 12px;
+      padding: 12px 10px;
+      min-height: 164px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .slot-box.right {
+      border-top-color: #3a3f4d;
+    }
+
+    .slot-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #e2e8f0;
+      line-height: 1.25;
+    }
+
+    .slot-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .slot-skin-wrap {
+      width: 115px;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .slot-skin-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .slot-chevron {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--yellow);
+      line-height: 1;
+      margin: 6px 0;
+    }
+
+    .slot-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--yellow);
+      background: rgba(245, 184, 0, 0.12);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .mult-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .mult-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 0;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mult-btn.active {
+      background: rgba(245, 184, 0, 0.16);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: #f5b800;
+      color: #111318;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .status-line {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      min-height: 20px;
+    }
+
+    .shop-header-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .skins-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .skin-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      text-align: center;
+    }
+
+    .skin-card.rarity-blue { border-bottom: 3px solid #3b82f6; }
+    .skin-card.rarity-purple { border-bottom: 3px solid #8b5cf6; }
+    .skin-card.rarity-pink { border-bottom: 3px solid #ec4899; }
+    .skin-card.rarity-red { border-bottom: 3px solid #ef4444; }
+    .skin-card.rarity-gold { border-bottom: 3px solid #f5b800; }
+
+    .skin-img-wrap {
+      width: 100%;
+      height: 84px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1e27;
+      border-radius: 8px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .skin-img-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .skin-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .skin-wear {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .skin-buy-btn {
+      width: 100%;
+      margin-top: 4px;
+      padding: 8px 6px;
+      border-radius: 8px;
+      background: var(--panel-light);
+      color: var(--yellow);
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      border: 1px solid rgba(245, 184, 0, 0.35);
+    }
+
+    .inv-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    .inv-btn {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: none;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .inv-btn.use {
+      background: var(--yellow);
+      color: #000;
+    }
+
+    .inv-btn.withdraw {
+      background: var(--panel-light);
+      color: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .trade-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trade-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .steam-link {
+      color: var(--yellow);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .trade-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .trade-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: #fff;
+      font-size: 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .save-trade-btn {
+      background: var(--yellow);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .task-row {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-row h4 { font-size: 14px; margin-bottom: 3px; }
+    .task-row p { font-size: 12px; color: var(--yellow); font-weight: 700; }
+
+    .task-go {
+      background: var(--yellow);
+      color: #000;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .task-go.done {
+      background: var(--panel-light);
+      color: var(--muted);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: none;
+      align-items: flex-end;
+      z-index: 60;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      background: #161920;
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      padding: 16px;
+      max-height: 82vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--panel-light);
+      border: none;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inspect-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 10px 0;
+    }
+
+    .inspect-svg-wrap {
+      width: 260px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inspect-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .support-card {
+      background: var(--panel-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-decoration: none;
+      color: #fff;
+      gap: 10px;
+    }
+
+    .support-card h4 {
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+
+    .support-card p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .support-badge {
+      background: var(--yellow);
+      color: #000;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #13161c;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 8px 4px 12px;
+      z-index: 30;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--yellow);
+    }
+
+    .nav-btn .ico {
+      font-size: 18px;
+    }
+
+    .center-bag {
+      background: var(--yellow);
+      color: #000;
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      margin: 0 auto;
+    }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="logo">EnotSkin</div>
-    <div class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('shop', this)">Донат в игры</button>
-      <button class="tab-btn" onclick="switchTab('upgrader', this)">Апгрейдер</button>
-      <button class="tab-btn" onclick="switchTab('inventory', this)">Инвентарь (<span id="inv-count">0</span>)</button>
+  <div class="top-bar">
+    <div class="logo-group">
+      <div class="chevron-logo">︽</div>
+      <div class="brand-title">UPGRADER</div>
     </div>
-    <div class="balance-box">
-      <a href="https://t.me" target="_blank" class="btn btn-tg">Куплю голду / UC</a>
-      <div class="balance"><span id="balance-val">0</span> ₽</div>
-      <button class="btn btn-sbp" onclick="openPayModal('Пополнение баланса', 'Укажите ваш никнейм на сайте:')">+ СБП</button>
+    <div class="balance-group">
+      <div class="balance-pill">
+        <span id="balance">0</span>
+        <span class="currency">$</span>
+      </div>
+      <button type="button" class="support-top-btn" onclick="openSupportModal()" title="Поддержка">🎧</button>
+      <button type="button" class="wallet-btn" onclick="switchPage('rewards')" title="Задания">+</button>
     </div>
-  </header>
-
-  <!-- Раздел 1: Донат в игры -->
-  <div class="section active" id="tab-shop">
-    <div class="game-filters" id="game-filters"></div>
-    <div class="shop-grid" id="shop-list"></div>
   </div>
 
-  <!-- Раздел 2: Апгрейдер -->
-  <div class="section" id="tab-upgrader">
-    <div class="upgrader-grid">
-      <div class="card">
-        <h2>1. Выберите ставку</h2>
-        <div class="items-grid" id="user-items"></div>
+  <!-- 1. АПГРЕЙДЕР -->
+  <div id="page-upgrade" class="page active">
+    <div class="section-title">
+      <span class="arrows">︽</span>
+      <span>UPGRADER</span>
+    </div>
+
+    <div class="wheel-stage">
+      <div class="side-tools">
+        <div class="tool-icon" onclick="toggleFast(this)" title="Быстрая прокрутка">⚡</div>
+        <div class="tool-icon" onclick="openSupportModal()" title="Поддержка">🎧</div>
       </div>
-      <div class="card">
-        <h2>2. Желаемый скин</h2>
-        <div class="items-grid" id="target-items"></div>
-      </div>
-      <div class="upgrader-panel">
-        <div>Шанс успешного апгрейда</div>
-        <div class="chance-display" id="chance-text">0%</div>
-        <div class="progress-bar">
-          <div class="progress-fill" id="chance-bar"></div>
-          <div class="marker" id="roll-marker"></div>
+
+      <div class="wheel-outer">
+        <div class="label-100">100%</div>
+        <div class="label-50-left">50%</div>
+        <div class="label-50-right">50%</div>
+
+        <div class="progress-ring" id="progressRing">
+          <div class="wheel-center">
+            <div class="chance-big" id="chanceText">50.00%</div>
+            <div class="chance-desc" id="chanceLabel">средний шанс</div>
+          </div>
         </div>
-        <button class="btn" id="upgrade-btn" disabled>Сделать апгрейд</button>
-        <div class="result-msg" id="result-msg"></div>
+
+        <div class="needle-rotor" id="needleRotor">
+          <div class="needle-arrow"></div>
+        </div>
       </div>
+    </div>
+
+    <div class="slots-grid">
+      <div class="slot-box" onclick="openBetOrInventoryModal()">
+        <div class="slot-title">Выберите скины или баланс для использования</div>
+        <div id="leftSlotContent">
+          <div class="slot-chevron">︾</div>
+          <div class="slot-sub">Баланс или ваш скин</div>
+        </div>
+        <div class="slot-price" id="leftSlotPrice">Ставка: 50 $</div>
+      </div>
+
+      <div class="slot-box right" onclick="openDesiredSkinModal()">
+        <div class="slot-title">Выберите желаемый предмет для апгрейда</div>
+        <div id="rightSlotContent"></div>
+        <div class="slot-price" id="rightSlotPrice">Цель: 280 $</div>
+      </div>
+    </div>
+
+    <div class="mult-bar" id="multBar">
+      <button type="button" class="mult-btn" onclick="setMultiplier(1.5, this)">1.5x</button>
+      <button type="button" class="mult-btn active" onclick="setMultiplier(2, this)">2x</button>
+      <button type="button" class="mult-btn" onclick="setMultiplier(3, this)">3x</button>
+      <button type="button" class="mult-btn" onclick="setMultiplier(5, this)">5x</button>
+      <button type="button" class="mult-btn" onclick="setMultiplier(10, this)">10x</button>
+    </div>
+
+    <div class="status-line" id="upgradeStatus">Выберите скин из инвентаря или баланс и нажмите Апгрейд</div>
+
+    <button type="button" class="primary-btn" id="upgradeBtn" onclick="startUpgrade()">
+      АПГРЕЙД
+    </button>
+  </div>
+
+  <!-- 2. МАГАЗИН СКИНОВ CS2 (ДО 1000 $) -->
+  <div id="page-shop" class="page">
+    <div class="section-title">
+      <span class="arrows">🛒</span>
+      <span>МАГАЗИН СКИНОВ CS2</span>
+    </div>
+
+    <div class="shop-header-info">
+      <span>Нажмите на скин для осмотра</span>
+      <span style="color:var(--yellow); font-weight:800;">До 1000 $</span>
+    </div>
+
+    <div class="skins-grid" id="shopGrid"></div>
+  </div>
+
+  <!-- 3. ИНВЕНТАРЬ И ВЫВОД СКИНОВ -->
+  <div id="page-inventory" class="page">
+    <div class="section-title">
+      <span class="arrows">🎒</span>
+      <span>ИНВЕНТАРЬ И ВЫВОД</span>
+    </div>
+
+    <div class="trade-box">
+      <div class="trade-top">
+        <span>Ваша Steam Trade-ссылка:</span>
+        <a class="steam-link" href="https://steamcommunity.com/id/me/tradeoffers/privacy#trade_offer_access_url" target="_blank" rel="noopener noreferrer">
+          Узнать трейд-ссылку ↗
+        </a>
+      </div>
+      <div class="trade-input-row">
+        <input type="text" class="trade-input" id="tradeUrlInput" placeholder="https://steamcommunity.com/tradeoffer/new/?partner=..." />
+        <button type="button" class="save-trade-btn" onclick="saveTradeUrl()">ОК</button>
+      </div>
+      <div id="tradeSavedHint" style="font-size:11px; color:var(--muted);">
+        Укажите трейд-ссылку, чтобы выводить купленные или выигранные скины
+      </div>
+    </div>
+
+    <div class="status-line" id="invStatus"></div>
+
+    <div class="skins-grid" id="inventoryGrid"></div>
+  </div>
+
+  <!-- 4. НАГРАДА (ЗАДАНИЯ ПАРТНЕРОВ) -->
+  <div id="page-rewards" class="page">
+    <div class="section-title">
+      <span class="arrows">🎁</span>
+      <span>ЗАДАНИЯ ПАРТНЕРОВ</span>
+    </div>
+
+    <div class="task-row">
+      <div>
+        <h4>Переход по ссылке партнера</h4>
+        <p>+150 $ на баланс</p>
+      </div>
+      <button type="button" class="task-go" onclick="completePartnerTask(this, 150, 'https://t.me/telegram')">Перейти</button>
+    </div>
+
+    <div class="task-row">
+      <div>
+        <h4>Подписка на канал спонсора</h4>
+        <p>+250 $ на баланс</p>
+      </div>
+      <button type="button" class="task-go" onclick="completePartnerTask(this, 250, 'https://t.me/telegram')">Выполнить</button>
+    </div>
+
+    <div class="task-row">
+      <div>
+        <h4>Регистрация у партнера</h4>
+        <p>+400 $ на баланс</p>
+      </div>
+      <button type="button" class="task-go" onclick="completePartnerTask(this, 400, 'https://t.me/telegram')">Забрать</button>
     </div>
   </div>
 
-  <!-- Раздел 3: Инвентарь -->
-  <div class="section" id="tab-inventory">
-    <div class="card">
-      <h2>Ваши выигранные скины</h2>
-      <div class="shop-grid" id="inv-list"></div>
+  <!-- МОДАЛЬНОЕ ОКНО -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="modalTitle">Заголовок</h3>
+        <button type="button" class="close-btn" onclick="forceCloseModal()">Закрыть</button>
+      </div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
-  <!-- Подвал с поддержкой -->
-  <footer>
-    <div class="footer-info">© 2026 EnotSkin — Магазин доната и апгрейдер. По всем вопросам пишите в поддержку.</div>
-    <a href="https://t.me" target="_blank" class="btn btn-tg">Поддержка: @enotskin_support</a>
-  </footer>
-
-  <!-- Модальное окно оплаты / вывода -->
-  <div class="modal" id="pay-modal">
-    <div class="modal-content">
-      <h2 id="modal-title">Оплата через СБП</h2>
-      <p id="modal-hint" style="color: #94a3b8; font-size: 13px; margin-top: 6px;">Укажите ваш Player ID или логин:</p>
-      <input type="text" id="pay-user-id" placeholder="Введите данные для зачисления..." />
-      <div class="modal-actions">
-        <button class="btn btn-sbp" id="confirm-pay-btn">Оплатить (СБП)</button>
-        <button class="btn" style="background: #334155; color: #fff;" onclick="closePayModal()">Отмена</button>
-      </div>
-    </div>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <div class="bottom-nav">
+    <button type="button" class="nav-btn active" id="nav-upgrade" onclick="switchPage('upgrade')">
+      <span class="ico">︽</span>
+      <span>Апгрейд</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-shop" onclick="switchPage('shop')">
+      <span class="ico">🛒</span>
+      <span>Магазин</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-inventory" onclick="switchPage('inventory')">
+      <div class="center-bag">🎒</div>
+    </button>
+    <button type="button" class="nav-btn" id="nav-rewards" onclick="switchPage('rewards')">
+      <span class="ico">🎁</span>
+      <span>Награда</span>
+    </button>
+    <button type="button" class="nav-btn" id="nav-support" onclick="openSupportModal()">
+      <span class="ico">🎧</span>
+      <span>Поддержка</span>
+    </button>
   </div>
 
   <script>
-    const DONATION_URL = "https://donationalerts.com";
+    var balance = 0;
+    var inventory = [];
+    var savedTradeUrl = '';
 
-    let balance = 0;
-    let inventory = [];
-    let selectedSource = null;
-    let selectedTarget = null;
-    let isRolling = false;
-    let currentOrderName = "Пополнение баланса";
-    let currentGameFilter = "Все";
+    try {
+      var b = localStorage.getItem('cs_upgrader_bal_v11');
+      if (b !== null && !isNaN(Number(b))) balance = Number(b);
 
-    const shopProducts = [
-      { id: 101, game: "PUBG Mobile", title: "60 UC", desc: "Моментально по Player ID", hint: "Введите ваш Player ID из PUBG Mobile:", price: 129 },
-      { id: 102, game: "PUBG Mobile", title: "325 UC", desc: "Моментально по Player ID", hint: "Введите ваш Player ID из PUBG Mobile:", price: 590 },
-      { id: 103, game: "PUBG Mobile", title: "660 UC", desc: "Моментально по Player ID", hint: "Введите ваш Player ID из PUBG Mobile:", price: 1150 },
+      var inv = localStorage.getItem('cs_upgrader_inv_v11');
+      if (inv) inventory = JSON.parse(inv);
+
+      var tr = localStorage.getItem('cs_upgrader_trade_v11');
+      if (tr) savedTradeUrl = tr;
+    } catch (e) {}
+
+    function renderSkinSvg(type, c1, c2, accent, tag) {
+      var bodyShape = '';
+      if (type === 'pistol') {
+        bodyShape =
+          '<path d="M55,44 L165,44 L172,54 L168,74 L112,74 L104,116 L76,116 L84,74 L55,74 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
+          '<rect x="64" y="50" width="94" height="12" rx="2" fill="' + accent + '"/>';
+      } else if (type === 'ak') {
+        bodyShape =
+          '<path d="M16,60 L60,54 L84,48 L162,48 L175,55 L218,55 L218,63 L174,63 L166,73 L138,73 L146,112 L124,115 L115,73 L88,73 L80,101 L62,101 L68,73 L18,86 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
+          '<polygon points="86,52 158,52 152,67 84,67" fill="' + accent + '"/>';
+      } else if (type === 'awp') {
+        bodyShape =
+          '<path d="M12,62 L58,56 L228,56 L228,63 L155,64 L146,76 L118,76 L115,94 L96,94 L98,76 L66,76 L58,90 L14,90 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
+          '<rect x="78" y="38" width="64" height="13" rx="4" fill="#181b22" stroke="' + accent + '" stroke-width="2.5"/>' +
+          '<polygon points="62,59 150,59 144,71 62,71" fill="' + accent + '"/>';
+      } else if (type === 'm4') {
+        bodyShape =
+          '<path d="M16,58 L58,56 L76,49 L156,49 L168,55 L216,55 L216,63 L168,63 L158,73 L130,73 L133,106 L115,106 L112,73 L86,73 L80,99 L64,99 L68,73 L16,82 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
+          '<rect x="82" y="52" width="72" height="14" rx="2" fill="' + accent + '"/>';
+      } else {
+        bodyShape =
+          '<path d="M35,76 Q95,48 145,52 L195,42 Q188,72 135,80 L95,86 L52,100 Q36,92 35,76 Z" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3"/>' +
+          '<path d="M138,53 L190,44 Q182,63 135,70 Z" fill="' + accent + '"/>';
+      }
+
+      return '<svg viewBox="0 0 240 136">' +
+        bodyShape +
+        '<text x="120" y="130" fill="#94a3b8" font-family="sans-serif" font-size="11" font-weight="800" text-anchor="middle">' + tag + '</text>' +
+      '</svg>';
+    }
+
+    var shopSkins = [
+      { id: 1, name: 'P250 | Sand Dune', wear: 'После полевых испытаний', price: 25, rarity: 'rarity-blue', type: 'pistol', c1: '#786855', c2: '#44382a', accent: '#d6c7b2', tag: 'CS2 • P250' },
+      { id: 2, name: 'Glock-18 | Oxide Blaze', wear: 'Немного поношенное', price: 65, rarity: 'rarity-blue', type: 'pistol', c1: '#3f3f46', c2: '#18181b', accent: '#f97316', tag: 'CS2 • GLOCK-18' },
+      { id: 3, name: 'USP-S | Ticket to Hell', wear: 'После полевых испытаний', price: 120, rarity: 'rarity-purple', type: 'pistol', c1: '#1e1b4b', c2: '#09090b', accent: '#e2e8f0', tag: 'CS2 • USP-S' },
+      { id: 4, name: 'AK-47 | Slate', wear: 'После полевых испытаний', price: 280, rarity: 'rarity-purple', type: 'ak', c1: '#27272a', c2: '#111827', accent: '#10b981', tag: 'CS2 • AK-47 SLATE' },
+      { id: 5, name: 'AWP | Atheris', wear: 'После полевых испытаний', price: 390, rarity: 'rarity-pink', type: 'awp', c1: '#0f172a', c2: '#1e293b', accent: '#22c55e', tag: 'CS2 • AWP ATHERIS' },
+      { id: 6, name: 'M4A4 | Desolate Space', wear: 'После полевых испытаний', price: 540, rarity: 'rarity-pink', type: 'm4', c1: '#1e1b4b', c2: '#312e81', accent: '#38bdf8', tag: 'CS2 • M4A4' },
+      { id: 7, name: 'Desert Eagle | Mecha', wear: 'Немного поношенное', price: 720, rarity: 'rarity-pink', type: 'pistol', c1: '#e2e8f0', c2: '#64748b', accent: '#ef4444', tag: 'CS2 • DESERT EAGLE' },
+      { id: 8, name: 'AWP | Fever Dream', wear: 'Немного поношенное', price: 950, rarity: 'rarity-red', type: 'awp', c1: '#18181b', c2: '#3f3f46', accent: '#ec4899', tag: 'CS2 • AWP FEVER' }
+    ];
+
+    var desiredSkins = shopSkins.concat([
+      { id: 9, name: 'AK-47 | Redline', wear: 'После полевых испытаний', price: 1650, rarity: 'rarity-pink', type: 'ak', c1: '#18181b', c2: '#27272a', accent: '#ef4444', tag: 'CS2 • AK-47 REDLINE' },
+      { id: 10, name: 'Navaja Knife | Tiger Tooth', wear: 'Прямо с завода', price: 4500, rarity: 'rarity-gold', type: 'knife', c1: '#92400e', c2: '#451a03', accent: '#f5b800', tag: 'CS2 • TIGER TOOTH' }
+    ]);
+
+    function getSkinGraphic(s) {
+      return renderSkinSvg(s.type || 'ak', s.c1 || '#27272a', s.c2 || '#111827', s.accent || '#f5b800', s.tag || 'CS2');
+    }
+
+    var useInventorySkinIndex = null;
+    var betAmount = 50;
+    var desiredSkin = shopSkins[3];
+    var fastMode = false;
+    var isSpinning = false;
+    var needleAngle = 180;
+
+    function saveState() {
+      try {
+        localStorage.setItem('cs_upgrader_bal_v11', String(balance));
+        localStorage.setItem('cs_upgrader_inv_v11', JSON.stringify(inventory));
+        localStorage.setItem('cs_upgrader_trade_v11', savedTradeUrl);
+      } catch (e) {}
+      document.getElementById('balance').textContent = Math.round(balance);
+    }
+
+    function switchPage(pageName) {
+      var pages = ['upgrade', 'shop', 'inventory', 'rewards'];
+      for (var i = 0; i < pages.length; i++) {
+        var p = pages[i];
+        document.getElementById('page-' + p).classList.remove('active');
+        var nav = document.getElementById('nav-' + p);
+        if (nav) nav.classList.remove('active');
+      }
+      document.getElementById('page-' + pageName).classList.add('active');
+      var activeNav = document.getElementById('nav-' + pageName);
+      if (activeNav) activeNav.classList.add('active');
+
+      if (pageName === 'shop') renderShop();
+      if (pageName === 'inventory') renderInventory();
+    }
+
+    function toggleFast(el) {
+      fastMode = !fastMode;
+      el.classList.toggle('active', fastMode);
+    }
+
+    function openSupportModal() {
+      document.getElementById('modalTitle').textContent = 'Поддержка и связь';
+      var html =
+        '<div style="display:flex; flex-direction:column; gap:10px;">' +
+          '<a class="support-card" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">' +
+            '<div>' +
+              '<h4>💬 Вопросы боту</h4>' +
+              '<p>Помощь по балансу, выводам и работе игры</p>' +
+            '</div>' +
+            '<span class="support-badge">Открыть</span>' +
+          '</a>' +
+          '<a class="support-card" href="mailto:tdm.unishatotor3000@gmail.com?subject=%D0%A1%D0%BE%D1%82%D1%80%D1%83%D0%B4%D0%BD%D0%B8%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%20%7C%20Upgrader">' +
+            '<div>' +
+              '<h4>🤝 Сотрудничество (Gmail)</h4>' +
+              '<p>tdm.unishatotor3000@gmail.com</p>' +
+            '</div>' +
+            '<span class="support-badge">Написать</span>' +
+          '</a>' +
+        '</div>';
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function inspectShopSkin(idx) {
+      var s = shopSkins[idx];
+      document.getElementById('modalTitle').textContent = 'Осмотр предмета';
+      var html =
+        '<div class="inspect-box">' +
+          '<div class="inspect-svg-wrap">' + getSkinGraphic(s) + '</div>' +
+          '<div style="font-size:16px; font-weight:800;">' + s.name + '</div>' +
+          '<div style="font-size:12px; color:var(--muted);">Качество: ' + s.wear + '</div>' +
+          '<div style="font-size:16px; font-weight:900; color:var(--yellow);">Цена: ' + s.price + ' $</div>' +
+          '<button type="button" class="primary-btn" onclick="buySkin(' + idx + '); forceCloseModal();">Купить за ' + s.price + ' $</button>' +
+        '</div>';
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function getActiveStakeValue() {
+      if (useInventorySkinIndex !== null && inventory[useInventorySkinIndex]) {
+        return inventory[useInventorySkinIndex].price;
+      }
+      return betAmount;
+    }
+
+    function updateWheelUI() {
+      var stake = getActiveStakeValue();
+      var targetPrice = desiredSkin.price;
+
+      if (targetPrice <= stake) {
+        targetPrice = Math.round(stake * 1.5);
+        desiredSkin = Object.assign({}, desiredSkin, { price: targetPrice });
+      }
+
+      var rawChance = (stake / targetPrice) * 95;
+      var chance = Math.min(80, Math.max(5, Number(rawChance.toFixed(2))));
+
+      document.getElementById('chanceText').textContent = chance.toFixed(2) + '%';
+
+      var desc = 'средний шанс';
+      if (chance >= 60) desc = 'высокий шанс';
+      else if (chance <= 25) desc = 'низкий шанс';
+      document.getElementById('chanceLabel').textContent = desc;
+
+      var deg = (chance / 100) * 360;
+      var startDeg = 180 - (deg / 2);
+      document.getElementById('progressRing').style.background =
+        'conic-gradient(from ' + startDeg + 'deg, #f5b800 0deg ' + deg + 'deg, #222630 ' + deg + 'deg 360deg)';
+
+      if (useInventorySkinIndex !== null && inventory[useInventorySkinIndex]) {
+        var invItem = inventory[useInventorySkinIndex];
+        document.getElementById('leftSlotContent').innerHTML =
+          '<div class="slot-skin-wrap">' + getSkinGraphic(invItem) + '</div>' +
+          '<div class="slot-sub">' + invItem.name + '</div>';
+        document.getElementById('leftSlotPrice').textContent = 'Скин: ' + invItem.price + ' $';
+      } else {
+        document.getElementById('leftSlotContent').innerHTML =
+          '<div class="slot-chevron">︾</div>' +
+          '<div class="slot-sub">Использование баланса</div>';
+        document.getElementById('leftSlotPrice').textContent = 'Ставка: ' + betAmount + ' $';
+      }
+
+      document.getElementById('rightSlotContent').innerHTML =
+        '<div class="slot-skin-wrap">' + getSkinGraphic(desiredSkin) + '</div>' +
+        '<div class="slot-sub">' + desiredSkin.name + '</div>';
+      document.getElementById('rightSlotPrice').textContent = 'Цель: ' + targetPrice + ' $';
+    }
+
+    function setMultiplier(mult, btn) {
+      if (isSpinning) return;
+      var btns = document.querySelectorAll('#multBar .mult-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      btn.classList.add('active');
+
+      var stake = getActiveStakeValue();
+      var newTargetPrice = Math.round(stake * mult);
+      desiredSkin = Object.assign({}, desiredSkin, { price: newTargetPrice });
+      updateWheelUI();
+    }
+
+    function openBetOrInventoryModal() {
+      if (isSpinning) return;
+      document.getElementById('modalTitle').textContent = 'Выберите скин из инвентаря или баланс';
+
+      var html = '<div style="margin-bottom:8px; font-size:12px; color:var(--muted);">Ваши скины в инвентаре:</div>';
+      if (inventory.length === 0) {
+        html += '<div style="background:var(--panel-light); padding:10px; border-radius:8px; font-size:12px; color:var(--muted); margin-bottom:12px;">В инвентаре пока пусто — купите скин в Магазине или выберите ставку с баланса ниже.</div>';
+      } else {
+        html += '<div class="skins-grid" style="margin-bottom:14px;">';
+        for (var i = 0; i < inventory.length; i++) {
+          var s = inventory[i];
+          html += '<div class="skin-card" onclick="pickInventoryForUpgrade(' + i + ')" style="cursor:pointer;">' +
+            '<div class="skin-img-wrap">' + getSkinGraphic(s) + '</div>' +
+            '<div class="skin-name">' + s.name + '</div>' +
+            '<div class="slot-price">' + s.price + ' $</div>' +
+          '</div>';
+        }
+        html += '</div>';
+      }
+
+      html += '<div style="margin-bottom:8px; font-size:12px; color:var(--muted);">Или выберите ставку с баланса ($):</div>';
+      var bets = [25, 50, 100, 250, 500, balance > 0 ? Math.round(balance) : 1000];
+      html += '<div class="skins-grid">';
+      for (var j = 0; j < bets.length; j++) {
+        html += '<div class="skin-card" onclick="pickBalanceBet(' + bets[j] + ')" style="cursor:pointer;">' +
+          '<div style="font-size:30px; margin:8px 0; color:var(--yellow); font-weight:900;">$</div>' +
+          '<div class="skin-name">Баланс</div>' +
+          '<div class="slot-price">' + bets[j] + ' $</div>' +
+        '</div>';
+      }
+      html += '</div>';
+
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function pickInventoryForUpgrade(idx) {
+      useInventorySkinIndex = idx;
+      forceCloseModal();
+      updateWheelUI();
+    }
+
+    function pickBalanceBet(val) {
+      useInventorySkinIndex = null;
+      betAmount = val;
+      forceCloseModal();
+      updateWheelUI();
+    }
+
+    function openDesiredSkinModal() {
+      if (isSpinning) return;
+      document.getElementById('modalTitle').textContent = 'Желаемый предмет для апгрейда';
+      var stake = getActiveStakeValue();
+      var html = '<div class="skins-grid">';
+      for (var i = 0; i < desiredSkins.length; i++) {
+        var s = desiredSkins[i];
+        if (s.price > stake) {
+          html += '<div class="skin-card ' + s.rarity + '" onclick="pickDesiredSkin(' + i + ')" style="cursor:pointer;">' +
+            '<div class="skin-img-wrap">' + getSkinGraphic(s) + '</div>' +
+            '<div class="skin-name">' + s.name + '</div>' +
+            '<div class="slot-price">' + s.price + ' $</div>' +
+          '</div>';
+        }
+      }
+      html += '</div>';
+      document.getElementById('modalBody').innerHTML = html;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function pickDesiredSkin(idx) {
+      desiredSkin = desiredSkins[idx];
+      var btns = document.querySelectorAll('#multBar .mult-btn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+      forceCloseModal();
+      updateWheelUI();
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'modalOverlay') forceCloseModal();
+    }
+
+    function forceCloseModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+    }
+
+    function startUpgrade() {
+      if (isSpinning) return;
+      var status = document.getElementById('upgradeStatus');
+      var stake = getActiveStakeValue();
+      var usingSkin = (useInventorySkinIndex !== null && inventory[useInventorySkinIndex]);
+
+      if (usingSkin) {
+        inventory.splice(useInventorySkinIndex, 1);
+        useInventorySkinIndex = null;
+        saveState();
+      } else {
+        if (balance < betAmount || betAmount <= 0) {
+          status.textContent = 'Недостаточно $! Выполните задания во вкладке «Награда»';
+          status.style.color = '#ef4444';
+          return;
+        }
+        balance -= betAmount;
+        saveState();
+      }
+
+      isSpinning = true;
+      var btn = document.getElementById('upgradeBtn');
+      var rotor = document.getElementById('needleRotor');
+      btn.disabled = true;
+      status.style.color = '#f5b800';
+      status.textContent = 'Идёт апгрейд...';
+
+      var targetPrice = desiredSkin.price;
+      var chance = Math.min(80, Math.max(5, Number(((stake / targetPrice) * 95).toFixed(2))));
+
+      var deg = (chance / 100) * 360;
+      var winStart = 180 - (deg / 2);
+      var winEnd = 180 + (deg / 2);
+
+      var rollDeg = Math.random() * 360;
+      var isWin = (rollDeg >= winStart && rollDeg <= winEnd);
+
+      var spins = fastMode ? 360 * 3 : 360 * 6;
+      var currentMod = needleAngle % 360;
+      var delta = (rollDeg - currentMod + 360) % 360;
+      needleAngle += spins + delta;
+
+      var duration = fastMode ? 1.2 : 3.5;
+      rotor.style.transition = 'transform ' + duration + 's cubic-bezier(0.15, 0.85, 0.2, 1)';
+      rotor.style.transform = 'rotate(' + needleAngle + 'deg)';
+
+      setTimeout(function () {
+        if (isWin) {
+          inventory.push(Object.assign({}, desiredSkin, { price: targetPrice }));
+          saveState();
+          status.textContent = 'УСПЕХ! ' + desiredSkin.name + ' добавлен в инвентарь!';
+          status.style.color = '#10b981';
+        } else {
+          status.textContent = 'Не повезло! Стрелка остановилась вне жёлтого сектора';
+          status.style.color = '#ef4444';
+        }
+        btn.disabled = false;
+        isSpinning = false;
+        updateWheelUI();
+      }, duration * 1000 + 100);
+    }
+
+    function renderShop() {
+      var grid = document.getElementById('shopGrid');
+      var html = '';
+      for (var i = 0; i < shopSkins.length; i++) {
+        var s = shopSkins[i];
+        html += '<div class="skin-card ' + s.rarity + '">' +
+          '<div class="skin-img-wrap" onclick="inspectShopSkin(' + i + ')">' +
+            getSkinGraphic(s) +
+          '</div>' +
+          '<div class="skin-name">' + s.name + '</div>' +
+          '<div class="skin-wear">' + s.wear + '</div>' +
+          '<button type="button" class="skin-buy-btn" onclick="buySkin(' + i + ')">Купить за ' + s.price + ' $</button>' +
+        '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function buySkin(idx) {
+      var s = shopSkins[idx];
+      if (balance < s.price) {
+        alert('Не хватает $ на балансе! Выполните задания во вкладке «Награда».');
+        return;
+      }
+      balance -= s.price;
+      inventory.push(Object.assign({}, s));
+      saveState();
+      alert('Скин «' + s.name + '» куплен и добавлен в Инвентарь!');
+    }
+
+    function saveTradeUrl() {
+      var val = document.getElementById('tradeUrlInput').value.trim();
+      if (!val || val.indexOf('steamcommunity.com/tradeoffer') === -1) {
+        document.getElementById('tradeSavedHint').textContent = 'Введите корректную ссылку Steam Trade Offer!';
+        document.getElementById('tradeSavedHint').style.color = '#ef4444';
+        return;
+      }
+      savedTradeUrl = val;
+      saveState();
+      document.getElementById('tradeSavedHint').textContent = 'Трейд-ссылка сохранена ✓';
+      document.getElementById('tradeSavedHint').style.color = '#10b981';
+    }
+
+    function renderInventory() {
+      document.getElementById('tradeUrlInput').value = savedTradeUrl;
+      var grid = document.getElementById('inventoryGrid');
+      if (inventory.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted); font-size:13px;">Ваш инвентарь пуст. Купите скин в Магазине!</div>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < inventory.length; i++) {
+        var item = inventory[i];
+        html += '<div class="skin-card ' + (item.rarity || 'rarity-purple') + '">' +
+          '<div class="skin-img-wrap">' + getSkinGraphic(item) + '</div>' +
+          '<div class="skin-name">' + item.name + '</div>' +
+          '<div class="slot-price">' + item.price + ' $</div>' +
+          '<div class="inv-actions">' +
+            '<button type="button" class="inv-btn use" onclick="sendToUpgrader(' + i + ')">В апгрейд</button>' +
+            '<button type="button" class="inv-btn withdraw" onclick="withdrawSkin(' + i + ')">Вывести</button>' +
+          '</div>' +
+        '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function sendToUpgrader(idx) {
+      useInventorySkinIndex = idx;
+      switchPage('upgrade');
+      updateWheelUI();
+    }
+
+    function withdrawSkin(idx) {
+      var tradeUrl = document.getElementById('tradeUrlInput').value.trim() || savedTradeUrl;
+      if (!tradeUrl || tradeUrl.indexOf('steamcommunity.com/tradeoffer') === -1) {
+        document.getElementById('invStatus').textContent = 'Сначала вставьте и сохраните вашу Steam трейд-ссылку сверху!';
+        document.getElementById('invStatus').style.color = '#ef4444';
+        return;
+      }
+
+      savedTradeUrl = tradeUrl;
+      var item = inventory[idx];
+      inventory.splice(idx, 1);
+      saveState();
+      renderInventory();
+
+      if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.sendData) {
+        try {
+          window.Telegram.WebApp.sendData(JSON.stringify({
+            action: 'withdraw',
+            skin: item.name,
+            price: item.price,
+            trade_url: savedTradeUrl
+          }));
+        } catch (e) {}
+      }
+
+      document.getElementById('invStatus').textContent = 'Заявка на вывод «' + item.name + '» отправлена! Ожидайте трейд.';
+      document.getElementById('invStatus').style.color = '#10b981';
+    }
+
+    function completePartnerTask(btn, reward, url) {
+      if (btn.classList.contains('done')) return;
+      if (url) {
+        window.open(url, '_blank');
+      }
+      btn.classList.add('done');
+      btn.textContent = 'Выполнено ✓';
+      balance += reward;
+      saveState();
+    }
+
+    saveState();
+    updateWheelUI();
+  </script>
+</body>
+</html>
