@@ -239,6 +239,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
     <select id="withdrawItemSelect" onchange="toggleWithdrawCustomItem()" style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin-bottom:8px"></select>
     <input id="withdrawItem" placeholder="Напиши название предмета" style="width:100%;margin-bottom:8px;display:none">
     <input id="withdrawAmount" placeholder="Количество / сумма" style="width:100%;margin-bottom:8px">
+    <p id="withdrawInfo" class="admin-note" style="margin:0 0 8px"></p>
     <input id="withdrawContact" placeholder="Steam Trade-ссылка / игровой ID" style="width:100%;margin-bottom:10px">
     <button class="btn-up" onclick="submitWithdrawal()">Отправить заявку на вывод</button>
   </div>
@@ -246,11 +247,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
 <div class="modal" id="purchaseM" onclick="if(event.target===this)closeM('purchaseM')">
   <div class="sheet"><div class="m-head"><h3>Заявка на покупку</h3><button class="m-cls" onclick="closeM('purchaseM')">✕</button></div>
-    <p class="admin-note">Перед отправкой обязательно укажи данные для получения заказа. Проверь их внимательно.</p>
+    <p class="admin-note">Проверь товар и цену. Данные для получения понадобятся только при оформлении вывода.</p>
     <div id="purchaseSummary" class="box"></div>
-    <label id="purchaseContactLabel" for="purchaseContact" style="display:block;font-size:12px;color:var(--mut);margin:8px 0 5px">Данные для получения</label>
-    <input id="purchaseContact" placeholder="Укажи данные для получения" autocomplete="off" style="width:100%;margin-bottom:6px">
-    <p id="purchaseContactHint" class="admin-note" style="margin:0 0 10px">Данные нужны для выполнения заказа.</p>
     <button class="btn-up" onclick="submitPurchaseRequest()">Отправить заявку</button>
   </div>
 </div>
@@ -450,54 +448,31 @@ function spin(){
 }
 
 function shop(){
-  document.getElementById('shopG').innerHTML=ITEMS[game].map(x=>`<div class="card" onclick="inspect('${x.id}')"><div style="font-size:10px;font-weight:700;color:var(--gold)">${x.r}</div><div style="font-size:38px;text-align:center;margin:8px 0">${x.e}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${x.p} ₽</span><button class="btn-buy" onclick="event.stopPropagation();buy('${x.id}')">Купить</button></div></div>`).join('');
+  document.getElementById('shopG').innerHTML=ITEMS[game].map(x=>`<div class="card" onclick="inspect('${x.id}')"><div style="font-size:10px;font-weight:700;color:var(--gold)">${x.r}</div><div style="font-size:38px;text-align:center;margin:8px 0">${x.e}</div><div style="font-size:13px;font-weight:700">${x.n}</div>${game==='pubg'?`<div style="font-size:11px;color:var(--mut);margin-top:5px">При выводе: ${Number(x.uc)>0?x.uc+' UC':'UC не настроено'}</div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${x.p} ₽</span><button class="btn-buy" onclick="event.stopPropagation();buy('${x.id}')">Купить</button></div></div>`).join('');
 }
 
 function inspect(id){
   let x=ITEMS[game].find(i=>i.id===id);if(!x)return;
-  document.getElementById('insBox').innerHTML=`<div style="font-size:64px;margin:10px 0">${x.e}</div><div style="font-size:12px;color:var(--gold);font-weight:700">${x.r}</div><h4 style="font-size:18px;margin:6px 0">${x.n}</h4><div style="font-size:20px;font-weight:800;color:var(--grn);margin-bottom:16px">${x.p} ₽</div><button class="btn-up" onclick="closeM('insM');buy('${x.id}')">Купить за ${x.p} ₽</button>`;
+  document.getElementById('insBox').innerHTML=`<div style="font-size:64px;margin:10px 0">${x.e}</div><div style="font-size:12px;color:var(--gold);font-weight:700">${x.r}</div><h4 style="font-size:18px;margin:6px 0">${x.n}</h4><div style="font-size:20px;font-weight:800;color:var(--grn);margin-bottom:6px">${x.p} ₽</div>${game==='pubg'?`<div style="font-size:13px;color:var(--mut);margin-bottom:14px">При выводе: ${Number(x.uc)>0?x.uc+' UC':'количество UC не настроено'}</div>`:''}<button class="btn-up" onclick="closeM('insM');buy('${x.id}')">Купить за ${x.p} ₽</button>`;
   openM('insM');
 }
 
 let pendingPurchase=null;
-function setPurchaseContactPrompt(g){
-  const input=document.getElementById('purchaseContact');
-  const label=document.getElementById('purchaseContactLabel');
-  const hint=document.getElementById('purchaseContactHint');
-  if(g==='cs2'){
-    label.textContent='Steam Trade-ссылка (обязательно)';
-    input.placeholder='Вставь свою Steam Trade-ссылку';
-    hint.textContent='Для CS2 укажи Trade-ссылку Steam, чтобы можно было передать скин.';
-  }else if(g==='pubg'){
-    label.textContent='Игровой ID PUBG Mobile (обязательно)';
-    input.placeholder='Введи свой PUBG Mobile ID';
-    hint.textContent='Для пополнения PUBG нужен именно игровой ID, не пароль.';
-  }else{
-    label.textContent='Игровой ID Standoff 2 (обязательно)';
-    input.placeholder='Введи свой ID Standoff 2';
-    hint.textContent='Для заказа Standoff 2 укажи игровой ID, не пароль.';
-  }
-}
 function buy(id){
   let x=ITEMS[game].find(i=>i.id===id);if(!x)return;
+  if(game==='pubg'&&(!Number.isFinite(Number(x.uc))||Number(x.uc)<=0)){toast('Владелец ещё не указал количество UC для этого товара');return}
   if(bal<x.p){toast('Недостаточно средств на балансе');tab('deposit');return}
   pendingPurchase={...x,g:game};
-  document.getElementById('purchaseSummary').innerHTML='<b>'+x.n+'</b><br>'+game.toUpperCase()+' · '+x.p+' ₽';
-  document.getElementById('purchaseContact').value='';
-  setPurchaseContactPrompt(game);
+  document.getElementById('purchaseSummary').innerHTML='<b>'+x.n+'</b><br>'+game.toUpperCase()+' · '+x.p+' ₽'+(game==='pubg'?'<br>При выводе получишь: <b>'+x.uc+' UC</b>':'');
   closeM('insM');openM('purchaseM');
 }
 function submitPurchaseRequest(){
   if(!pendingPurchase)return;
-  let contact=document.getElementById('purchaseContact').value.trim();
-  if(!contact){toast(pendingPurchase.g==='cs2'?'Укажи Steam Trade-ссылку': 'Укажи игровой ID');return}
-  if(!confirm('Проверь данные: '+contact+' . Отправить заявку?'))return;
   let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
-  arr.unshift({id:'ord_'+Date.now(),item:pendingPurchase.n,game:pendingPurchase.g,price:pendingPurchase.p,emoji:pendingPurchase.e,rarity:pendingPurchase.r,contact,date:new Date().toLocaleString('ru-RU'),status:'Новая',inventoryAdded:false});
+  arr.unshift({id:'ord_'+Date.now(),item:pendingPurchase.n,game:pendingPurchase.g,price:pendingPurchase.p,uc:pendingPurchase.g==='pubg'?Number(pendingPurchase.uc)||0:null,emoji:pendingPurchase.e,rarity:pendingPurchase.r,contact:'',date:new Date().toLocaleString('ru-RU'),status:'Новая',inventoryAdded:false});
   localStorage.setItem('buster_purchase_requests',JSON.stringify(arr));
   closeM('purchaseM');pendingPurchase=null;toast('Заявка сохранена. Ожидай подтверждения владельца.');
 }
-
 
 function openWithdrawal(){
  const g=document.getElementById('withdrawGame');g.value=game==='cs2'?'cs2':game==='pubg'?'pubg':'standoff2';
@@ -506,31 +481,36 @@ function openWithdrawal(){
 function updateWithdrawFields(){
  const g=document.getElementById('withdrawGame').value;
  const select=document.getElementById('withdrawItemSelect');
- const input=document.getElementById('withdrawItem');
- select.innerHTML='';input.value='';input.style.display='none';
+ const amount=document.getElementById('withdrawAmount');
+ const info=document.getElementById('withdrawInfo');
+ select.innerHTML='';info.textContent='';
  const owned=inv.map((item,index)=>({item,index})).filter(x=>x.item.g===g);
  const add=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;select.appendChild(o)};
  add('','Выбери предмет из своего инвентаря');
  owned.forEach(x=>add(String(x.index),x.item.n+' — '+x.item.p+' ₽'));
  if(!owned.length){const o=document.createElement('option');o.value='';o.textContent='В инвентаре пока нет предметов этой игры';select.appendChild(o);select.disabled=true;}
  else select.disabled=false;
- document.getElementById('withdrawAmount').style.display=g==='cs2'?'none':'block';
- document.getElementById('withdrawAmount').placeholder=g==='pubg'?'Количество UC':'Количество голды';
- document.getElementById('withdrawContact').placeholder=g==='cs2'?'Steam Trade-ссылка': 'Игровой ID';
- document.getElementById('withdrawItem').placeholder='';
+ amount.style.display='none';amount.value='';
+ document.getElementById('withdrawContact').placeholder=g==='cs2'?'Steam Trade-ссылка':g==='pubg'?'Игровой ID PUBG Mobile':'Игровой ID Standoff 2';
+ if(g==='pubg')info.textContent='При выводе PUBG-скина выдаются UC в количестве, которое владелец указал в каталоге. Сам скин не передаётся.';
+ else if(g==='standoff2')info.textContent='При выводе Standoff 2 передаётся выбранный скин на указанный игровой ID.';
+ else info.textContent='При выводе CS2 передаётся выбранный скин по Steam Trade-ссылке.';
 }
 function toggleWithdrawCustomItem(){}
 function submitWithdrawal(){
  const g=document.getElementById('withdrawGame').value,idx=Number(document.getElementById('withdrawItemSelect').value);
- const amount=document.getElementById('withdrawAmount').value.trim(),contact=document.getElementById('withdrawContact').value.trim();
+ const contact=document.getElementById('withdrawContact').value.trim();
  if(!document.getElementById('withdrawItemSelect').value||!Number.isInteger(idx)||!inv[idx]||inv[idx].g!==g){toast('Выбери предмет, который действительно есть в твоём инвентаре');return}
- if(!contact||(g!=='cs2'&&!amount)){toast('Укажи данные для получения'+(g!=='cs2'?' и количество':''));return}
+ if(!contact){toast('Укажи данные для получения');return}
  const ownedItem=inv[idx];
+ if(g==='pubg'&&(!Number.isFinite(Number(ownedItem.uc))||Number(ownedItem.uc)<=0)){toast('Для этого предмета не настроено количество UC. Обратись к владельцу.');return}
+ const output=g==='pubg'?String(Number(ownedItem.uc))+' UC':g==='standoff2'?'Скин':'Скин';
  let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
- arr.unshift({id:'wd_'+Date.now(),game:g,item:ownedItem.n,itemData:ownedItem,amount,contact,date:new Date().toLocaleString('ru-RU'),status:'Новая'});
+ arr.unshift({id:'wd_'+Date.now(),game:g,item:ownedItem.n,itemData:ownedItem,amount:output,contact,date:new Date().toLocaleString('ru-RU'),status:'Новая'});
  localStorage.setItem('buster_withdraw_requests',JSON.stringify(arr));
  inv.splice(idx,1);renderInv();
- document.getElementById('withdrawItemSelect').value='';document.getElementById('withdrawAmount').value='';document.getElementById('withdrawContact').value='';closeM('withdrawM');toast('Предмет зарезервирован, заявка на вывод сохранена');
+ document.getElementById('withdrawItemSelect').value='';document.getElementById('withdrawContact').value='';closeM('withdrawM');
+ toast(g==='pubg'?'Заявка на вывод '+output+' сохранена':'Заявка на вывод скина сохранена');
 }
 
 function adminWithdrawalRequests(){
@@ -548,7 +528,7 @@ function renderInv(){
   try{localStorage.setItem('buster_inventory',JSON.stringify(inv))}catch(e){}
   document.getElementById('invCnt').textContent=inv.length+' шт.';
   document.getElementById('invG').innerHTML=inv.length?inv.map((x,i)=>`<div class="card"><div style="font-size:10px;color:var(--gold);font-weight:700">${x.g.toUpperCase()}</div><div style="font-size:36px;text-align:center;margin:8px 0">${x.e}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${x.p} ₽</span><button class="btn-buy" onclick="sell(${i})">Продать</button></div></div>`).join(''):'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Инвентарь пуст</div>';
-  document.getElementById('betInvG').innerHTML=inv.map((x,i)=>({x,i})).filter(v=>v.x.g===game).map(({x,i})=>`<div class="card" onclick="betItem(${i})"><div style="font-size:10px;color:var(--gold);font-weight:700">${x.g.toUpperCase()}</div><div style="font-size:32px;text-align:center;margin:6px 0">${x.e}</div><div style="font-size:12px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="color:var(--grn);font-weight:800;font-size:12px">${x.p} ₽</span><span class="btn-buy">В ставку</span></div></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Нет скинов этой игры в инвентаре</div>';
+  document.getElementById('betInvG').innerHTML=inv.map((x,i)=>({x,i})).filter(v=>v.x.g===game).map(({x,i})=>`<div class="card" onclick="betItem(${i})"><div style="font-size:10px;color:var(--gold);font-weight:700">${x.g.toUpperCase()}</div><div style="font-size:32px;text-align:center;margin:6px 0">${x.e}</div><div style="font-size:12px;font-weight:700">${x.n}</div>${x.g==='pubg'?`<div style="font-size:10px;color:var(--mut);margin-top:4px">Вывод: ${Number(x.uc)>0?x.uc+' UC':'UC не настроено'}</div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="color:var(--grn);font-weight:800;font-size:12px">${x.p} ₽</span><span class="btn-buy">В ставку</span></div></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Нет скинов этой игры в инвентаре</div>';
 }
 
 function sell(i){let x=inv[i];if(!x)return;bal+=x.p;inv.splice(i,1);updBal();renderInv();toast('Продано за '+x.p+' ₽')}
@@ -587,9 +567,9 @@ function closeAdmin(){document.getElementById('adminPanel').classList.remove('op
 function adminLogout(){closeAdmin();toast('Вы вышли из админки')}
 function adminChangePassword(){let old=prompt('Текущий пароль:');if(old!==localStorage.getItem('buster_owner_pass')){toast('Неверный пароль');return}let n=prompt('Новый пароль (от 6 символов):');if(!n||n.length<6){toast('Пароль слишком короткий');return}localStorage.setItem('buster_owner_pass',n);toast('Пароль изменён')}
 function saveAdminItems(){try{localStorage.setItem('buster_items_v1',JSON.stringify(ITEMS))}catch(e){}shop();if(typeof slots==='function')slots()}
-function adminAddItem(){let g=prompt('Категория: cs2, pubg или standoff2','cs2');if(!ITEMS[g]){toast('Неизвестная категория');return}let n=prompt('Название товара:');if(!n)return;let p=Number(prompt('Цена в рублях:','100'));if(!Number.isFinite(p)||p<1||p>500000){toast('Некорректная цена');return}let e=prompt('Эмодзи товара:','🎮')||'🎮';let r=prompt('Редкость / тип:','Обычный')||'Обычный';ITEMS[g].push({id:'owner_'+Date.now(),n,p,e,r});saveAdminItems();toast('Товар добавлен')}
-function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
-function adminEditItem(){let a=adminPick();if(!a)return;let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;Object.assign(a.x,{n,p,e,r});saveAdminItems();toast('Товар обновлён')}
+function adminAddItem(){let g=prompt('Категория: cs2, pubg или standoff2','cs2');if(!ITEMS[g]){toast('Неизвестная категория');return}let n=prompt('Название товара:');if(!n)return;let p=Number(prompt('Цена в рублях:','100'));if(!Number.isFinite(p)||p<1||p>500000){toast('Некорректная цена');return}let e=prompt('Эмодзи товара:','🎮')||'🎮';let r=prompt('Редкость / тип:','Обычный')||'Обычный';let uc=null;if(g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? (введи 0, если пока не задаёшь)','0');if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}ITEMS[g].push({id:'owner_'+Date.now(),n,p,e,r,...(g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар добавлен')}
+function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
+function adminEditItem(){let a=adminPick();if(!a)return;let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
 function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–5000):','100'));if(!Number.isInteger(amount)||amount<50||amount>5000){toast('Номинал должен быть от 50 до 5000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){}prompt('Промокод создан. Скопируй его:',code)}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));closeM('coopM');toast('Заявка сохранена в этом браузере')}
@@ -600,11 +580,11 @@ function adminPurchaseRequests(){
  let changed=false;
  a.forEach(x=>{if(!x.processingNo){x.processingNo='B-'+String(x.id||Date.now()).replace(/[^0-9]/g,'').slice(-8).padStart(8,'0');changed=true;}});
  if(changed)localStorage.setItem('buster_purchase_requests',JSON.stringify(a));
- let menu=a.map((x,i)=>(i+1)+'. № '+x.processingNo+' | '+x.status+' | '+String(x.game||'').toUpperCase()+' | '+x.item+' — '+x.price+' ₽\nДанные: '+x.contact+'\nДата: '+x.date).join('\n\n');
+ let menu=a.map((x,i)=>(i+1)+'. № '+x.processingNo+' | '+x.status+' | '+String(x.game||'').toUpperCase()+' | '+x.item+' — '+x.price+' ₽'+(x.game==='pubg'?' | выдача: '+(x.uc||0)+' UC':'')+'\nДата: '+x.date).join('\n\n');
  let choice=prompt('ЗАЯВКИ НА ПОКУПКУ\n\n'+menu+'\n\nВведи номер строки заявки для обработки:');
  let idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=a.length)return;
  let action=prompt('Заявка № '+a[idx].processingNo+' — '+a[idx].item+'\nВведи действие:\n1 — Подтвердить\n2 — Отклонить\n3 — Отложить');
- if(action==='1'){a[idx].status='Подтверждена';if(a[idx].game==='cs2'&&!a[idx].inventoryAdded){inv.unshift({id:'owned_'+a[idx].id,n:a[idx].item,p:a[idx].price,e:a[idx].emoji||'🔫',r:a[idx].rarity||'Скин',g:'cs2'});a[idx].inventoryAdded=true;renderInv();alert('Заявка подтверждена. CS2-скин добавлен в инвентарь покупателя этого браузера: его можно поставить в апгрейд или отправить на вывод.');}else{alert('Заявка подтверждена. Выполни заказ вручную по указанным данным.');}}
+ if(action==='1'){a[idx].status='Подтверждена';if(!a[idx].inventoryAdded){inv.unshift({id:'owned_'+a[idx].id,n:a[idx].item,p:a[idx].price,e:a[idx].emoji||'🎮',r:a[idx].rarity||'Скин',g:a[idx].game,uc:a[idx].game==='pubg'?Number(a[idx].uc)||0:undefined});a[idx].inventoryAdded=true;renderInv();alert('Заявка подтверждена. Предмет добавлен в инвентарь этого браузера: его можно поставить в апгрейд или отправить на вывод.');}else{alert('Заявка уже была добавлена в инвентарь.');}}
  else if(action==='2'){a[idx].status='Отклонена';alert('Заявка отклонена.');}
  else if(action==='3'){a[idx].status='Отложена';alert('Заявка отложена. Она останется в списке.');}
  else return;
