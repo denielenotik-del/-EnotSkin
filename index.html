@@ -190,6 +190,21 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
       <p style="font-size:12px;color:var(--mut);line-height:1.4">Введите полученный одноразовый промокод, чтобы зачислить ₽ на баланс.</p>
       <div class="row"><input type="text" id="pIn" placeholder="Введите одноразовый код"><button class="btn-ok" onclick="usePromo()">ОК</button></div>
     </div>
+
+  </div>
+
+  <div id="v-withdraw" class="view">
+    <div class="box">
+      <h3 style="font-size:15px;margin-bottom:6px">3. Вывод предметов / игровой валюты</h3>
+      <p style="font-size:12px;color:var(--mut);line-height:1.4;margin-bottom:10px">Выбери игру, укажи, что нужно вывести, и свой игровой ID или Steam Trade-ссылку.</p>
+      <select id="withdrawGame" onchange="updateWithdrawFields()" style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin-bottom:8px">
+        <option value="cs2">CS2 — скин / предмет</option><option value="pubg">PUBG Mobile — UC</option><option value="standoff2">Standoff 2 — голда</option>
+      </select>
+      <input id="withdrawAmount" type="text" placeholder="Что и сколько вывести" style="width:100%;margin-bottom:8px">
+      <input id="withdrawId" type="text" placeholder="Steam Trade-ссылка" style="width:100%;margin-bottom:8px">
+      <button class="btn-pay" type="button" onclick="sendWithdrawRequest()">Отправить заявку на вывод</button>
+      <p style="font-size:11px;color:var(--mut);margin-top:8px">Заявка откроется в почте для отправки владельцу. Вывод не происходит автоматически.</p>
+    </div>
   </div>
 </div>
 
@@ -198,6 +213,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   <button class="n-btn" id="n-shop" onclick="tab('shop')"><span style="font-size:18px">🛒</span><span>Магазин</span></button>
   <button class="n-btn" id="n-inventory" onclick="tab('inventory')"><span style="font-size:18px">🎒</span><span>Инвентарь</span></button>
   <button class="n-btn" id="n-deposit" onclick="tab('deposit')"><span style="font-size:18px">💳</span><span>Пополнить</span></button>
+  <button class="n-btn" id="n-withdraw" onclick="tab('withdraw')"><span style="font-size:18px">💸</span><span>Вывод</span></button>
   <button class="n-btn" onclick="openM('supM')"><span style="font-size:18px">🎧</span><span>Поддержка</span></button>
 </nav>
 
@@ -462,6 +478,9 @@ function usePromo(){
 }
 
 function saveTr(){if(!document.getElementById('trIn').value.trim()){toast('Введите ссылку или ID');return}toast('Данные сохранены')}
+function updateWithdrawFields(){let g=document.getElementById('withdrawGame').value;let id=document.getElementById('withdrawId');let amount=document.getElementById('withdrawAmount');id.placeholder=g==='cs2'?'Steam Trade-ссылка':g==='pubg'?'ID игрока PUBG Mobile':'ID игрока Standoff 2';amount.placeholder=g==='cs2'?'Название предмета / скина':g==='pubg'?'Количество UC':'Количество голды'}
+function sendWithdrawRequest(){let g=document.getElementById('withdrawGame').value;let gameName={cs2:'CS2',pubg:'PUBG Mobile',standoff2:'Standoff 2'}[g];let amount=document.getElementById('withdrawAmount').value.trim();let playerId=document.getElementById('withdrawId').value.trim();if(!amount||!playerId){toast('Заполни количество и игровой ID / Trade-ссылку');return}let subject=encodeURIComponent('Заявка на вывод — '+gameName);let body=encodeURIComponent('Здравствуйте! Прошу оформить вывод.\nИгра: '+gameName+'\nЧто вывести: '+amount+'\nИгровой ID / Steam Trade-ссылка: '+playerId);window.location.href='mailto:Denielenotik@gmail.com?subject='+subject+'&body='+body}
+
 function tab(t){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active')}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
