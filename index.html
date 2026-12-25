@@ -271,8 +271,9 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
  <button class="admin-action" onclick="adminPromo()">🎟 Создать промокод для этого браузера</button>
- <button class="admin-action" onclick="adminPurchaseRequests()">🛒 Заявки на покупку</button>
+ <button class="admin-action" onclick="adminPurchaseRequests()">🛒 Старые заявки на покупку</button>
  <button class="admin-action" onclick="adminWithdrawalRequests()">💸 Заявки на вывод</button>
+ <div id="adminRequestsBox"></div>
  <button class="admin-action" onclick="adminApplications()">📨 Заявки на сотрудничество</button>
  <button class="admin-action" onclick="adminChangePassword()">🔐 Изменить локальный пароль</button>
  <div id="adminInfo" class="admin-note"></div>
@@ -457,21 +458,15 @@ function inspect(id){
   openM('insM');
 }
 
-let pendingPurchase=null;
 function buy(id){
-  let x=ITEMS[game].find(i=>i.id===id);if(!x)return;
-  if(game==='pubg'&&(!Number.isFinite(Number(x.uc))||Number(x.uc)<=0)){toast('Владелец ещё не указал количество UC для этого товара');return}
+  const x=ITEMS[game].find(i=>i.id===id);if(!x)return;
+  if(game==='pubg'&&(!Number.isInteger(Number(x.uc))||Number(x.uc)<=0)){toast('Владелец ещё не указал количество UC для этого товара');return}
   if(bal<x.p){toast('Недостаточно средств на балансе');tab('deposit');return}
-  pendingPurchase={...x,g:game};
-  document.getElementById('purchaseSummary').innerHTML='<b>'+x.n+'</b><br>'+game.toUpperCase()+' · '+x.p+' ₽'+(game==='pubg'?'<br>При выводе получишь: <b>'+x.uc+' UC</b>':'');
-  closeM('insM');openM('purchaseM');
-}
-function submitPurchaseRequest(){
-  if(!pendingPurchase)return;
-  let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
-  arr.unshift({id:'ord_'+Date.now(),item:pendingPurchase.n,game:pendingPurchase.g,price:pendingPurchase.p,uc:pendingPurchase.g==='pubg'?Number(pendingPurchase.uc)||0:null,emoji:pendingPurchase.e,rarity:pendingPurchase.r,contact:'',date:new Date().toLocaleString('ru-RU'),status:'Новая',inventoryAdded:false});
-  localStorage.setItem('buster_purchase_requests',JSON.stringify(arr));
-  closeM('purchaseM');pendingPurchase=null;toast('Заявка сохранена. Ожидай подтверждения владельца.');
+  if(!confirm('Купить «'+x.n+'» за '+x.p+' ₽?'))return;
+  bal-=x.p;
+  inv.unshift({id:'owned_'+Date.now(),n:x.n,p:x.p,e:x.e,r:x.r,g:game,...(game==='pubg'?{uc:Number(x.uc)}:{})});
+  updBal();renderInv();closeM('insM');
+  toast(game==='pubg'?'Покупка успешна! Скин в инвентаре. При выводе будет выдано '+Number(x.uc)+' UC.':'Покупка успешна! Скин добавлен в инвентарь.');
 }
 
 function openWithdrawal(){
@@ -515,13 +510,16 @@ function submitWithdrawal(){
 
 function adminWithdrawalRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
- if(!a.length){alert('Заявок на вывод пока нет');return}
- let menu=a.map((x,i)=>(i+1)+'. '+x.status+' | '+x.game.toUpperCase()+' | '+x.item+' | '+(x.amount||'')+'\nДанные: '+x.contact+'\nДата: '+x.date).join('\n\n');
- let choice=prompt('ЗАЯВКИ НА ВЫВОД\n\n'+menu+'\n\nВведи номер заявки:');
- let idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=a.length)return;
- let action=prompt('1 — подтвердить, 2 — отклонить');
- if(action==='1'){a[idx].status='Подтверждена';alert('Заявка подтверждена. Выполни вывод вручную.')}else if(action==='2'){a[idx].status='Отклонена';if(a[idx].itemData){inv.unshift(a[idx].itemData);renderInv()}alert('Заявка отклонена. Предмет возвращён в инвентарь.')}else return;
- localStorage.setItem('buster_withdraw_requests',JSON.stringify(a));renderAdminInfo();
+ const box=document.getElementById('adminRequestsBox');
+ if(!box)return;
+ box.innerHTML='<h4 style="margin:14px 0 8px">Заявки на вывод</h4>'+(a.length?a.map((x,i)=>`<div class="box" style="margin:8px 0"><b>${x.game.toUpperCase()} — ${x.item}</b><p class="admin-note">Получение: ${x.amount||'Скин'}<br>Контакт: ${x.contact}<br>${x.date}<br>Статус: <b>${x.status}</b></p>${x.status==='Новая'?`<div style="display:flex;gap:8px"><button class="btn-buy" onclick="handleWithdrawal(${i},'approve')">Подтвердить</button><button class="admin-action" onclick="handleWithdrawal(${i},'reject')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Заявок на вывод пока нет.</p>');
+}
+function handleWithdrawal(index,action){
+ let a=[];try{a=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
+ const req=a[index];if(!req||req.status!=='Новая')return;
+ if(action==='approve'){req.status='Подтверждена';toast('Заявка подтверждена. Выполни выдачу вручную.');}
+ else{req.status='Отклонена';if(req.itemData){inv.unshift(req.itemData);renderInv()}toast('Заявка отклонена, предмет возвращён в инвентарь.');}
+ localStorage.setItem('buster_withdraw_requests',JSON.stringify(a));adminWithdrawalRequests();renderAdminInfo();
 }
 
 function renderInv(){
