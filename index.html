@@ -48,7 +48,7 @@ input:focus{border-color:var(--gold)}
 .card{background:var(--card);border:1px solid var(--brd);border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer}
 .btn-buy{background:#262b36;color:#fff;border:1px solid #3a4152;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .btn-pay{display:block;width:100%;text-align:center;background:var(--gold);color:#000;font-weight:800;font-size:13px;padding:12px;border-radius:10px;text-decoration:none;margin-top:10px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px solid var(--brd);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px;z-index:50}
+nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px solid var(--brd);display:grid;grid-template-columns:repeat(6,1fr);padding:8px 4px;z-index:50}
 .n-btn{background:none;border:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer}
 .n-btn.active{color:var(--gold)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center;z-index:100}
@@ -190,21 +190,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
       <p style="font-size:12px;color:var(--mut);line-height:1.4">Введите полученный одноразовый промокод, чтобы зачислить ₽ на баланс.</p>
       <div class="row"><input type="text" id="pIn" placeholder="Введите одноразовый код"><button class="btn-ok" onclick="usePromo()">ОК</button></div>
     </div>
-
-  </div>
-
-  <div id="v-withdraw" class="view">
-    <div class="box">
-      <h3 style="font-size:15px;margin-bottom:6px">3. Вывод предметов / игровой валюты</h3>
-      <p style="font-size:12px;color:var(--mut);line-height:1.4;margin-bottom:10px">Выбери игру, укажи, что нужно вывести, и свой игровой ID или Steam Trade-ссылку.</p>
-      <select id="withdrawGame" onchange="updateWithdrawFields()" style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin-bottom:8px">
-        <option value="cs2">CS2 — скин / предмет</option><option value="pubg">PUBG Mobile — UC</option><option value="standoff2">Standoff 2 — голда</option>
-      </select>
-      <input id="withdrawAmount" type="text" placeholder="Что и сколько вывести" style="width:100%;margin-bottom:8px">
-      <input id="withdrawId" type="text" placeholder="Steam Trade-ссылка" style="width:100%;margin-bottom:8px">
-      <button class="btn-pay" type="button" onclick="sendWithdrawRequest()">Отправить заявку на вывод</button>
-      <p style="font-size:11px;color:var(--mut);margin-top:8px">Заявка откроется в почте для отправки владельцу. Вывод не происходит автоматически.</p>
-    </div>
   </div>
 </div>
 
@@ -213,7 +198,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   <button class="n-btn" id="n-shop" onclick="tab('shop')"><span style="font-size:18px">🛒</span><span>Магазин</span></button>
   <button class="n-btn" id="n-inventory" onclick="tab('inventory')"><span style="font-size:18px">🎒</span><span>Инвентарь</span></button>
   <button class="n-btn" id="n-deposit" onclick="tab('deposit')"><span style="font-size:18px">💳</span><span>Пополнить</span></button>
-  <button class="n-btn" id="n-withdraw" onclick="tab('withdraw')"><span style="font-size:18px">💸</span><span>Вывод</span></button>
+  <button class="n-btn" onclick="openWithdrawal()"><span style="font-size:18px">💸</span><span>Вывод</span></button>
   <button class="n-btn" onclick="openM('supM')"><span style="font-size:18px">🎧</span><span>Поддержка</span></button>
 </nav>
 
@@ -247,6 +232,25 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   </div>
 </div>
 
+<div class="modal" id="withdrawM" onclick="if(event.target===this)closeM('withdrawM')">
+  <div class="sheet"><div class="m-head"><h3>Заявка на вывод</h3><button class="m-cls" onclick="closeM('withdrawM')">✕</button></div>
+    <p class="admin-note">Выбери игру и укажи данные для получения. Заявка попадёт владельцу в раздел заявок на вывод.</p>
+    <select id="withdrawGame" onchange="updateWithdrawFields()" style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin-bottom:8px"><option value="cs2">CS2</option><option value="pubg">PUBG Mobile</option><option value="standoff2">Standoff 2</option></select>
+    <input id="withdrawItem" placeholder="Что вывести / название предмета" style="width:100%;margin-bottom:8px">
+    <input id="withdrawAmount" placeholder="Количество / сумма" style="width:100%;margin-bottom:8px">
+    <input id="withdrawContact" placeholder="Steam Trade-ссылка / игровой ID" style="width:100%;margin-bottom:10px">
+    <button class="btn-up" onclick="submitWithdrawal()">Отправить заявку на вывод</button>
+  </div>
+</div>
+
+<div class="modal" id="purchaseM" onclick="if(event.target===this)closeM('purchaseM')">
+  <div class="sheet"><div class="m-head"><h3>Заявка на покупку</h3><button class="m-cls" onclick="closeM('purchaseM')">✕</button></div>
+    <p class="admin-note">Укажи игровой ID, Steam Trade-ссылку или Email — в зависимости от игры. Внимательно проверь данные.</p>
+    <div id="purchaseSummary" class="box"></div>
+    <input id="purchaseContact" placeholder="Игровой ID / Steam Trade-ссылка / Email" style="width:100%;margin-bottom:10px">
+    <button class="btn-up" onclick="submitPurchaseRequest()">Отправить заявку</button>
+  </div>
+</div>
 <div class="modal" id="coopM" onclick="if(event.target===this)closeM('coopM')">
   <div class="sheet"><div class="m-head"><h3>Заявка на сотрудничество</h3><button class="m-cls" onclick="closeM('coopM')">✕</button></div>
     <p class="admin-note">Заполните контакты и ссылки на ваши каналы. Заявка сохранится в этом браузере.</p>
@@ -263,9 +267,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <div class="admin-sheet"><div class="m-head"><h3>⚙️ Админ-панель BUSTER</h3><button class="m-cls" onclick="closeAdmin()">✕</button></div>
  <div class="box"><b>Владелец</b><p style="font-size:13px;color:var(--mut);margin-top:5px">Denielenotik@gmail.com</p><p class="admin-note">Локальная версия: настройки и товары сохраняются только в этом браузере. Это не защищённая серверная авторизация; не используй здесь пароль от почты.</p></div>
  <button class="admin-action" onclick="adminAddItem()">＋ Добавить товар</button>
- <button class="admin-action" onclick="adminChangePrice()">💰 Изменить цену</button>
+ <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
  <button class="admin-action" onclick="adminPromo()">🎟 Создать промокод для этого браузера</button>
+ <button class="admin-action" onclick="adminPurchaseRequests()">🛒 Заявки на покупку</button>
+ <button class="admin-action" onclick="adminWithdrawalRequests()">💸 Заявки на вывод</button>
  <button class="admin-action" onclick="adminApplications()">📨 Заявки на сотрудничество</button>
  <button class="admin-action" onclick="adminChangePassword()">🔐 Изменить локальный пароль</button>
  <div id="adminInfo" class="admin-note"></div>
@@ -450,11 +456,54 @@ function inspect(id){
   openM('insM');
 }
 
+let pendingPurchase=null;
 function buy(id){
   let x=ITEMS[game].find(i=>i.id===id);if(!x)return;
-  if(!confirm('Перед покупкой внимательно проверьте игровой ID / Steam Trade-ссылку и описание товара. При ошибке в данных выдача может быть невозможна. Продолжить?'))return;
   if(bal<x.p){toast('Недостаточно средств на балансе');tab('deposit');return}
-  bal-=x.p;updBal();inv.unshift({...x,g:game});renderInv();toast('Куплено: '+x.n);
+  pendingPurchase={...x,g:game};
+  document.getElementById('purchaseSummary').innerHTML='<b>'+x.n+'</b><br>'+game.toUpperCase()+' · '+x.p+' ₽';
+  document.getElementById('purchaseContact').value='';
+  closeM('insM');openM('purchaseM');
+}
+function submitPurchaseRequest(){
+  if(!pendingPurchase)return;
+  let contact=document.getElementById('purchaseContact').value.trim();
+  if(!contact){toast('Укажи игровой ID, Trade-ссылку или Email');return}
+  if(!confirm('Проверь данные: '+contact+' . Отправить заявку?'))return;
+  let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
+  arr.unshift({id:'ord_'+Date.now(),item:pendingPurchase.n,game:pendingPurchase.g,price:pendingPurchase.p,emoji:pendingPurchase.e,rarity:pendingPurchase.r,contact,date:new Date().toLocaleString('ru-RU'),status:'Новая'});
+  localStorage.setItem('buster_purchase_requests',JSON.stringify(arr));
+  closeM('purchaseM');pendingPurchase=null;toast('Заявка сохранена. Ожидай подтверждения владельца.');
+}
+
+
+function openWithdrawal(){
+ const g=document.getElementById('withdrawGame');g.value=game==='cs2'?'cs2':game==='pubg'?'pubg':'standoff2';
+ updateWithdrawFields();openM('withdrawM');
+}
+function updateWithdrawFields(){
+ const g=document.getElementById('withdrawGame').value;
+ document.getElementById('withdrawItem').placeholder=g==='cs2'?'Название скина / предмета':g==='pubg'?'UC или предмет для вывода':'Голда или предмет для вывода';
+ document.getElementById('withdrawAmount').placeholder=g==='cs2'?'Количество / сумма (необязательно)':'Количество UC / голды';
+ document.getElementById('withdrawContact').placeholder=g==='cs2'?'Steam Trade-ссылка': 'Игровой ID';
+}
+function submitWithdrawal(){
+ const g=document.getElementById('withdrawGame').value,item=document.getElementById('withdrawItem').value.trim(),amount=document.getElementById('withdrawAmount').value.trim(),contact=document.getElementById('withdrawContact').value.trim();
+ if(!item||!contact||(g!=='cs2'&&!amount)){toast('Заполни предмет, количество и данные для получения');return}
+ let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
+ arr.unshift({id:'wd_'+Date.now(),game:g,item,amount,contact,date:new Date().toLocaleString('ru-RU'),status:'Новая'});
+ localStorage.setItem('buster_withdraw_requests',JSON.stringify(arr));
+ document.getElementById('withdrawItem').value='';document.getElementById('withdrawAmount').value='';document.getElementById('withdrawContact').value='';closeM('withdrawM');toast('Заявка на вывод сохранена');
+}
+function adminWithdrawalRequests(){
+ let a=[];try{a=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
+ if(!a.length){alert('Заявок на вывод пока нет');return}
+ let menu=a.map((x,i)=>(i+1)+'. '+x.status+' | '+x.game.toUpperCase()+' | '+x.item+' | '+(x.amount||'')+'\nДанные: '+x.contact+'\nДата: '+x.date).join('\n\n');
+ let choice=prompt('ЗАЯВКИ НА ВЫВОД\n\n'+menu+'\n\nВведи номер заявки:');
+ let idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=a.length)return;
+ let action=prompt('1 — подтвердить, 2 — отклонить');
+ if(action==='1'){a[idx].status='Подтверждена';alert('Заявка подтверждена. Выполни вывод вручную.')}else if(action==='2'){a[idx].status='Отклонена';alert('Заявка отклонена.')}else return;
+ localStorage.setItem('buster_withdraw_requests',JSON.stringify(a));renderAdminInfo();
 }
 
 function renderInv(){
@@ -478,9 +527,6 @@ function usePromo(){
 }
 
 function saveTr(){if(!document.getElementById('trIn').value.trim()){toast('Введите ссылку или ID');return}toast('Данные сохранены')}
-function updateWithdrawFields(){let g=document.getElementById('withdrawGame').value;let id=document.getElementById('withdrawId');let amount=document.getElementById('withdrawAmount');id.placeholder=g==='cs2'?'Steam Trade-ссылка':g==='pubg'?'ID игрока PUBG Mobile':'ID игрока Standoff 2';amount.placeholder=g==='cs2'?'Название предмета / скина':g==='pubg'?'Количество UC':'Количество голды'}
-function sendWithdrawRequest(){let g=document.getElementById('withdrawGame').value;let gameName={cs2:'CS2',pubg:'PUBG Mobile',standoff2:'Standoff 2'}[g];let amount=document.getElementById('withdrawAmount').value.trim();let playerId=document.getElementById('withdrawId').value.trim();if(!amount||!playerId){toast('Заполни количество и игровой ID / Trade-ссылку');return}let subject=encodeURIComponent('Заявка на вывод — '+gameName);let body=encodeURIComponent('Здравствуйте! Прошу оформить вывод.\nИгра: '+gameName+'\nЧто вывести: '+amount+'\nИгровой ID / Steam Trade-ссылка: '+playerId);window.location.href='mailto:Denielenotik@gmail.com?subject='+subject+'&body='+body}
-
 function tab(t){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active')}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
@@ -504,12 +550,23 @@ function adminChangePassword(){let old=prompt('Текущий пароль:');if
 function saveAdminItems(){try{localStorage.setItem('buster_items_v1',JSON.stringify(ITEMS))}catch(e){}shop();if(typeof slots==='function')slots()}
 function adminAddItem(){let g=prompt('Категория: cs2, pubg или standoff2','cs2');if(!ITEMS[g]){toast('Неизвестная категория');return}let n=prompt('Название товара:');if(!n)return;let p=Number(prompt('Цена в рублях:','100'));if(!Number.isFinite(p)||p<1||p>500000){toast('Некорректная цена');return}let e=prompt('Эмодзи товара:','🎮')||'🎮';let r=prompt('Редкость / тип:','Обычный')||'Обычный';ITEMS[g].push({id:'owner_'+Date.now(),n,p,e,r});saveAdminItems();toast('Товар добавлен')}
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
-function adminChangePrice(){let g=prompt('В какой игре товар? Введи: cs2, pubg или standoff2',game);if(!ITEMS[g]){if(g!==null)toast('Такой категории нет');return}let list=ITEMS[g];let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');let idx=Number(prompt('Введи номер нужного товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return;let item=list[idx-1];let raw=prompt('Новая цена для «'+item.n+'» (₽):',String(item.p));if(raw===null)return;let price=Number(raw);if(!Number.isFinite(price)||price<1||price>500000){toast('Введи цену числом от 1 до 500000');return}item.p=price;saveAdminItems();toast('Цена товара изменена: '+price+' ₽')}
+function adminEditItem(){let a=adminPick();if(!a)return;let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;Object.assign(a.x,{n,p,e,r});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
 function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–5000):','100'));if(!Number.isInteger(amount)||amount<50||amount>5000){toast('Номинал должен быть от 50 до 5000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){}prompt('Промокод создан. Скопируй его:',code)}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));closeM('coopM');toast('Заявка сохранена в этом браузере')}
+function adminPurchaseRequests(){
+ let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
+ if(!a.length){alert('Заявок на покупку пока нет');return}
+ let menu=a.map((x,i)=>(i+1)+'. '+x.status+' | '+x.game.toUpperCase()+' | '+x.item+' — '+x.price+' ₽\nДанные: '+x.contact+'\nДата: '+x.date).join('\n\n');
+ let choice=prompt('ЗАЯВКИ НА ПОКУПКУ\n\n'+menu+'\n\nВведи номер заявки для обработки:');
+ let idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=a.length)return;
+ let action=prompt('Для заявки «'+a[idx].item+'» введи: 1 — подтвердить, 2 — отклонить');
+ if(action==='1'){a[idx].status='Подтверждена';alert('Заявка подтверждена. Свяжись с покупателем и выдай товар вручную.');}
+ else if(action==='2'){a[idx].status='Отклонена';alert('Заявка отклонена.');}else return;
+ localStorage.setItem('buster_purchase_requests',JSON.stringify(a));renderAdminInfo();
+}
 function adminApplications(){let a=[];try{a=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}let out=a.length?a.map((x,i)=>(i+1)+'. '+x.status+' | '+x.contact+': '+x.value+' | '+x.date+'\nYouTube: '+x.youtube+'\nTikTok: '+x.tiktok+'\nДругие: '+x.other).join('\n\n'):'Заявок пока нет';alert(out)}
-function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}document.getElementById('adminInfo').textContent='Заявок на сотрудничество: '+n+'. Товаров: '+Object.values(ITEMS).reduce((a,b)=>a+b.length,0)+'.'}
+function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}let orders=0,withdrawals=0;try{orders=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]').filter(x=>x.status==='Новая').length;withdrawals=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]').filter(x=>x.status==='Новая').length}catch(e){}document.getElementById('adminInfo').textContent='Новых заявок на покупку: '+orders+'. Заявок на вывод: '+withdrawals+'. Заявок на сотрудничество: '+n+'. Товаров: '+Object.values(ITEMS).reduce((a,b)=>a+b.length,0)+'.'}
 
 updBal();ticks();arc(50);shop();renderInv();
 </script>
