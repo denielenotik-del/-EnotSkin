@@ -476,8 +476,8 @@ try{if(localStorage.getItem('bst_policy_accepted')!=='yes')document.getElementBy
 
 function adminLogin(){
  let saved=localStorage.getItem('buster_owner_pass');
- if(!saved){let a=prompt('Первичная настройка админки. Придумай отдельный пароль (не пароль от почты):');if(!a)return;if(a.length<6){toast('Пароль должен быть не короче 6 символов');return}localStorage.setItem('buster_owner_pass',a);toast('Локальный пароль создан. Войди ещё раз.');return}
- let p=prompt('Пароль админки BUSTER:');if(p===null)return;if(p!==saved){toast('Неверный пароль');return}document.getElementById('adminPanel').classList.add('open');renderAdminInfo();
+ if(!saved){let a=prompt('Первичная настройка админки. Придумай отдельный пароль (не пароль от почты), минимум 6 символов:');if(!a)return;if(a.length<6){toast('Пароль должен быть не короче 6 символов');return}localStorage.setItem('buster_owner_pass',a);toast('Пароль создан. Админка открыта.');document.getElementById('adminPanel').classList.add('open');renderAdminInfo();return}
+ let p=prompt('Пароль админки BUSTER:');if(p===null)return;if(p!==saved){if(confirm('Пароль ещё не настраивали или он неизвестен? Сбросить локальный пароль и создать новый?')){let a=prompt('Создай новый пароль (минимум 6 символов):');if(!a)return;if(a.length<6){toast('Пароль должен быть не короче 6 символов');return}localStorage.setItem('buster_owner_pass',a);toast('Новый пароль сохранён. Админка открыта.');document.getElementById('adminPanel').classList.add('open');renderAdminInfo();return}toast('Неверный пароль');return}document.getElementById('adminPanel').classList.add('open');renderAdminInfo();
 }
 function closeAdmin(){document.getElementById('adminPanel').classList.remove('open')}
 function adminLogout(){closeAdmin();toast('Вы вышли из админки')}
