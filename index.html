@@ -271,6 +271,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
  <button class="admin-action" onclick="adminPromo()">🎟 Создать промокод для этого браузера</button>
+ <button class="admin-action" onclick="adminTopupRequests()">🎟 Заявки на пополнение / промокоды</button>
  <button class="admin-action" onclick="adminPurchaseRequests()">🛒 История заявок на покупку</button>
  <button class="admin-action" onclick="adminWithdrawalRequests()">💸 Заявки на вывод</button>
  <div id="adminRequestsBox"></div>
@@ -530,7 +531,23 @@ function renderInv(){
 }
 
 function sell(i){let x=inv[i];if(!x)return;bal+=x.p;inv.splice(i,1);updBal();renderInv();toast('Продано за '+x.p+' ₽')}
-function goPay(){let c=document.getElementById('cIn').value.trim();if(!c){toast('Укажите Telegram (@username) или Email');return false}toast('Переход к оплате (от 50 ₽ до 5 000 ₽)...');return true}
+function goPay(){
+ let c=document.getElementById('cIn').value.trim();
+ if(!c){toast('Укажите Telegram (@username) или Email');return false}
+ let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
+ const req={id:'top_'+Date.now(),contact:c,date:new Date().toLocaleString('ru-RU'),status:'Ожидает оплату'};
+ arr.unshift(req);
+ try{localStorage.setItem('buster_topup_requests',JSON.stringify(arr))}catch(e){toast('Не удалось сохранить заявку');return false}
+ toast('Заявка на промокод сохранена. После оплаты владелец увидит её в админ-панели.');
+ return true;
+}
+function adminTopupRequests(){
+ let a=[];try{a=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
+ const box=document.getElementById('adminRequestsBox');if(!box)return;
+ box.innerHTML='<h4 style="margin:14px 0 8px">Заявки на пополнение / выдачу промокода</h4>'+(a.length?a.map((x,i)=>`<div class="box" style="margin:8px 0"><b>${x.contact||'Контакт не указан'}</b><p class="admin-note">${x.date||''}<br>Статус: <b>${x.status||'Новая'}</b></p>${(!x.status||x.status==='Ожидает оплату'||x.status==='Оплачено')?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-buy" onclick="setTopupStatus(${i},'Промокод отправлен')">Промокод отправлен</button><button class="admin-action" onclick="setTopupStatus(${i},'Отклонена')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Заявок на пополнение пока нет.</p>');
+}
+function setTopupStatus(index,status){let a=[];try{a=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}if(!a[index])return;a[index].status=status;localStorage.setItem('buster_topup_requests',JSON.stringify(a));adminTopupRequests();toast('Статус заявки обновлён')}
+
 
 function usePromo(){
   let inp=document.getElementById('pIn'),code=inp.value.trim().toUpperCase();
