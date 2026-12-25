@@ -58,6 +58,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 .qbets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .chip{background:#232834;border:1px solid var(--brd);color:#fff;padding:10px 4px;border-radius:10px;font-weight:800;font-size:13px;cursor:pointer}
 .s-link{display:flex;align-items:center;justify-content:space-between;background:#21252f;border:1px solid var(--brd);padding:12px 14px;border-radius:12px;color:#fff;text-decoration:none;margin-bottom:10px}
+.policy-overlay{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:500;display:none;align-items:center;justify-content:center;padding:16px}
+.policy-overlay.open{display:flex}
+.policy-card{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#181b22;border:1px solid var(--brd);border-radius:18px;padding:20px}
+.policy-card h2{font-size:20px;margin-bottom:8px}.policy-card p,.policy-card li{font-size:13px;line-height:1.5;color:#d4d8e2;margin:8px 0}.policy-card ul{padding-left:19px}.policy-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin:14px 0;color:#fff}.policy-check input{flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:var(--gold)}
+.policy-accept{width:100%;padding:13px;border:0;border-radius:11px;background:var(--gold);font-weight:900;color:#000;font-size:14px;opacity:.45}.policy-accept:enabled{opacity:1}
 .toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#222733;border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;display:none;box-shadow:0 10px 25px rgba(0,0,0,.5);white-space:nowrap}
 </style>
 </head>
@@ -223,6 +228,26 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   </div>
 </div>
 
+<div class="policy-overlay" id="policyGate" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
+  <div class="policy-card">
+    <h2 id="policyTitle">Добро пожаловать в BUSTER</h2>
+    <p>Перед использованием магазина внимательно прочитайте правила покупок.</p>
+    <h3 style="font-size:15px;margin-top:14px">Правила выдачи товаров</h3>
+    <ul>
+      <li><b>PUBG Mobile:</b> при покупке позиции, обозначенной как скин, выдаётся UC, а не сам скин. Количество UC может быть меньше условной стоимости выбранного скина. Точное количество должно быть указано до оплаты.</li>
+      <li><b>Standoff 2:</b> при покупке позиции, обозначенной как скин, выдаётся голда, а не сам скин. Количество голды должно быть указано до оплаты.</li>
+      <li><b>CS2 и другие игры:</b> состав заказа определяется описанием конкретного товара. Если вместо предмета выдаётся валюта или эквивалент, это указывается до оплаты.</li>
+      <li><b>Пополнение BUSTER:</b> код пополнения активируется в разделе «Пополнить». Не передавайте код другим людям и не публикуйте его.</li>
+      <li><b>Оплата и выдача:</b> заказ обрабатывается после подтверждения оплаты. Проверяйте игру, регион и игровой ID. Пароль от игрового аккаунта не требуется.</li>
+      <li><b>Возвраты:</b> после выдачи цифрового товара, активации кода или зачисления валюты возврат может быть ограничен законом. Если заказ не выполнен или произошла ошибка со стороны магазина, обратитесь в поддержку. Законные права покупателя сохраняются.</li>
+    </ul>
+    <p><b>Важно:</b> BUSTER должен ясно показывать до оплаты, что именно получит покупатель и в каком количестве. Не оплачивайте заказ, если описание вам не подходит.</p>
+    <label class="policy-check"><input type="checkbox" id="policyAgree"><span>Я прочитал(а) и принимаю правила магазина BUSTER.</span></label>
+    <label class="policy-check"><input type="checkbox" id="policyAge"><span>Подтверждаю, что мне исполнилось 18 лет.</span></label>
+    <button class="policy-accept" id="policyAccept" disabled onclick="acceptPolicy()">Подтвердить и продолжить</button>
+    <p style="font-size:11px;color:var(--mut);text-align:center">Для продолжения необходимо отметить оба пункта.</p>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -286,6 +311,7 @@ for (const item of ITEMS.pubg) {
 const PROMOS={"BST-50-F4R5S":50,"BST-1900-33EU9":1900,"BST-3750-QN2UU":3750,"BST-600-M36W7":600,"BST-2450-2W52R":2450,"BST-4300-6NV7Z":4300,"BST-1150-4WUWL":1150,"BST-3000-29WA6":3000,"BST-4850-HXPMM":4850,"BST-1700-YWG56":1700,"BST-3550-99EGL":3550,"BST-400-GYK8J":400,"BST-2250-EM9UR":2250,"BST-4100-QTFQ3":4100,"BST-950-HWSJC":950,"BST-2800-NMGDH":2800,"BST-4650-TG7F7":4650,"BST-1500-MCWYY":1500,"BST-3350-5P4GF":3350,"BST-200-BUV2G":200,"BST-2050-BMG6S":2050,"BST-3900-PGHMY":3900,"BST-750-8YGKS":750,"BST-2600-RWWC6":2600,"BST-4450-8QDAQ":4450,"BST-1300-UQAMW":1300,"BST-3150-ZVSY9":3150,"BST-5000-GPPU4":5000,"BST-1850-RCCKY":1850,"BST-3700-J3BGA":3700,"BST-550-K55ZX":550,"BST-2400-UVLJ6":2400,"BST-4250-CC5GK":4250,"BST-1100-DDG4A":1100,"BST-2950-Y2WAU":2950,"BST-4800-9W4MG":4800,"BST-1650-H63KM":1650,"BST-3500-RRY5G":3500,"BST-350-SEAB4":350,"BST-2200-N8DWB":2200,"BST-4050-JW7NQ":4050,"BST-900-TBD5W":900,"BST-2750-FA75Q":2750,"BST-4600-WPKXZ":4600,"BST-1450-7DFLT":1450,"BST-3300-XJ79Z":3300,"BST-150-R4PU7":150,"BST-2000-9Y6NJ":2000,"BST-3850-NMDU4":3850,"BST-700-3NKVD":700,"BST-2550-EQZW6":2550,"BST-4400-D8F6F":4400,"BST-1250-LRENF":1250,"BST-3100-AFHD3":3100,"BST-4950-NZ88E":4950,"BST-1800-NPV2J":1800,"BST-3650-URGWY":3650,"BST-500-UVTGM":500,"BST-2350-G4WBS":2350,"BST-4200-7NSMU":4200,"BST-1050-NKR6P":1050,"BST-2900-XYGKP":2900,"BST-4750-BPQC7":4750,"BST-1600-JP4CA":1600,"BST-3450-K3U8C":3450,"BST-300-7Z9XT":300,"BST-2150-NYQWE":2150,"BST-4000-MPXWP":4000,"BST-850-2NXRS":850,"BST-2700-LRX2X":2700,"BST-4550-FNZCL":4550,"BST-1400-N9JY5":1400,"BST-3250-ZLPK9":3250,"BST-100-SJLQB":100,"BST-1950-VAXVU":1950,"BST-3800-S3H96":3800,"BST-650-55DSV":650,"BST-2500-8NLZR":2500,"BST-4350-AD84R":4350,"BST-1200-JC6CT":1200,"BST-3050-VDUZZ":3050,"BST-4900-L3JSM":4900,"BST-1750-E4BYM":1750,"BST-3600-RP742":3600,"BST-450-L5PZW":450,"BST-2300-AWKQ2":2300,"BST-4150-YW3SL":4150,"BST-1000-3DB49":1000,"BST-2850-FX39B":2850,"BST-4700-SK6N7":4700,"BST-1550-K3EX2":1550,"BST-3400-TTZYN":3400,"BST-250-V2RR7":250,"BST-2100-3NQWV":2100,"BST-3950-UB6YQ":3950,"BST-800-RA7HS":800,"BST-2650-N5R2C":2650,"BST-4500-9VB7M":4500,"BST-1350-H8WLL":1350,"BST-3200-VPPRN":3200};
 let used=[];try{used=JSON.parse(localStorage.getItem('bst_used')||'[]')}catch(e){}
 let game='cs2',bal=0,inv=[],bet=null,tar=null,ch=50,busy=false,rot=0;
+try{bal=Number(localStorage.getItem('bst_balance')||0)||0}catch(e){}
 
 function ticks(){
   let o='',i='';
@@ -407,10 +433,15 @@ function saveTr(){if(!document.getElementById('trIn').value.trim()){toast('Вв�
 function tab(t){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active')}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
-function updBal(){document.getElementById('balTxt').textContent=bal+' ₽'}
+function updBal(){document.getElementById('balTxt').textContent=bal+' ₽';try{localStorage.setItem('bst_balance',String(bal))}catch(e){}}
 function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',3000)}
 
-ticks();arc(50);shop();renderInv();
+function policyChecks(){document.getElementById('policyAccept').disabled=!(document.getElementById('policyAgree').checked&&document.getElementById('policyAge').checked)}
+function acceptPolicy(){if(!document.getElementById('policyAgree').checked||!document.getElementById('policyAge').checked)return;try{localStorage.setItem('bst_policy_accepted','yes')}catch(e){}document.getElementById('policyGate').classList.remove('open')}
+document.getElementById('policyAgree').addEventListener('change',policyChecks);
+document.getElementById('policyAge').addEventListener('change',policyChecks);
+try{if(localStorage.getItem('bst_policy_accepted')!=='yes')document.getElementById('policyGate').classList.add('open')}catch(e){document.getElementById('policyGate').classList.add('open')}
+updBal();ticks();arc(50);shop();renderInv();
 </script>
 </body>
 </html>
