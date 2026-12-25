@@ -271,7 +271,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
  <button class="admin-action" onclick="adminPromo()">🎟 Создать промокод для этого браузера</button>
- <button class="admin-action" onclick="adminPurchaseRequests()">🛒 Старые заявки на покупку</button>
+ <button class="admin-action" onclick="adminPurchaseRequests()">🛒 История заявок на покупку</button>
  <button class="admin-action" onclick="adminWithdrawalRequests()">💸 Заявки на вывод</button>
  <div id="adminRequestsBox"></div>
  <button class="admin-action" onclick="adminApplications()">📨 Заявки на сотрудничество</button>
@@ -573,20 +573,19 @@ function adminPromo(){let amount=Number(prompt('Номинал промокод�
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));closeM('coopM');toast('Заявка сохранена в этом браузере')}
 function adminPurchaseRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
- if(!a.length){alert('Заявок на покупку пока нет');return}
- // Assign a stable internal processing number to every order automatically.
- let changed=false;
- a.forEach(x=>{if(!x.processingNo){x.processingNo='B-'+String(x.id||Date.now()).replace(/[^0-9]/g,'').slice(-8).padStart(8,'0');changed=true;}});
- if(changed)localStorage.setItem('buster_purchase_requests',JSON.stringify(a));
- let menu=a.map((x,i)=>(i+1)+'. № '+x.processingNo+' | '+x.status+' | '+String(x.game||'').toUpperCase()+' | '+x.item+' — '+x.price+' ₽'+(x.game==='pubg'?' | выдача: '+(x.uc||0)+' UC':'')+'\nДата: '+x.date).join('\n\n');
- let choice=prompt('ЗАЯВКИ НА ПОКУПКУ\n\n'+menu+'\n\nВведи номер строки заявки для обработки:');
- let idx=Number(choice)-1;if(!Number.isInteger(idx)||idx<0||idx>=a.length)return;
- let action=prompt('Заявка № '+a[idx].processingNo+' — '+a[idx].item+'\nВведи действие:\n1 — Подтвердить\n2 — Отклонить\n3 — Отложить');
- if(action==='1'){a[idx].status='Подтверждена';if(!a[idx].inventoryAdded){inv.unshift({id:'owned_'+a[idx].id,n:a[idx].item,p:a[idx].price,e:a[idx].emoji||'🎮',r:a[idx].rarity||'Скин',g:a[idx].game,uc:a[idx].game==='pubg'?Number(a[idx].uc)||0:undefined});a[idx].inventoryAdded=true;renderInv();alert('Заявка подтверждена. Предмет добавлен в инвентарь этого браузера: его можно поставить в апгрейд или отправить на вывод.');}else{alert('Заявка уже была добавлена в инвентарь.');}}
- else if(action==='2'){a[idx].status='Отклонена';alert('Заявка отклонена.');}
- else if(action==='3'){a[idx].status='Отложена';alert('Заявка отложена. Она останется в списке.');}
- else return;
- localStorage.setItem('buster_purchase_requests',JSON.stringify(a));renderAdminInfo();
+ const box=document.getElementById('adminRequestsBox');
+ if(!box)return;
+ box.innerHTML='<h4 style="margin:14px 0 8px">Старые заявки на покупку</h4>'+(a.length?a.map((x,i)=>`<div class="box" style="margin:8px 0"><b>${x.item||'Товар'} — ${x.price||0} ₽</b><p class="admin-note">${String(x.game||'').toUpperCase()}${x.game==='pubg'?' · выдача '+(Number(x.uc)||0)+' UC':''}<br>Номер заказа: ${x.processingNo||'не назначен'}<br>${x.date||''}<br>Статус: <b>${x.status||'Новая'}</b></p>${(!x.status||x.status==='Новая'||x.status==='Отложена')?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-buy" onclick="handlePurchaseRequest(${i},'approve')">Подтвердить</button><button class="admin-action" onclick="handlePurchaseRequest(${i},'reject')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Старых заявок на покупку нет. Обычные покупки скинов проходят сразу и здесь не отображаются.</p>');
+}
+function handlePurchaseRequest(index,action){
+ let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
+ const req=a[index];if(!req||!['Новая','Отложена',undefined].includes(req.status))return;
+ if(action==='approve'){
+  req.status='Подтверждена';
+  if(!req.inventoryAdded){inv.unshift({id:'owned_'+(req.id||Date.now()),n:req.item,p:Number(req.price)||0,e:req.emoji||'🎮',r:req.rarity||'Скин',g:req.game, ...(req.game==='pubg'?{uc:Number(req.uc)||0}:{})});req.inventoryAdded=true;renderInv();toast('Покупка подтверждена, предмет добавлен в инвентарь этого браузера.');}
+  else toast('Заявка уже подтверждена.');
+ }else{req.status='Отклонена';toast('Заявка отклонена.');}
+ localStorage.setItem('buster_purchase_requests',JSON.stringify(a));adminPurchaseRequests();renderAdminInfo();
 }
 function adminApplications(){let a=[];try{a=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}let out=a.length?a.map((x,i)=>(i+1)+'. '+x.status+' | '+x.contact+': '+x.value+' | '+x.date+'\nYouTube: '+x.youtube+'\nTikTok: '+x.tiktok+'\nДругие: '+x.other).join('\n\n'):'Заявок пока нет';alert(out)}
 function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}let orders=0,withdrawals=0;try{orders=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]').filter(x=>x.status==='Новая').length;withdrawals=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]').filter(x=>x.status==='Новая').length}catch(e){}document.getElementById('adminInfo').textContent='Новых заявок на покупку: '+orders+'. Заявок на вывод: '+withdrawals+'. Заявок на сотрудничество: '+n+'. Товаров: '+Object.values(ITEMS).reduce((a,b)=>a+b.length,0)+'.'}
