@@ -236,7 +236,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   <div class="sheet"><div class="m-head"><h3>Заявка на вывод</h3><button class="m-cls" onclick="closeM('withdrawM')">✕</button></div>
     <p class="admin-note">Выбери игру и укажи данные для получения. Заявка попадёт владельцу в раздел заявок на вывод.</p>
     <select id="withdrawGame" onchange="updateWithdrawFields()" style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin-bottom:8px"><option value="cs2">CS2</option><option value="pubg">PUBG Mobile</option><option value="standoff2">Standoff 2</option></select>
-    <input id="withdrawItem" placeholder="Что вывести / название предмета" style="width:100%;margin-bottom:8px">
+    <select id="withdrawItemSelect" onchange="toggleWithdrawCustomItem()" style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin-bottom:8px"></select>
+    <input id="withdrawItem" placeholder="Напиши название предмета" style="width:100%;margin-bottom:8px;display:none">
     <input id="withdrawAmount" placeholder="Количество / сумма" style="width:100%;margin-bottom:8px">
     <input id="withdrawContact" placeholder="Steam Trade-ссылка / игровой ID" style="width:100%;margin-bottom:10px">
     <button class="btn-up" onclick="submitWithdrawal()">Отправить заявку на вывод</button>
@@ -483,17 +484,37 @@ function openWithdrawal(){
 }
 function updateWithdrawFields(){
  const g=document.getElementById('withdrawGame').value;
- document.getElementById('withdrawItem').placeholder=g==='cs2'?'Название скина / предмета':g==='pubg'?'UC или предмет для вывода':'Голда или предмет для вывода';
- document.getElementById('withdrawAmount').placeholder=g==='cs2'?'Количество / сумма (необязательно)':'Количество UC / голды';
- document.getElementById('withdrawContact').placeholder=g==='cs2'?'Steam Trade-ссылка': 'Игровой ID';
+ const select=document.getElementById('withdrawItemSelect');
+ const input=document.getElementById('withdrawItem');
+ select.innerHTML='';
+ const add=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;select.appendChild(o)};
+ if(g==='cs2'){
+   add('','Выбери скин из списка');
+   (ITEMS.cs2||[]).forEach(x=>add(x.n,x.n));
+   add('__custom__','Другой скин — вписать вручную');
+ }else if(g==='pubg'){
+   add('UC','UC');add('Другой предмет','Другой предмет — вписать вручную');
+ }else{
+   add('Голда','Голда');add('Другой предмет','Другой предмет — вписать вручную');
+ }
+ input.value='';input.style.display='none';
+ document.getElementById('withdrawAmount').placeholder=g==='cs2'?'Количество / сумма (необязательно)':g==='pubg'?'Количество UC':'Количество голды';
+ document.getElementById('withdrawContact').placeholder=g==='cs2'?'Steam Trade-ссылка':'Игровой ID';
+}
+function toggleWithdrawCustomItem(){
+ const select=document.getElementById('withdrawItemSelect'),input=document.getElementById('withdrawItem');
+ const custom=select.value==='__custom__'||select.value==='Другой предмет';
+ input.style.display=custom?'block':'none';
+ input.placeholder=document.getElementById('withdrawGame').value==='cs2'?'Введи название скина':'Введи название предмета';
 }
 function submitWithdrawal(){
- const g=document.getElementById('withdrawGame').value,item=document.getElementById('withdrawItem').value.trim(),amount=document.getElementById('withdrawAmount').value.trim(),contact=document.getElementById('withdrawContact').value.trim();
+ const g=document.getElementById('withdrawGame').value,selected=document.getElementById('withdrawItemSelect').value;
+ const item=(selected==='__custom__'||selected==='Другой предмет'?document.getElementById('withdrawItem').value:selected).trim(),amount=document.getElementById('withdrawAmount').value.trim(),contact=document.getElementById('withdrawContact').value.trim();
  if(!item||!contact||(g!=='cs2'&&!amount)){toast('Заполни предмет, количество и данные для получения');return}
  let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
  arr.unshift({id:'wd_'+Date.now(),game:g,item,amount,contact,date:new Date().toLocaleString('ru-RU'),status:'Новая'});
  localStorage.setItem('buster_withdraw_requests',JSON.stringify(arr));
- document.getElementById('withdrawItem').value='';document.getElementById('withdrawAmount').value='';document.getElementById('withdrawContact').value='';closeM('withdrawM');toast('Заявка на вывод сохранена');
+ document.getElementById('withdrawItem').value='';document.getElementById('withdrawItemSelect').selectedIndex=0;document.getElementById('withdrawItem').style.display='none';document.getElementById('withdrawAmount').value='';document.getElementById('withdrawContact').value='';closeM('withdrawM');toast('Заявка на вывод сохранена');
 }
 function adminWithdrawalRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]')}catch(e){}
