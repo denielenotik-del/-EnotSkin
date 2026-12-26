@@ -175,8 +175,14 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
   <div id="v-shop" class="view">
     <div class="sec-h"><h2 id="shopH">Магазин скинов CS2</h2><span id="cs2Count" style="font-size:12px;color:var(--mut)">Загрузка каталога…</span></div>
-    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Официальные игровые названия, редкости и изображения из открытой базы игровых предметов. Цены нужно задать в админ-панели.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
+    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 загружает реальные игровые предметы. Для PUBG и Standoff 2 добавлены отдельные скины с названиями, ценами и изображениями там, где они доступны; новые картинки можно указать в админ-панели.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
     <div class="grid" id="shopG"></div>
+  </div>
+
+  <div id="v-cases" class="view">
+    <div class="sec-h"><h2>🎁 Кейсы</h2><span style="font-size:12px;color:var(--mut)">CS2 · PUBG · Standoff 2</span></div>
+    <p class="admin-note">Открывай кейсы за баланс или активируй бесплатный кейс по бонусному промокоду.</p>
+    <div class="grid" id="casesGrid"></div>
   </div>
 
   <div id="v-inventory" class="view">
@@ -228,6 +234,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 <nav>
   <button class="n-btn active" id="n-upgrade" onclick="tab('upgrade')"><span style="font-size:18px">⚡</span><span>Апгрейд</span></button>
   <button class="n-btn" id="n-shop" onclick="tab('shop')"><span style="font-size:18px">🛒</span><span>Магазин</span></button>
+  <button class="n-btn" id="n-cases" onclick="tab('cases')"><span style="font-size:18px">🎁</span><span>Кейсы</span></button>
   <button class="n-btn" id="n-inventory" onclick="tab('inventory')"><span style="font-size:18px">🎒</span><span>Инвентарь</span></button>
   <button class="n-btn" id="n-deposit" onclick="tab('deposit')"><span style="font-size:18px">💳</span><span>Пополнить</span></button>
   <button class="n-btn" onclick="openWithdrawal()"><span style="font-size:18px">💸</span><span>Вывод</span></button>
@@ -304,6 +311,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
  <button class="admin-action" onclick="adminPromo()">💳 Создать промокод на баланс</button>
+ <button class="admin-action" onclick="adminCreateCase()">🎁 Создать кейс</button>
+ <button class="admin-action" onclick="adminManageCases()">🧰 Изменить / удалить кейс</button>
  <button class="admin-action" onclick="adminBonusPromo()">🎁 Сгенерировать бонусный промокод</button>
  <button class="admin-action" onclick="adminSetWeaponImage()">🖼️ Изменить модельку оружия / фото скина</button>
  <input id="weaponImageFile" type="file" accept="image/*" style="display:none" onchange="saveWeaponImage(event)">
@@ -348,7 +357,7 @@ const ITEMS={
   pubg:[
     {id:'pb1',n:'60 UC Ваучер',p:149,e:'🪙',r:'Валюта'},{id:'pb2',n:'325 UC Ваучер',p:499,e:'🪙',r:'Валюта'},
     {id:'pb3',n:'660 UC + Royale Pass',p:225,e:'🎫',r:'Пропуск'},{id:'pb4',n:'Шлем «Инферно»',p:375,e:'🪖',r:'Эпическое'},
-    {id:'pb5',n:'Рюкзак «Ворон»',p:550,e:'🎒',r:'Мифическое'},{id:'pb6',n:'AKM «Ледник» (Ур. 1)',p:750,e:'🔫',r:'Улучшаемое'},
+    {id:'pb5',n:'Рюкзак «Ворон»',p:550,e:'🎒',r:'Мифическое'},{id:'pb6',n:'M416 «Ледник» (Ур. 1)',p:750,e:'🔫',r:'Мифическое',img:'https://cdn.madtamizha.com/i/463e0902b260ca5a-320.webp'},
     {id:'pb7',n:'1800 UC Пакет',p:2499,e:'💎',r:'Валюта'},{id:'pb8',n:'SCAR-L «Водяной бластер»',p:1250,e:'🔫',r:'Улучшаемое'},
     {id:'pb9',n:'Костюм «Посейдон»',p:1650,e:'🔱',r:'X-Костюм'},{id:'pb10',n:'AWM «Полевой командир»',p:2050,e:'🎯',r:'Улучшаемое'},
     {id:'pb11',n:'3850 UC Пакет',p:4999,e:'💎',r:'Валюта'},{id:'pb12',n:'Костюм «Кровавый ворон»',p:2900,e:'🦅',r:'X-Костюм'},
@@ -358,12 +367,13 @@ const ITEMS={
     {id:'pb19',n:'660 UC',p:999,e:'💎',r:'Валюта'},{id:'pb20',n:'1800 UC',p:2499,e:'💎',r:'Валюта'},
     {id:'pb21',n:'3850 UC',p:4999,e:'💎',r:'Валюта'},
     {id:'pb23',n:'Набор «Пустынный рейдер»',p:650,e:'🪖',r:'Набор'},{id:'pb24',n:'Набор «Полярный охотник»',p:1150,e:'❄️',r:'Набор'},
-    {id:'pb25',n:'Набор «Киберпанк»',p:2250,e:'⚡',r:'Набор'},{id:'pb26',n:'Набор «Легенда арены»',p:4500,e:'🏆',r:'Набор'}
+    {id:'pb25',n:'Набор «Киберпанк»',p:2250,e:'⚡',r:'Набор'},{id:'pb26',n:'Набор «Легенда арены»',p:4500,e:'🏆',r:'Набор'},
+    {id:'pb27',n:'M416 «The Fool» (Ур. 1)',p:1900,e:'🔫',r:'Мифическое',img:'https://cdn.madtamizha.com/i/a744f7bb4f96dab0-320.webp'}
   ],
   standoff2:[
     {id:'so1',n:'100 Gold',p:129,e:'🪙',r:'Валюта'},{id:'so2',n:'G22 «Nest»',p:110,e:'🔫',r:'Rare'},
     {id:'so3',n:'Desert Eagle «Dragon Glass»',p:200,e:'🔫',r:'Epic'},{id:'so4',n:'AKR «Carbon» StatTrack',p:350,e:'🔫',r:'Epic'},
-    {id:'so5',n:'M4 «Samurai»',p:575,e:'🔫',r:'Legendary'},{id:'so6',n:'AWM «Sport V2»',p:825,e:'🎯',r:'Arcane'},
+    {id:'so5',n:'M4 «Samurai»',p:575,e:'🔫',r:'Legendary'},{id:'so6',n:'AWM «Sport V2»',p:825,e:'🎯',r:'Legendary',img:'https://standoffbase.ru/assets/images/items/51006.png'},
     {id:'so7',n:'3000 Gold',p:2199,e:'💰',r:'Валюта'},{id:'so8',n:'AKR «Necromancer»',p:1400,e:'💀',r:'Arcane'},
     {id:'so9',n:'M9 Bayonet «Scratch»',p:1750,e:'🔪',r:'Arcane'},{id:'so10',n:'Karambit «Universe»',p:2150,e:'🔪',r:'Arcane'},
     {id:'so11',n:'Butterfly «Dragon Glass»',p:2600,e:'🦋',r:'Arcane'},{id:'so12',n:'Перчатки «Punk»',p:3050,e:'🧤',r:'Arcane'},
@@ -373,13 +383,56 @@ const ITEMS={
     {id:'so19',n:'AKR «Treasure Hunter»',p:1250,e:'🔫',r:'Arcane'},{id:'so20',n:'M4 «Necromancer»',p:1450,e:'💀',r:'Arcane'},
     {id:'so21',n:'AWM «Dragon»',p:1850,e:'🐉',r:'Arcane'},{id:'so22',n:'Karambit «Gold»',p:3500,e:'👑',r:'Arcane'},
     {id:'so23',n:'Butterfly «Legacy»',p:4200,e:'🦋',r:'Arcane'},{id:'so24',n:'Набор «Elite»',p:950,e:'🎁',r:'Набор'},
-    {id:'so25',n:'Набор «Champion»',p:2250,e:'🏆',r:'Набор'},{id:'so26',n:'Набор «Legendary»',p:5000,e:'👑',r:'Набор'}
+    {id:'so25',n:'Набор «Champion»',p:2250,e:'🏆',r:'Набор'},{id:'so26',n:'Набор «Legendary»',p:5000,e:'👑',r:'Набор'},
+    {id:'so27',n:'AWM «Treasure Hunter»',p:2200,e:'🎯',r:'Arcane',img:'https://standoffbase.ru/assets/images/items/85104.png'}
   ]
 };
 
+// Дополнение каталога реальными названиями предметов. Цены — стартовые цены BUSTER в ₽, не котировки рынка.
+const BUSTER_PUBG_MORE=[
+['pb28','The Seven Seas - AKM',450,'Эпическое'],['pb29','Glacier - AKM',850,'Мифическое'],['pb30','Desert Fossil - AKM',650,'Легендарное'],['pb31','Jack-o\'-lantern - AKM',550,'Легендарное'],['pb32','Ghillie Dragon - AKM',1250,'Мифическое'],['pb33','Gold Pirate - AKM',900,'Легендарное'],['pb34','Codebreaker - AKM',700,'Легендарное'],['pb35','Wandering Tyrant - AKM',1150,'Мифическое'],['pb36','Cosmic Guardian - AKM',950,'Мифическое'],['pb37','Starsea Admiral - AKM',1300,'Мифическое'],
+['pb38','Water Blaster - SCAR-L',500,'Эпическое'],['pb39','Enchanted Pumpkin - SCAR-L',600,'Легендарное'],['pb40','Operation Tomorrow - SCAR-L',450,'Эпическое'],['pb41','Drop the Bass - SCAR-L',500,'Эпическое'],['pb42','Hextech Crystal - SCAR-L',750,'Мифическое'],['pb43','Thorn of Malice - SCAR-L',1250,'Мифическое'],['pb44','Bloodstained Nemesis - SCAR-L',1400,'Мифическое'],['pb45','Serene Lumina - SCAR-L',1100,'Мифическое'],
+['pb46','Wanderer - M416',500,'Эпическое'],['pb47','Lizard Roar - M416',600,'Легендарное'],['pb48','Call of the Wild - M416',650,'Легендарное'],['pb49','TechnoCore - M416',800,'Мифическое'],['pb50','Flamewraith - M416',1250,'Мифическое'],['pb51','Imperial Splendor - M416',1100,'Мифическое'],['pb52','Silver Guru - M416',950,'Мифическое']
+];
+for(const [id,n,p,r] of BUSTER_PUBG_MORE) if(!ITEMS.pubg.some(x=>x.id===id)) ITEMS.pubg.push({id,n,p,e:'🔫',r});
+
+// Проверенная первая партия X-Suits PUBG Mobile: названия, редкость и изображения сверены со справочником MadTamizha.
+// Цены указаны как стартовые цены магазина BUSTER в рублях, а не как официальные рыночные котировки.
+const BUSTER_PUBG_XSUITS=[
+{id:'pb_xs_golden_pharaoh',n:'Golden Pharaoh X-Suit',p:14990,e:'🏺',r:'Ultimate',img:'https://cdn.madtamizha.com/i/06303c578d42cd63-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/golden-pharaoh-x-suit-ce75643'},
+{id:'pb_xs_blood_raven',n:'Blood Raven X-Suit',p:13990,e:'🦅',r:'Ultimate',img:'https://cdn.madtamizha.com/i/2bbdea296de9c826-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/blood-raven-x-suit-504352c'},
+{id:'pb_xs_poseidon',n:'Poseidon X-Suit',p:13990,e:'🔱',r:'Ultimate',img:'https://cdn.madtamizha.com/i/7ce3c7c0d30c3e3e-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/poseidon-x-suit-432cdbe'},
+{id:'pb_xs_avalanche',n:'Avalanche X-Suit',p:12990,e:'❄️',r:'Ultimate',img:'https://cdn.madtamizha.com/i/be05194fb71dc162-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/avalanche-x-suit-41b04bd'},
+{id:'pb_xs_silvanus',n:'Silvanus X-Suit',p:12990,e:'🌿',r:'Ultimate',img:'https://cdn.madtamizha.com/i/dc3498214b970c4c-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/silvanus-x-suit-bc036e8'},
+{id:'pb_xs_iridescence',n:'Iridescence X-Suit',p:12990,e:'🌈',r:'Ultimate',img:'https://cdn.madtamizha.com/i/49cf522217b4c06e-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/iridescence-x-suit-a17904d'},
+{id:'pb_xs_arcane_jester',n:'Arcane Jester X-Suit',p:11990,e:'🃏',r:'Mythic',img:'https://cdn.madtamizha.com/i/0fdab746466b8a98-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/arcane-jester-x-suit-bac0102'},
+{id:'pb_xs_stygian_liege',n:'Stygian Liege X-Suit',p:12990,e:'👑',r:'Ultimate',img:'https://cdn.madtamizha.com/i/7803422f916a1e5a-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/stygian-liege-x-suit-265fbe7'},
+{id:'pb_xs_marmoris',n:'Marmoris X-Suit',p:11990,e:'🌊',r:'Ultimate',img:'https://cdn.madtamizha.com/i/f21629bf7bc46644-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/marmoris-x-suit-0f2a306'},
+{id:'pb_xs_fiore',n:'Fiore X-Suit',p:11990,e:'🌸',r:'Ultimate',img:'https://cdn.madtamizha.com/i/fb9c77b61b006b9a-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/fiore-x-suit-a50bc77'},
+{id:'pb_xs_ignis',n:'Ignis X-Suit',p:11990,e:'🔥',r:'Ultimate',img:'https://cdn.madtamizha.com/i/30a2a7f37714b2f3-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/ignis-x-suit-b50f351'},
+{id:'pb_xs_galadria',n:'Galadria X-Suit',p:11990,e:'✨',r:'Ultimate',img:'https://cdn.madtamizha.com/i/bcb03c4b4fe039ac-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/galadria-x-suit-010ad5f'},
+{id:'pb_xs_anukhra',n:'Anukhra X-Suit',p:10990,e:'🐍',r:'Ultimate',img:'https://cdn.madtamizha.com/i/8ccaefe6af782a14-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/anukhra-x-suit-1653145'},
+{id:'pb_xs_dravion',n:'Dravion X-Suit',p:10990,e:'🐉',r:'Ultimate',img:'https://cdn.madtamizha.com/i/a96b76289c0143d0-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/dravion-x-suit-7895b22'},
+{id:'pb_xs_phoenixtra',n:'Phoenixtra X-Suit',p:10990,e:'🔥',r:'Ultimate',img:'https://cdn.madtamizha.com/i/53a44ef40437acab-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/phoenixtra-x-suit-c076e72'},
+{id:'pb_xs_verdant_druvaen',n:'Verdant Druvaen X-Suit',p:9990,e:'🍃',r:'Ultimate',img:'https://cdn.madtamizha.com/i/eaacb573904fd867-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/verdant-druvaen-x-suit-bef891f'},
+{id:'pb_xs_aether_miravix',n:'Aether Miravix X-Suit',p:9990,e:'🪽',r:'Ultimate',img:'https://cdn.madtamizha.com/i/82583dc68b95dfe2-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/aether-miravix-x-suit-b3d9b01'},
+{id:'pb_xs_pyre_druvaen',n:'Pyre Druvaen X-Suit',p:9990,e:'🦊',r:'Ultimate',img:'https://cdn.madtamizha.com/i/dfea614b52784b8e-320.webp',sourceUrl:'https://www.madtamizha.com/skins/item/pyre-druvaen-x-suit-0380ce5'}
+];
+for(const x of BUSTER_PUBG_XSUITS) if(!ITEMS.pubg.some(y=>y.id===x.id)) ITEMS.pubg.push({...x,priceNote:'Стартовая цена BUSTER; выдача UC не настроена'});
+const BUSTER_SO_MORE=[
+['so28','AKR "2 Years Red"',950,'Legendary'],['so29','AKR "Digital Burst"',700,'Legendary'],['so30','AKR "Dragon"',1600,'Arcane'],['so31','AKR "Evolution"',250,'Rare'],['so32','AKR "Fabric Storm"',850,'Legendary'],['so33','AKR "Icewing"',500,'Epic'],['so34','AKR "Nano"',180,'Rare'],['so35','AKR "Night Fury"',550,'Epic'],['so36','AKR "Scale"',100,'Uncommon'],['so37','AKR "Scylla"',1100,'Legendary'],['so38','AKR "Sport"',350,'Epic'],['so39','AKR "Tag King"',1800,'Arcane'],['so40','AKR "Tiger"',90,'Common'],['so41','AKR "Treasure Hunter"',1800,'Arcane'],['so42','AKR "Worm"',120,'Uncommon'],
+['so43','AKR12 "4 Years"',450,'Legendary'],['so44','AKR12 "Armored"',250,'Rare'],['so45','AKR12 "Ashbringer"',950,'Legendary'],['so46','AKR12 "Aurora"',130,'Uncommon'],['so47','AKR12 "Carbon"',450,'Epic'],['so48','AKR12 "Carving"',500,'Epic'],['so49','AKR12 "Flow"',200,'Rare'],['so50','AKR12 "Geometric"',750,'Legendary'],['so51','AKR12 "Mechanic"',110,'Uncommon'],['so52','AKR12 "Mimicry"',850,'Legendary']
+];
+for(const [id,n,p,r] of BUSTER_SO_MORE) if(!ITEMS.standoff2.some(x=>x.id===id)) ITEMS.standoff2.push({id,n,p,e:'🔫',r});
+ITEMS.standoff2=ITEMS.standoff2.filter(x=>!['so22','so23'].includes(x.id)); // убраны повторяющиеся позиции
+// Проверенные изображения предметов из справочного каталога Standoff Base.
+for(const [id,url] of [['so2','https://standoffbase.ru/assets/images/items/11002.png'],['so4','https://standoffbase.ru/assets/images/items/44006.png']]){const x=ITEMS.standoff2.find(v=>v.id===id);if(x)x.img=url;}
+
 // Восстановление локально сохранённого каталога (не синхронизируется между устройствами).
-let busterHasSavedItems=false; try { const savedItems=JSON.parse(localStorage.getItem('buster_items_v1')||'null'); if(savedItems&&savedItems.pubg&&savedItems.standoff2){ ITEMS.pubg=savedItems.pubg; ITEMS.standoff2=savedItems.standoff2; busterHasSavedItems=true; } } catch(e){}
+let busterHasSavedItems=false; try { const savedItems=JSON.parse(localStorage.getItem('buster_items_v1')||'null'); if(savedItems&&savedItems.pubg&&savedItems.standoff2){ for(const g of ['pubg','standoff2']){const saved=savedItems[g];const byId=new Map(saved.map(x=>[x.id,x]));ITEMS[g]=ITEMS[g].map(x=>({...x,...(byId.get(x.id)||{})}));for(const x of saved)if(!ITEMS[g].some(y=>y.id===x.id))ITEMS[g].push(x);} busterHasSavedItems=true; } } catch(e){}
 let cs2Page=0; const CS2_PAGE_SIZE=60; let cs2CatalogStatus='Загрузка настоящих скинов CS2…';
+// Обновляем изображения для известных игровых скинов даже в ранее сохранённом каталоге.
+for(const [g,id,url] of [['pubg','pb6','https://cdn.madtamizha.com/i/463e0902b260ca5a-320.webp'],['pubg','pb27','https://cdn.madtamizha.com/i/a744f7bb4f96dab0-320.webp'],['standoff2','so6','https://standoffbase.ru/assets/images/items/51006.png'],['standoff2','so27','https://standoffbase.ru/assets/images/items/85104.png']]){let it=ITEMS[g].find(x=>x.id===id);if(!it){const base=(g==='pubg'?[{id:'pb27',n:'M416 «The Fool» (Ур. 1)',p:1900,e:'🔫',r:'Мифическое',img:url}]:[{id:'so27',n:'AWM «Treasure Hunter»',p:2200,e:'🎯',r:'Arcane',img:url}]).find(x=>x.id===id);if(base)ITEMS[g].push(base)}else if(!it.img)it.img=url;}
 
 // Обновлённые розничные цены магазина: наценка 25%, округление до 25 ₽.
 if(!busterHasSavedItems){
@@ -394,6 +447,7 @@ let BONUS_PROMOS={};try{BONUS_PROMOS=JSON.parse(localStorage.getItem('buster_bon
 let usedBonus=[];try{usedBonus=JSON.parse(localStorage.getItem('buster_used_bonus')||'[]')}catch(e){}
 let used=[];try{used=JSON.parse(localStorage.getItem('bst_used')||'[]')}catch(e){}
 let game='cs2',bal=0,inv=[],bet=null,tar=null,ch=50,busy=false,rot=0;
+let BUSTER_CASES=[];try{BUSTER_CASES=JSON.parse(localStorage.getItem('buster_cases_v1')||'[]');if(!Array.isArray(BUSTER_CASES))BUSTER_CASES=[]}catch(e){BUSTER_CASES=[]}
 try{bal=Number(localStorage.getItem('bst_balance')||0)||0;inv=JSON.parse(localStorage.getItem('buster_inventory')||'[]');if(!Array.isArray(inv))inv=[]}catch(e){inv=[]}
 
 function ticks(){
@@ -414,7 +468,7 @@ function arc(pct){
 function setGame(g){
   game=g;
   document.querySelectorAll('.g-btn').forEach(b=>b.classList.toggle('active',b.dataset.g===g));
-  document.getElementById('shopH').textContent=g==='cs2'?'Магазин скинов CS2':g==='pubg'?'Магазин скинов и UC PUBG':'Магазин скинов Standoff 2';
+  document.getElementById('shopH').textContent=g==='cs2'?'Магазин скинов CS2':g==='pubg'?'Магазин скинов PUBG':'Магазин скинов Standoff 2';
   const cs2Tools=document.getElementById('cs2Tools');if(cs2Tools)cs2Tools.style.display=g==='cs2'?'block':'none';
   tar=null;slots();shop();renderInv();
 }
@@ -475,8 +529,44 @@ function spin(){
   },3900);
 }
 
-function itemVisual(x,size=38){return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:8px">`:`<span>${x.e||'🎮'}</span>`}
+function itemVisual(x,size=38){return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:8px" onerror="this.onerror=null;this.style.display='none';this.insertAdjacentHTML('afterend','<span>🎮</span>')">`:`<span>${x.e||'🎮'}</span>`}
 function itemVisualUpgrade(x){return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:100%;max-width:150px;height:96px;object-fit:contain;border-radius:8px">`:`<span style="font-size:48px">${x.e||'🎮'}</span>`}
+
+// Полная загрузка списка игровых предметов Standoff 2 из публичного списка ID.
+// Названия и ID настоящие; изображения берутся по ID из каталога Standoff Base.
+let soPage=0,soLoadStatus='';
+function prettySkinName(raw){
+  let s=raw.replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2').replace(/([A-Za-z])(\d)/g,'$1 $2').replace(/\s+/g,' ').trim();
+  const fixes={'Deagle':'Desert Eagle','Fn Fal':'FNFAL','Five Seven':'Five-SeveN','J Kommando':'jKommando','M 4':'M4','M 16':'M16','Awm':'AWM','Usp':'USP','Ak R':'AKR','Ak R12':'AKR12','G 22':'G22','P 350':'P350','Tec 9':'TEC-9','Mp 7':'MP7','Mp 5':'MP5','P 90':'P90','Ump 45':'UMP45','M 110':'M110','M 40':'M40','Sm 1014':'SM1014'};
+  for(const [a,b] of Object.entries(fixes))s=s.replace(new RegExp(a,'g'),b);
+  return s;
+}
+function priceForSo(id,name){
+  const n=name.toLowerCase();
+  if(/knife|karambit|butterfly|bayonet|kunai|scorpion|dagger|tanto|stilet|kukri|fang|mantis|flip/.test(n))return 1800+(Number(id)%17)*175;
+  if(/arcane|dragon|gold|nebula|treasure|phoenix|necromancer|poseidon|genesis/.test(n))return 900+(Number(id)%13)*75;
+  return 100+(Number(id)%19)*50;
+}
+async function loadFullStandoffCatalog(){
+  try{
+    const response=await fetch('https://raw.githubusercontent.com/AngelKlear/standoff2dump/main/skinID.txt',{cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const raw=await response.text();
+    const rows=[...raw.matchAll(/^\s*([A-Za-z0-9_]+)\s*=\s*(\d+)\s*;/gm)];
+    if(rows.length<500)throw new Error('Список неполный');
+    const existing=new Set(ITEMS.standoff2.map(x=>x.id));let added=0;
+    for(const m of rows){
+      const code=m[1],id=m[2];if(/^test$/i.test(code))continue;
+      const key='soid_'+id;if(existing.has(key))continue;
+      const name=prettySkinName(code);
+      ITEMS.standoff2.push({id:key,n:name,p:priceForSo(id,name),e:/knife|karambit|butterfly|bayonet|kunai|scorpion|dagger|tanto|stilet|kukri|fang|mantis|flip/i.test(name)?'🔪':'🔫',r:'Редкость уточняется',priceNote:'Ориентировочная цена BUSTER',img:'https://standoffbase.ru/assets/images/items/'+id+'.png',sourceId:id});
+      existing.add(key);added++;
+    }
+    soLoadStatus='Загружено '+ITEMS.standoff2.length.toLocaleString('ru-RU')+' предметов Standoff 2';
+    if(game==='standoff2'){soPage=0;shop();}
+    toast('Каталог Standoff 2 расширен: +'+added+' настоящих ID предметов');
+  }catch(e){soLoadStatus='Не удалось автоматически обновить базу Standoff 2';console.warn('Standoff catalog:',e);}
+}
 
 function shop(){
   const all=ITEMS[game]||[];let list=all;
@@ -484,36 +574,71 @@ function shop(){
     const q=(document.getElementById('cs2Search')?.value||'').trim().toLocaleLowerCase('ru');
     if(q)list=all.filter(x=>x.n.toLocaleLowerCase('ru').includes(q)||String(x.r).toLocaleLowerCase('ru').includes(q));
     const pages=Math.max(1,Math.ceil(list.length/CS2_PAGE_SIZE));cs2Page=Math.max(0,Math.min(cs2Page,pages-1));
-    const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных скинов':cs2CatalogStatus;
+    const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных предметов CS2':cs2CatalogStatus;
     const info=document.getElementById('cs2PageInfo');if(info)info.textContent=list.length?`${(cs2Page*CS2_PAGE_SIZE+1).toLocaleString('ru-RU')}–${Math.min((cs2Page+1)*CS2_PAGE_SIZE,list.length).toLocaleString('ru-RU')} из ${list.length.toLocaleString('ru-RU')}`:'Ничего не найдено';
     list=list.slice(cs2Page*CS2_PAGE_SIZE,(cs2Page+1)*CS2_PAGE_SIZE);
   }
-  document.getElementById('shopG').innerHTML=list.map(x=>`<div class="card" onclick="inspect('${x.id}')"><div style="font-size:10px;font-weight:700;color:${x.rarityColor||'var(--gold)'}">${x.r}</div><div style="height:74px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,68)}</div><div style="font-size:13px;font-weight:700">${x.n}</div>${game==='pubg'?`<div style="font-size:11px;color:var(--mut);margin-top:5px">При выводе: ${Number(x.uc)>0?x.uc+' UC':'UC не настроено'}</div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${Number(x.p)>0?Number(x.p).toLocaleString('ru-RU')+' ₽':'Цена не задана'}</span><button class="btn-buy" ${Number(x.p)>0?'':'disabled'} onclick="event.stopPropagation();buy('${x.id}')">Купить</button></div></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">'+(game==='cs2'?cs2CatalogStatus:'Каталог пуст')+'</div>';
+  if(game==='standoff2'){const pages=Math.max(1,Math.ceil(list.length/80));soPage=Math.max(0,Math.min(soPage,pages-1));list=list.slice(soPage*80,(soPage+1)*80);}
+  document.getElementById('shopG').innerHTML=list.map(x=>`<div class="card" onclick="inspect('${x.id}')"><div style="font-size:10px;font-weight:700;color:${x.rarityColor||'var(--gold)'}">${x.r}</div><div style="height:74px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,116)}</div><div style="font-size:13px;font-weight:700">${x.n}</div>${game==='pubg'?`<div style="font-size:11px;color:var(--mut);margin-top:5px">При выводе: ${Number(x.uc)>0?x.uc+' UC':'UC не настроено'}</div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${Number(x.p)>0?Number(x.p).toLocaleString('ru-RU')+' ₽':'Цена не задана'}</span><button class="btn-buy" ${Number(x.p)>0?'':'disabled'} onclick="event.stopPropagation();buy('${x.id}')">Купить</button></div></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">'+(game==='cs2'?cs2CatalogStatus:'Каталог пуст')+'</div>';
+  if(game==='standoff2'){const pages=Math.max(1,Math.ceil(all.length/80));document.getElementById('shopG').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:12px;padding:12px"><button class="admin-action" onclick="changeSoPage(-1)" ${soPage===0?'disabled':''}>Назад</button><span style="font-size:12px;color:var(--mut)">Страница ${soPage+1} из ${pages} · ${all.length} предметов</span><button class="admin-action" onclick="changeSoPage(1)" ${soPage>=pages-1?'disabled':''}>Далее</button></div>`)}
+  if(game==='pubg'){document.getElementById('shopG').insertAdjacentHTML('beforeend',`<div style="grid-column:1/-1;text-align:center;color:var(--mut);font-size:12px;padding:12px">Внешняя полная библиотека предметов PUBG Mobile: <a href="https://www.madtamizha.com/skins" target="_blank" rel="noopener" style="color:var(--gold)">открыть 19 000+ предметов</a>. В BUSTER пока показаны товары с настроенными ценами.</div>`)}
 }
+function changeSoPage(delta){soPage=Math.max(0,soPage+delta);shop();document.getElementById('v-shop').scrollIntoView({block:'start',behavior:'smooth'})}
 function changeCs2Page(delta){cs2Page=Math.max(0,cs2Page+delta);shop();document.getElementById('v-shop').scrollIntoView({block:'start',behavior:'smooth'})}
+function cs2DefaultPrice(x){
+  const rarity=String(x.rarity?.name||'').toLowerCase();
+  const weapon=String(x.weapon?.name||'').toLowerCase();
+  const name=String(x.name||'').toLowerCase();
+  const id=String(x.id||'').toLowerCase();
+  let price=75;
+  if(id.startsWith('sticker-')||id.startsWith('sticker-slab-')) price=150;
+  else if(id.startsWith('crate-')) price=100;
+  else if(id.startsWith('agent-')) price=500;
+  else if(id.startsWith('music-kit-')) price=350;
+  else if(id.startsWith('graffiti-')) price=75;
+  else if(id.startsWith('patch-')||id.startsWith('keychain-')) price=125;
+  else if(id.startsWith('collectible-')||id.startsWith('highlight-')) price=250;
+  else if(id.startsWith('tool-')||id.startsWith('key-')) price=50;
+  if(rarity.includes('consumer')) price=50;
+  else if(rarity.includes('industrial')) price=100;
+  else if(rarity.includes('mil-spec')) price=200;
+  else if(rarity.includes('restricted')) price=450;
+  else if(rarity.includes('classified')) price=1100;
+  else if(rarity.includes('covert')) price=2800;
+  else if(rarity.includes('contraband')) price=9000;
+  else if(rarity.includes('extraordinary')) price=7500;
+  if(weapon.includes('knife')||weapon.includes('gloves')||name.includes('★')) price=Math.max(price,6500);
+  if(name.includes('stattrak')) price=Math.round(price*1.6);
+  if(name.includes('souvenir')) price=Math.round(price*1.8);
+  return Math.min(75000,Math.max(50,Math.ceil(price/25)*25));
+}
 async function loadRealCs2Catalog(){
   const priceMap=(()=>{try{return JSON.parse(localStorage.getItem('buster_cs2_prices')||'{}')}catch(e){return {}}})();
   try{
-    let raw=null;try{raw=localStorage.getItem('buster_real_cs2_catalog_v1')}catch(e){}
-    if(raw){const cached=JSON.parse(raw);if(Array.isArray(cached)&&cached.length>1000){ITEMS.cs2=cached.map(x=>({...x,p:Number(priceMap[x.id]??x.p)||0}));cs2CatalogStatus='Каталог загружен из памяти устройства';shop();}}
-    cs2CatalogStatus='Обновляю список игровых предметов…';shop();
-    const res=await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json',{cache:'no-cache'});
+    cs2CatalogStatus='Загружаю полный каталог CS2: скины, наклейки, кейсы и другие предметы…';shop();
+    const res=await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/all.json',{cache:'no-cache'});
     if(!res.ok)throw new Error('HTTP '+res.status);
-    const data=await res.json();if(!Array.isArray(data)||data.length<1000)throw new Error('Источник вернул неполный список');
-    const normalized=data.filter(x=>x&&x.name&&x.image).map(x=>({id:'cs2_'+x.id,n:x.name,p:Number(priceMap['cs2_'+x.id])||0,e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id}));
-    if(normalized.length<1000)throw new Error('В списке слишком мало скинов');
-    ITEMS.cs2=normalized;cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' реальных скинов';
-    try{localStorage.setItem('buster_real_cs2_catalog_v1',JSON.stringify(normalized))}catch(e){cs2CatalogStatus+=' (кэш не сохранён — мало места)'}
+    const raw=await res.json();const data=raw&&typeof raw==='object'&&!Array.isArray(raw)?Object.values(raw):raw;
+    if(!Array.isArray(data)||data.length<50000)throw new Error('Источник вернул неполный список предметов');
+    const normalized=data.filter(x=>x&&x.id&&x.name&&x.image).map(x=>{
+      const id='cs2_'+x.id;
+      return {id,n:x.name,p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
+    });
+    if(normalized.length<45000)throw new Error('В списке слишком мало предметов с изображениями');
+    ITEMS.cs2=normalized;
+    cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' настоящих предметов CS2 с ценами BUSTER';
+    // Не сохраняем большой каталог в localStorage: Safari может переполнить хранилище.
+    try{localStorage.removeItem('buster_real_cs2_catalog_v1')}catch(e){}
     cs2Page=0;shop();
   }catch(err){
-    if(!ITEMS.cs2.length)cs2CatalogStatus='Не удалось получить каталог CS2. Проверь интернет и нажми «Обновить».';
+    if(!ITEMS.cs2.length)cs2CatalogStatus='Не удалось загрузить полный каталог (файл около 85 МБ). Нужен стабильный интернет; нажми «Обновить каталог скинов». Ошибка: '+(err?.message||'загрузка');
     shop();toast('Каталог CS2: '+(err?.message||'ошибка загрузки'));
   }
 }
 
 function inspect(id){
   let x=ITEMS[game].find(i=>i.id===id);if(!x)return;
-  document.getElementById('insBox').innerHTML=`<div style="height:100px;display:flex;align-items:center;justify-content:center;margin:10px 0">${itemVisual(x,96)}</div><div style="font-size:12px;color:var(--gold);font-weight:700">${x.r}</div><h4 style="font-size:18px;margin:6px 0">${x.n}</h4><div style="font-size:20px;font-weight:800;color:var(--grn);margin-bottom:6px">${Number(x.p)>0?Number(x.p).toLocaleString('ru-RU')+' ₽':'Цена не задана'}</div>${game==='pubg'?`<div style="font-size:13px;color:var(--mut);margin-bottom:14px">При выводе: ${Number(x.uc)>0?x.uc+' UC':'количество UC не настроено'}</div>`:''}${game==='cs2'?`<button class="btn-3d" onclick="openWeapon3D('${String(x.n).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">🧊 Посмотреть 3D-модель</button>`:''}<button class="btn-up" ${Number(x.p)>0?'':'disabled'} onclick="closeM('insM');buy('${x.id}')">${Number(x.p)>0?'Купить за '+x.p+' ₽':'Цена пока не задана'}</button>`;
+  document.getElementById('insBox').innerHTML=`<div style="height:100px;display:flex;align-items:center;justify-content:center;margin:10px 0">${itemVisual(x,96)}</div><div style="font-size:12px;color:var(--gold);font-weight:700">${x.r}</div><h4 style="font-size:18px;margin:6px 0">${x.n}</h4><div style="font-size:20px;font-weight:800;color:var(--grn);margin-bottom:6px">${Number(x.p)>0?Number(x.p).toLocaleString('ru-RU')+' ₽':'Цена не задана'}</div>${game==='pubg'?`<div style="font-size:13px;color:var(--mut);margin-bottom:14px">При выводе: ${Number(x.uc)>0?x.uc+' UC':'количество UC не настроено'}</div>`:''}${game==='cs2'&&x.weapon?`<button class="btn-3d" onclick="openWeapon3D('${String(x.n).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">🧊 Посмотреть 3D-модель</button>`:''}<button class="btn-up" ${Number(x.p)>0?'':'disabled'} onclick="closeM('insM');buy('${x.id}')">${Number(x.p)>0?'Купить за '+x.p+' ₽':'Цена пока не задана'}</button>`;
   openM('insM');
 }
 
@@ -657,21 +782,25 @@ function useBonusPromo(){
  else if(b.type==='uc'){let n=Number(localStorage.getItem('buster_bonus_uc')||0)+(Number(b.amount)||0);localStorage.setItem('buster_bonus_uc',String(n));message='Начислено '+b.amount+' бонусных UC';}
  else if(b.type==='gold'){let n=Number(localStorage.getItem('buster_bonus_gold')||0)+(Number(b.amount)||0);localStorage.setItem('buster_bonus_gold',String(n));message='Начислено '+b.amount+' бонусной голды';}
  else if(b.type==='upgrade'){let n=Number(localStorage.getItem('buster_free_upgrades')||0)+(Number(b.amount)||0);localStorage.setItem('buster_free_upgrades',String(n));message='Добавлено бесплатных попыток апгрейда: '+b.amount;}
+ else if(b.type==='freecase'){const c=BUSTER_CASES.find(x=>x.id===b.caseId);if(!c){toast('Кейс из промокода больше не существует');return}const result=rollCase(c);if(!result){toast('В кейсе нет предметов');return}inv.unshift({...result,id:'case_'+Date.now(),p:0,r:'Бесплатный кейс · '+c.name,g:c.game});renderInv();message='🎉 Бесплатный кейс открыт! Выпало: '+result.n;}
  else {toast('Неизвестный тип бонуса');return}
  usedBonus.push(code);try{localStorage.setItem('buster_used_bonus',JSON.stringify(usedBonus))}catch(e){}inp.value='';toast(message);updateBonusInfo();
 }
 function adminBonusPromo(){
- const types=[['1','Бесплатный скин'],['2','Бонус на баланс'],['3','Скидка на следующую покупку'],['4','Бонусные UC PUBG'],['5','Бонусная голда Standoff 2'],['6','Бесплатные попытки апгрейда']];
+ const types=[['1','Бесплатный скин'],['2','Бонус на баланс'],['3','Скидка на следующую покупку'],['4','Бонусные UC PUBG'],['5','Бонусная голда Standoff 2'],['6','Бесплатные попытки апгрейда'],['7','Бесплатный кейс']];
  const kind=prompt('Выбери тип бонуса:\n'+types.map(x=>x[0]+' — '+x[1]).join('\n'),'1');if(kind===null)return;
  let b={minSpend:0};
  const minRaw=prompt('Укажи свою минимальную сумму покупок для активации, ₽. Введи 0, если ограничение не нужно:','0');if(minRaw===null)return;const min=Number(minRaw);if(!Number.isSafeInteger(min)||min<0||min>100000000){toast('Укажи целую сумму от 0 до 100 000 000 ₽');return}
  b.minSpend=min;
- if(kind==='1'){
+ if(kind==='7'){
+   if(!BUSTER_CASES.length){toast('Сначала создай кейс в админ-панели');return}
+   const desc=BUSTER_CASES.map((c,i)=>(i+1)+'. '+c.name+' ('+c.game.toUpperCase()+')').join('\n');const ix=Number(prompt('Выбери кейс для бесплатного промокода:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>BUSTER_CASES.length)return;b={...b,type:'freecase',caseId:BUSTER_CASES[ix-1].id,caseName:BUSTER_CASES[ix-1].name};
+ }else if(kind==='1'){
    const g=prompt('Игра: cs2, pubg или standoff2','cs2');if(!ITEMS[g]){toast('Неизвестная игра');return}
    const list=ITEMS[g],desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' / '+(Number(x.uc)||0)+' UC':'' )).join('\n');
    const ix=Number(prompt('Выбери скин по номеру:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>list.length)return;
    b={...b,type:'item',game:g,itemId:list[ix-1].id,itemName:list[ix-1].n};
- }else if(kind==='2'||kind==='4'||kind==='5'||kind==='6'){
+ }else if(kind==='2'||kind==='4'||kind==='5'||kind==='6'){ 
    const amount=Number(prompt(kind==='2'?'Сколько рублей начислить?':kind==='4'?'Сколько UC начислить?':kind==='5'?'Сколько голды начислить?':'Сколько бесплатных попыток апгрейда?','100'));
    if(!Number.isInteger(amount)||amount<1||amount>100000){toast('Укажи целое число от 1 до 100000');return}
    b={...b,type:kind==='2'?'balance':kind==='4'?'uc':kind==='5'?'gold':'upgrade',amount};
@@ -683,6 +812,12 @@ function adminBonusPromo(){
  try{localStorage.setItem('buster_bonus_promos',JSON.stringify(BONUS_PROMOS))}catch(e){toast('Не удалось сохранить код');return}
  prompt('Бонусный промокод создан. Скопируй его:',code);toast('Бонусный промокод создан');
 }
+function saveCases(){try{localStorage.setItem('buster_cases_v1',JSON.stringify(BUSTER_CASES))}catch(e){toast('Не удалось сохранить кейсы: память браузера заполнена')}}
+function rollCase(c){const pool=(c.items||[]).map(z=>({z,x:(ITEMS[c.game]||[]).find(q=>q.id===z.itemId)})).filter(v=>v.x&&Number(v.z.weight)>0);const total=pool.reduce((a,v)=>a+Number(v.z.weight),0);if(!total)return null;let r=Math.random()*total;for(const v of pool){r-=Number(v.z.weight);if(r<=0)return {...v.x,g:c.game}}return {...pool[pool.length-1].x,g:c.game}}
+function renderCases(){const el=document.getElementById('casesGrid');if(!el)return;el.innerHTML=BUSTER_CASES.map(c=>`<div class="card"><div style="height:105px;display:flex;align-items:center;justify-content:center;font-size:54px">${c.img?`<img src="${c.img}" alt="${c.name}" style="max-width:100%;max-height:100%;object-fit:contain">`:'🎁'}</div><div style="font-size:14px;font-weight:800;margin:8px 0">${c.name}</div><div style="font-size:11px;color:var(--mut)">${c.game.toUpperCase()} · ${(c.items||[]).length} предметов</div><div style="color:var(--grn);font-weight:800;margin:8px 0">${c.price} ₽</div><button class="btn-buy" style="width:100%" onclick="openCase('${c.id}',false)">Открыть кейс</button></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Кейсов пока нет. Владелец может создать их в админ-панели.</div>'}
+function openCase(id,free){const c=BUSTER_CASES.find(x=>x.id===id);if(!c)return;if(!free&&bal<Number(c.price)){toast('Недостаточно средств для открытия кейса');tab('deposit');return}const result=rollCase(c);if(!result){toast('В кейсе нет доступных предметов');return}if(!free){bal-=Number(c.price);updBal()}inv.unshift({...result,id:'casewin_'+Date.now(),p:free?0:Number(result.p)||0,r:free?'Бесплатный кейс · '+c.name:'Кейс · '+c.name});renderInv();toast('🎉 Выпало: '+result.n+'! Предмет добавлен в инвентарь.');}
+function adminCreateCase(){const g=prompt('Для какой игры создать кейс? Введи cs2, pubg или standoff2:','pubg');if(!ITEMS[g]){toast('Неизвестная игра');return}const name=prompt('Название кейса:');if(!name)return;const price=Number(prompt('Цена открытия кейса, ₽:','199'));if(!Number.isInteger(price)||price<1||price>1000000){toast('Цена должна быть от 1 до 1 000 000 ₽');return}const img=prompt('HTTPS-ссылка на картинку кейса (можно оставить пустой):','')||'';if(img&&!/^https:\/\//i.test(img)){toast('Картинка должна иметь HTTPS-ссылку');return}const list=ITEMS[g];if(!list.length){toast('В каталоге этой игры пока нет предметов');return}const desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');const raw=prompt('Укажи номера предметов через запятую, которые могут выпасть:\n'+desc,'1,2,3');if(!raw)return;const nums=[...new Set(raw.split(',').map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>=1&&x<=list.length))];if(!nums.length){toast('Не выбраны предметы');return}const items=[];for(const n of nums){const x=list[n-1],w=Number(prompt('Вес / шанс для «'+x.n+'» (большее число = чаще выпадет):','1'));if(!Number.isFinite(w)||w<=0){toast('Вес должен быть больше нуля');return}items.push({itemId:x.id,weight:w})}BUSTER_CASES.push({id:'case_'+Date.now(),game:g,name,price,img,items});saveCases();renderCases();toast('Кейс создан! Он появился в разделе «Кейсы».')}
+function adminManageCases(){if(!BUSTER_CASES.length){toast('Кейсов пока нет');return}const desc=BUSTER_CASES.map((c,i)=>(i+1)+'. '+c.name+' · '+c.game+' · '+c.price+' ₽').join('\n');const ix=Number(prompt('Выбери кейс для изменения или удаления:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>BUSTER_CASES.length)return;const c=BUSTER_CASES[ix-1];const act=prompt('Введи 1 — изменить цену, 2 — удалить кейс','1');if(act==='2'){if(confirm('Удалить кейс «'+c.name+'»?')){BUSTER_CASES.splice(ix-1,1);saveCases();renderCases();toast('Кейс удалён')}}else if(act==='1'){const p=Number(prompt('Новая цена, ₽:',String(c.price)));if(!Number.isInteger(p)||p<1||p>1000000){toast('Некорректная цена');return}c.price=p;saveCases();renderCases();toast('Цена кейса изменена')}}
 function adminSetWeaponImage(){const a=adminPick();if(!a)return;window.busterImageTarget={game:a.g,id:a.x.id};const f=document.getElementById('weaponImageFile');if(f){f.value='';f.click()}}
 function saveWeaponImage(event){
  const file=event.target.files&&event.target.files[0],target=window.busterImageTarget;
@@ -727,7 +862,7 @@ function usePromo(){
   }else toast('❌ Неверный или недействительный промокод');
 }
 
-function tab(t){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo()}
+function tab(t){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
 function updBal(){document.getElementById('balTxt').textContent=bal+' ₽';try{localStorage.setItem('bst_balance',String(bal))}catch(e){}}
@@ -774,9 +909,9 @@ function closeAdmin(){document.getElementById('adminPanel').classList.remove('op
 function adminLogout(){closeAdmin();toast('Вы вышли из админки')}
 function adminChangePassword(){let old=prompt('Текущий пароль:');if(old!==localStorage.getItem('buster_owner_pass')){toast('Неверный пароль');return}let n=prompt('Новый пароль (от 6 символов):');if(!n||n.length<6){toast('Пароль слишком короткий');return}localStorage.setItem('buster_owner_pass',n);toast('Пароль изменён')}
 function saveAdminItems(){try{localStorage.setItem('buster_items_v1',JSON.stringify({pubg:ITEMS.pubg,standoff2:ITEMS.standoff2}))}catch(e){}try{const prices={};ITEMS.cs2.forEach(x=>{if(Number(x.p)>0)prices[x.id]=Number(x.p)});localStorage.setItem('buster_cs2_prices',JSON.stringify(prices))}catch(e){}shop();if(typeof slots==='function')slots()}
-function adminAddItem(){let g=prompt('Категория: pubg или standoff2 (скины CS2 загружаются из настоящего игрового каталога)','pubg');if(g==='cs2'){toast('Скины CS2 добавляются из базы игровых предметов, а не вручную');return}if(!ITEMS[g]){toast('Неизвестная категория');return}let n=prompt('Название товара:');if(!n)return;let p=Number(prompt('Цена в рублях:','100'));if(!Number.isFinite(p)||p<1||p>500000){toast('Некорректная цена');return}let e=prompt('Эмодзи товара:','🎮')||'🎮';let r=prompt('Редкость / тип:','Обычный')||'Обычный';let uc=null;if(g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? (введи 0, если пока не задаёшь)','0');if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}ITEMS[g].push({id:'owner_'+Date.now(),n,p,e,r,...(g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар добавлен')}
+function adminAddItem(){let g=prompt('Категория: pubg или standoff2 (скины CS2 загружаются из настоящего игрового каталога)','pubg');if(g==='cs2'){toast('Скины CS2 добавляются из базы игровых предметов, а не вручную');return}if(!ITEMS[g]){toast('Неизвестная категория');return}let n=prompt('Название товара:');if(!n)return;let p=Number(prompt('Цена в рублях:','100'));if(!Number.isFinite(p)||p<1||p>500000){toast('Некорректная цена');return}let e=prompt('Эмодзи-запасной значок:','🎮')||'🎮';let r=prompt('Редкость / тип:','Обычный')||'Обычный';let img=prompt('Прямая ссылка на картинку скина (https://...):','')||'';if(img&&!/^https:\/\//i.test(img)){toast('Ссылка на изображение должна начинаться с https://');return}let uc=null;if(g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? (введи 0, если пока не задаёшь)','0');if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}ITEMS[g].push({id:'owner_'+Date.now(),n,p,e,r,...(img?{img}:{}),...(g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар добавлен')}
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];if(g==='cs2'){let q=prompt('Введи точное или часть названия скина:');if(!q)return null;let hits=list.filter(x=>x.n.toLowerCase().includes(q.toLowerCase())).slice(0,20);if(!hits.length){toast('Скин не найден');return null}let chosen=prompt('Найдено (первые 20):\n'+hits.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.p)>0?x.p+' ₽':'цена не задана')).join('\n')+'\nВведи номер:');let idx=Number(chosen);if(!Number.isInteger(idx)||idx<1||idx>hits.length)return null;return {g,list,x:hits[idx-1]}}let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
-function adminEditItem(){let a=adminPick();if(!a)return;if(a.g==='cs2'){let p=Number(prompt('Установи цену в ₽ для '+a.x.n+':',a.x.p||''));if(!Number.isFinite(p)||p<1||p>500000){toast('Укажи цену от 1 до 500000 ₽');return}a.x.p=p;saveAdminItems();toast('Цена скина сохранена');return}let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
+function adminEditItem(){let a=adminPick();if(!a)return;if(a.g==='cs2'){let p=Number(prompt('Установи цену в ₽ для '+a.x.n+':',a.x.p||''));if(!Number.isFinite(p)||p<1||p>500000){toast('Укажи цену от 1 до 500000 ₽');return}a.x.p=p;saveAdminItems();toast('Цена скина сохранена');return}let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи-запасной значок:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let img=prompt('Прямая ссылка на картинку (https://...). Оставь пустым, чтобы убрать картинку:',a.x.img||'');if(img&&!/^https:\/\//i.test(img)){toast('Ссылка на изображение должна начинаться с https://');return}let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,img,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
 function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–10000):','100'));if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Номинал должен быть от 50 до 10000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){toast('Не удалось сохранить промокод: недостаточно места в браузере');return}prompt('Промокод создан. Скопируй его:',code)}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));closeM('coopM');toast('Заявка сохранена в этом браузере')}
@@ -800,7 +935,7 @@ function adminApplications(){let a=[];try{a=JSON.parse(localStorage.getItem('bus
 function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}let orders=0,withdrawals=0,topups=0;try{orders=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]').filter(x=>x.status==='Новая').length;withdrawals=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]').filter(x=>x.status==='Новая').length;topups=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]').filter(x=>x.status==='Ожидает оплату').length}catch(e){}document.getElementById('adminInfo').textContent='Новых заявок на покупку: '+orders+'. Заявок на вывод: '+withdrawals+'. Заявок на пополнение: '+topups+'. Заявок на сотрудничество: '+n+'. Реальных скинов CS2 в каталоге: '+ITEMS.cs2.length.toLocaleString('ru-RU')+'. Других товаров: '+(ITEMS.pubg.length+ITEMS.standoff2.length)+'.'}
 
 try{const refCode=new URLSearchParams(location.search).get('ref');if(refCode&&!localStorage.getItem('buster_referral_used')&&refCode.toUpperCase()!==localStorage.getItem('buster_referral_code'))localStorage.setItem('buster_referral_used',refCode.toUpperCase())}catch(e){}
-updBal();ticks();arc(50);shop();renderInv();loadRealCs2Catalog();
+updBal();ticks();arc(50);shop();renderInv();loadRealCs2Catalog();loadFullStandoffCatalog();
 </script>
 </body>
 </html>
