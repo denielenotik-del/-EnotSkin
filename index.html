@@ -661,7 +661,30 @@ function adminBonusPromo(){
  prompt('Бонусный промокод создан. Скопируй его:',code);toast('Бонусный промокод создан');
 }
 function adminSetWeaponImage(){const a=adminPick();if(!a)return;window.busterImageTarget={game:a.g,id:a.x.id};const f=document.getElementById('weaponImageFile');if(f){f.value='';f.click()}}
-function saveWeaponImage(event){const file=event.target.files&&event.target.files[0],target=window.busterImageTarget;if(!file||!target)return;if(!file.type.startsWith('image/')){toast('Выбери файл изображения');return}if(file.size>1800000){toast('Фото слишком большое. Максимум 1,8 МБ');return}const reader=new FileReader();reader.onload=()=>{const x=(ITEMS[target.game]||[]).find(q=>q.id===target.id);if(!x)return;x.img=reader.result;saveAdminItems();toast('Фото скина сохранено и отображается в каталоге')};reader.onerror=()=>toast('Не удалось прочитать изображение');reader.readAsDataURL(file);window.busterImageTarget=null}
+function saveWeaponImage(event){
+ const file=event.target.files&&event.target.files[0],target=window.busterImageTarget;
+ if(!file||!target){window.busterImageTarget=null;return}
+ if(!file.type.startsWith('image/')){toast('Выбери файл изображения');window.busterImageTarget=null;return}
+ if(file.size>12000000){toast('Изображение слишком большое. Максимум 12 МБ');window.busterImageTarget=null;return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   try{
+    const maxSide=1200,scale=Math.min(1,maxSide/Math.max(img.naturalWidth,img.naturalHeight));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas');ctx.fillStyle='#111';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    const data=canvas.toDataURL('image/jpeg',0.82),x=(ITEMS[target.game]||[]).find(q=>q.id===target.id);if(!x)throw new Error('item');
+    const previous=x.img;x.img=data;
+    try{localStorage.setItem('buster_items_v1',JSON.stringify(ITEMS))}catch(e){x.img=previous;throw new Error('storage')}
+    shop();if(typeof slots==='function')slots();toast('Фото скина сохранено и отображается в каталоге и апгрейдере');
+   }catch(e){toast(e.message==='storage'?'Не хватило места в памяти браузера. Удали старые фото или товары.':'Не удалось обработать изображение')}
+   window.busterImageTarget=null;
+  };
+  img.onerror=()=>{toast('Не удалось открыть изображение');window.busterImageTarget=null};img.src=reader.result;
+ };
+ reader.onerror=()=>{toast('Не удалось прочитать изображение');window.busterImageTarget=null};reader.readAsDataURL(file);
+}
 function adminSetPubgUC(){
  const list=ITEMS.pubg,desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.uc)||0)+' UC').join('\n');
  const ix=Number(prompt('Выбери PUBG-скин / товар по номеру:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>list.length)return;
@@ -707,7 +730,7 @@ function adminAddItem(){let g=prompt('Категория: cs2, pubg или stand
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
 function adminEditItem(){let a=adminPick();if(!a)return;let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
-function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–10000):','100'));if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Номинал должен быть от 50 до 10000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){}prompt('Промокод создан. Скопируй его:',code)}
+function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–5000):','100'));if(!Number.isInteger(amount)||amount<50||amount>5000){toast('Номинал должен быть от 50 до 5000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){}prompt('Промокод создан. Скопируй его:',code)}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));closeM('coopM');toast('Заявка сохранена в этом браузере')}
 function adminPurchaseRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
