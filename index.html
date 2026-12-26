@@ -198,11 +198,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
   <div id="v-deposit" class="view">
     <div class="box">
-      <h3 style="font-size:15px;margin-bottom:6px">1. Пополнение баланса (от 50 ₽ до 10 000 ₽)</h3>
-      <p style="font-size:12px;color:var(--mut);line-height:1.4">Сумма пополнения: <strong>от 50 ₽ до 10 000 ₽</strong>. Укажите сумму, а также ваш Telegram или Email, чтобы мы отправили вам одноразовый промокод после оплаты.</p>
-      <div class="row"><input type="number" id="topupAmount" min="50" max="10000" step="1" placeholder="Сумма пополнения, ₽"></div>
+      <h3 style="font-size:15px;margin-bottom:6px">1. Пополнение баланса (от 50 ₽ до 170 000 ₽)</h3>
+      <p style="font-size:12px;color:var(--mut);line-height:1.4">Сумма пополнения: <strong>от 50 ₽ до 170 000 ₽</strong>. Укажите сумму, а также ваш Telegram или Email, чтобы мы отправили вам одноразовый промокод после оплаты.</p>
+      <div class="row"><input type="number" id="topupAmount" min="50" max="170000" step="1" placeholder="Сумма пополнения, ₽"></div>
       <div class="row"><input type="text" id="cIn" placeholder="Введите свой юз (@username) или Email"></div>
-      <a href="https://new.donatepay.ru/donate/1549608" target="_blank" class="btn-pay" onclick="return goPay()">Перейти к пополнению (от 50 ₽ до 10 000 ₽) ↗</a>
+      <a href="https://new.donatepay.ru/donate/1549608" target="_blank" class="btn-pay" onclick="return goPay()">Перейти к пополнению (от 50 ₽ до 170 000 ₽) ↗</a>
     </div>
     <div class="box">
       <h3 style="font-size:15px;margin-bottom:6px">2. Активация одноразового кода</h3>
@@ -644,7 +644,7 @@ async function loadFullStandoffCatalog(){
 }
 
 function shop(){
-  const all=ITEMS[game]||[];let list=all.slice();
+  const all=ITEMS[game]||[];let list=all.filter(x=>!x.upgradeOnly);
   const minRaw=document.getElementById('shopMin')?.value||'',maxRaw=document.getElementById('shopMax')?.value||'';
   const minPrice=minRaw===''?0:Number(minRaw),maxPrice=maxRaw===''?Infinity:Number(maxRaw);
   if(minRaw!==''&&Number.isFinite(minPrice))list=list.filter(x=>Number(x.p)>=minPrice);
@@ -719,8 +719,24 @@ async function loadRealCs2Catalog(){
       return {id,n:x.name,p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
     });
     if(normalized.length<1000)throw new Error('Источник не вернул достаточное количество настоящих скинов');
-    ITEMS.cs2=normalized;
-    cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' настоящих скинов CS2 (оружие, ножи и перчатки), медали исключены. Есть дешёвые позиции от 10 ₽; часть цен — рыночные ориентиры с наценкой BUSTER.';
+    // Отдельные дорогие настоящие скины: доступны только как цели апгрейдера, не продаются в магазине.
+    const premiumTargets=[
+      {q:/AWP\s*\|\s*Dragon Lore/i,p:250000},
+      {q:/AK-47\s*\|\s*Wild Lotus/i,p:180000},
+      {q:/M4A4\s*\|\s*Howl/i,p:160000},
+      {q:/AWP\s*\|\s*Gungnir/i,p:140000},
+      {q:/AWP\s*\|\s*Medusa/i,p:110000},
+      {q:/AK-47\s*\|\s*Fire Serpent/i,p:85000},
+      {q:/M4A1-S\s*\|\s*Knight/i,p:70000},
+      {q:/Glock-18\s*\|\s*Fade/i,p:45000},
+      {q:/Butterfly Knife\s*\|\s*Fade/i,p:95000},
+      {q:/Karambit\s*\|\s*Doppler/i,p:65000}
+    ];
+    const premium=[];const usedPremium=new Set();
+    for(const spec of premiumTargets){const found=normalized.find(x=>spec.q.test(x.n)&&!usedPremium.has(x.id));if(found){usedPremium.add(found.id);premium.push({...found,p:spec.p,upgradeOnly:true,r:'Премиум · только апгрейдер'});}}
+    ITEMS.cs2=[...normalized.filter(x=>!usedPremium.has(x.id)),...premium];
+    window.busterPremiumCs2Count=premium.length;
+    cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' настоящих скинов CS2. Дополнительно '+premium.length+' дорогих скинов доступны только в апгрейдере, магазин не затронут.';
     // Не сохраняем большой каталог в localStorage: Safari может переполнить хранилище.
     try{localStorage.removeItem('buster_real_cs2_catalog_v1')}catch(e){}
     cs2Page=0;shop();
@@ -820,7 +836,7 @@ function goPay(){
  if(!busterUser){openAuth('deposit');toast('Для пополнения сначала войди или зарегистрируйся');return false}
  let c=document.getElementById('cIn').value.trim();
  let amount=Number(document.getElementById('topupAmount').value);
- if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Укажите сумму от 50 до 10 000 ₽');return false}
+ if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Укажите сумму от 50 до 170 000 ₽');return false}
  if(!c){toast('Укажите Telegram (@username) или Email');return false}
  let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
  const req={id:'top_'+Date.now(),contact:c,amount,date:new Date().toLocaleString('ru-RU'),status:'Ожидает оплату'};
@@ -885,7 +901,7 @@ function adminBonusPromo(){
  const types=[['1','Бесплатный скин'],['2','Бонус на баланс'],['3','Скидка на следующую покупку'],['4','Бонусные UC PUBG'],['5','Бонусная голда Standoff 2'],['6','Бесплатные попытки апгрейда'],['7','Бесплатный кейс']];
  const kind=prompt('Выбери тип бонуса:\n'+types.map(x=>x[0]+' — '+x[1]).join('\n'),'1');if(kind===null)return;
  let b={minSpend:0};
- const minRaw=prompt('Укажи свою минимальную сумму покупок для активации, ₽. Введи 0, если ограничение не нужно:','0');if(minRaw===null)return;const min=Number(minRaw);if(!Number.isSafeInteger(min)||min<0||min>100000000){toast('Укажи целую сумму от 0 до 100 000 000 ₽');return}
+ const minRaw=prompt('Укажи свою минимальную сумму покупок для активации, ₽. Введи 0, если ограничение не нужно:','0');if(minRaw===null)return;const min=Number(minRaw);if(!Number.isSafeInteger(min)||min<0||min>1000000000){toast('Укажи целую сумму от 0 до 100 000 000 ₽');return}
  b.minSpend=min;
  if(kind==='7'){
    if(!BUSTER_CASES.length){toast('Сначала создай кейс в админ-панели');return}
@@ -897,7 +913,7 @@ function adminBonusPromo(){
    b={...b,type:'item',game:g,itemId:list[ix-1].id,itemName:list[ix-1].n};
  }else if(kind==='2'||kind==='4'||kind==='5'||kind==='6'){ 
    const amount=Number(prompt(kind==='2'?'Сколько рублей начислить?':kind==='4'?'Сколько UC начислить?':kind==='5'?'Сколько голды начислить?':'Сколько бесплатных попыток апгрейда?','100'));
-   if(!Number.isInteger(amount)||amount<1||amount>100000){toast('Укажи целое число от 1 до 100000');return}
+   if(!Number.isInteger(amount)||amount<1||amount>10000000){toast('Укажи целое число от 1 до 1 000 000');return}
    b={...b,type:kind==='2'?'balance':kind==='4'?'uc':kind==='5'?'gold':'upgrade',amount};
  }else if(kind==='3'){
    const percent=Number(prompt('Размер скидки в процентах (1–90):','10'));if(!Number.isInteger(percent)||percent<1||percent>90){toast('Скидка должна быть от 1 до 90%');return}
@@ -911,8 +927,8 @@ function saveCases(){try{localStorage.setItem('buster_cases_v1',JSON.stringify(B
 function rollCase(c){const pool=(c.items||[]).map(z=>({z,x:(ITEMS[c.game]||[]).find(q=>q.id===z.itemId)})).filter(v=>v.x&&Number(v.z.weight)>0);const total=pool.reduce((a,v)=>a+Number(v.z.weight),0);if(!total)return null;let r=Math.random()*total;for(const v of pool){r-=Number(v.z.weight);if(r<=0)return {...v.x,g:c.game}}return {...pool[pool.length-1].x,g:c.game}}
 function renderCases(){const el=document.getElementById('casesGrid');if(!el)return;el.innerHTML=BUSTER_CASES.map(c=>`<div class="card"><div style="height:105px;display:flex;align-items:center;justify-content:center;font-size:54px">${c.img?`<img src="${c.img}" alt="${c.name}" style="max-width:100%;max-height:100%;object-fit:contain">`:'🎁'}</div><div style="font-size:14px;font-weight:800;margin:8px 0">${c.name}</div><div style="font-size:11px;color:var(--mut)">${c.game.toUpperCase()} · ${(c.items||[]).length} предметов</div><div style="color:var(--grn);font-weight:800;margin:8px 0">${c.price} ₽</div><button class="btn-buy" style="width:100%" onclick="openCase('${c.id}',false)">Открыть кейс</button></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Кейсов пока нет. Владелец может создать их в админ-панели.</div>'}
 function openCase(id,free){const c=BUSTER_CASES.find(x=>x.id===id);if(!c)return;if(!free&&bal<Number(c.price)){toast('Недостаточно средств для открытия кейса');tab('deposit');return}const result=rollCase(c);if(!result){toast('В кейсе нет доступных предметов');return}if(!free){bal-=Number(c.price);updBal()}inv.unshift({...result,id:'casewin_'+Date.now(),p:free?0:Number(result.p)||0,r:free?'Бесплатный кейс · '+c.name:'Кейс · '+c.name});renderInv();toast('🎉 Выпало: '+result.n+'! Предмет добавлен в инвентарь.');}
-function adminCreateCase(){const g=prompt('Для какой игры создать кейс? Введи cs2, pubg или standoff2:','pubg');if(!ITEMS[g]){toast('Неизвестная игра');return}const name=prompt('Название кейса:');if(!name)return;const price=Number(prompt('Цена открытия кейса, ₽:','199'));if(!Number.isInteger(price)||price<1||price>1000000){toast('Цена должна быть от 1 до 1 000 000 ₽');return}const img=prompt('HTTPS-ссылка на картинку кейса (можно оставить пустой):','')||'';if(img&&!/^https:\/\//i.test(img)){toast('Картинка должна иметь HTTPS-ссылку');return}const list=ITEMS[g];if(!list.length){toast('В каталоге этой игры пока нет предметов');return}const desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');const raw=prompt('Укажи номера предметов через запятую, которые могут выпасть:\n'+desc,'1,2,3');if(!raw)return;const nums=[...new Set(raw.split(',').map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>=1&&x<=list.length))];if(!nums.length){toast('Не выбраны предметы');return}const items=[];for(const n of nums){const x=list[n-1],w=Number(prompt('Вес / шанс для «'+x.n+'» (большее число = чаще выпадет):','1'));if(!Number.isFinite(w)||w<=0){toast('Вес должен быть больше нуля');return}items.push({itemId:x.id,weight:w})}BUSTER_CASES.push({id:'case_'+Date.now(),game:g,name,price,img,items});saveCases();renderCases();toast('Кейс создан! Он появился в разделе «Кейсы».')}
-function adminManageCases(){if(!BUSTER_CASES.length){toast('Кейсов пока нет');return}const desc=BUSTER_CASES.map((c,i)=>(i+1)+'. '+c.name+' · '+c.game+' · '+c.price+' ₽').join('\n');const ix=Number(prompt('Выбери кейс для изменения или удаления:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>BUSTER_CASES.length)return;const c=BUSTER_CASES[ix-1];const act=prompt('Введи 1 — изменить цену, 2 — удалить кейс','1');if(act==='2'){if(confirm('Удалить кейс «'+c.name+'»?')){BUSTER_CASES.splice(ix-1,1);saveCases();renderCases();toast('Кейс удалён')}}else if(act==='1'){const p=Number(prompt('Новая цена, ₽:',String(c.price)));if(!Number.isInteger(p)||p<1||p>1000000){toast('Некорректная цена');return}c.price=p;saveCases();renderCases();toast('Цена кейса изменена')}}
+function adminCreateCase(){const g=prompt('Для какой игры создать кейс? Введи cs2, pubg или standoff2:','pubg');if(!ITEMS[g]){toast('Неизвестная игра');return}const name=prompt('Название кейса:');if(!name)return;const price=Number(prompt('Цена открытия кейса, ₽:','199'));if(!Number.isInteger(price)||price<1||price>10000000){toast('Цена должна быть от 1 до 10 000 000 ₽');return}const img=prompt('HTTPS-ссылка на картинку кейса (можно оставить пустой):','')||'';if(img&&!/^https:\/\//i.test(img)){toast('Картинка должна иметь HTTPS-ссылку');return}const list=ITEMS[g];if(!list.length){toast('В каталоге этой игры пока нет предметов');return}const desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');const raw=prompt('Укажи номера предметов через запятую, которые могут выпасть:\n'+desc,'1,2,3');if(!raw)return;const nums=[...new Set(raw.split(',').map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>=1&&x<=list.length))];if(!nums.length){toast('Не выбраны предметы');return}const items=[];for(const n of nums){const x=list[n-1],w=Number(prompt('Вес / шанс для «'+x.n+'» (большее число = чаще выпадет):','1'));if(!Number.isFinite(w)||w<=0){toast('Вес должен быть больше нуля');return}items.push({itemId:x.id,weight:w})}BUSTER_CASES.push({id:'case_'+Date.now(),game:g,name,price,img,items});saveCases();renderCases();toast('Кейс создан! Он появился в разделе «Кейсы».')}
+function adminManageCases(){if(!BUSTER_CASES.length){toast('Кейсов пока нет');return}const desc=BUSTER_CASES.map((c,i)=>(i+1)+'. '+c.name+' · '+c.game+' · '+c.price+' ₽').join('\n');const ix=Number(prompt('Выбери кейс для изменения или удаления:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>BUSTER_CASES.length)return;const c=BUSTER_CASES[ix-1];const act=prompt('Введи 1 — изменить цену, 2 — удалить кейс','1');if(act==='2'){if(confirm('Удалить кейс «'+c.name+'»?')){BUSTER_CASES.splice(ix-1,1);saveCases();renderCases();toast('Кейс удалён')}}else if(act==='1'){const p=Number(prompt('Новая цена, ₽:',String(c.price)));if(!Number.isInteger(p)||p<1||p>10000000){toast('Некорректная цена');return}c.price=p;saveCases();renderCases();toast('Цена кейса изменена')}}
 function adminSetWeaponImage(){const a=adminPick();if(!a)return;window.busterImageTarget={game:a.g,id:a.x.id};const f=document.getElementById('weaponImageFile');if(f){f.value='';f.click()}}
 function saveWeaponImage(event){
  const file=event.target.files&&event.target.files[0],target=window.busterImageTarget;
@@ -942,7 +958,7 @@ function adminSetPubgUC(){
  const list=ITEMS.pubg,desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.uc)||0)+' UC').join('\n');
  const ix=Number(prompt('Выбери PUBG-скин / товар по номеру:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>list.length)return;
  const x=list[ix-1],raw=prompt('Сколько UC получит покупатель при выводе «'+x.n+'»? Оплата товара остаётся в рублях.',''+(Number(x.uc)||0));if(raw===null)return;
- const uc=Number(raw);if(!Number.isInteger(uc)||uc<0||uc>1000000){toast('Укажи целое число UC от 0 до 1 000 000');return}
+ const uc=Number(raw);if(!Number.isInteger(uc)||uc<0||uc>10000000){toast('Укажи целое число UC от 0 до 1 000 000');return}
  x.uc=uc;saveAdminItems();toast('Для «'+x.n+'» установлено '+uc+' UC');
 }
 
@@ -1007,8 +1023,8 @@ function adminAddItem(){let g=prompt('Категория: pubg или standoff2 
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];if(g==='cs2'){let q=prompt('Введи точное или часть названия скина:');if(!q)return null;let hits=list.filter(x=>x.n.toLowerCase().includes(q.toLowerCase())).slice(0,20);if(!hits.length){toast('Скин не найден');return null}let chosen=prompt('Найдено (первые 20):\n'+hits.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.p)>0?x.p+' ₽':'цена не задана')).join('\n')+'\nВведи номер:');let idx=Number(chosen);if(!Number.isInteger(idx)||idx<1||idx>hits.length)return null;return {g,list,x:hits[idx-1]}}let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
 function adminEditItem(){let a=adminPick();if(!a)return;if(a.g==='cs2'){let p=Number(prompt('Установи цену в ₽ для '+a.x.n+':',a.x.p||''));if(!Number.isFinite(p)||p<1||p>500000){toast('Укажи цену от 1 до 500000 ₽');return}a.x.p=p;saveAdminItems();toast('Цена скина сохранена');return}let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи-запасной значок:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let img=prompt('Прямая ссылка на картинку (https://...). Оставь пустым, чтобы убрать картинку:',a.x.img||'');if(img&&!/^https:\/\//i.test(img)){toast('Ссылка на изображение должна начинаться с https://');return}let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,img,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
-function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–10000):','100'));if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Номинал должен быть от 50 до 10000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){toast('Не удалось сохранить промокод: недостаточно места в браузере');return}let shareUrl='';try{let u=new URL(location.href);u.searchParams.set('promo',code);shareUrl=u.href}catch(e){}let box=document.getElementById('adminPromoResult'),codeEl=document.getElementById('adminPromoCode'),linkEl=document.getElementById('adminPromoLink');if(box&&codeEl&&linkEl&&shareUrl){codeEl.textContent=code;linkEl.value=shareUrl;box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'nearest'});toast('Промокод создан. Ссылка появилась в админ-панели')}else toast('Не удалось сформировать ссылку. Открой BUSTER по адресу опубликованного сайта')}
-async function copyAdminPromoLink(){let el=document.getElementById('adminPromoLink');if(!el||!el.value){toast('Сначала создай промокод');return}try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(el.value)}else{el.focus();el.select();if(!document.execCommand('copy'))throw new Error('copy')}toast('Ссылка скопирована')}catch(e){el.focus();el.select();toast('Выделил ссылку — нажми «Копировать» в меню телефона')}}
+function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–170 000):','100'));if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Номинал должен быть от 50 до 170 000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){toast('Не удалось сохранить промокод: недостаточно места в браузере');return}let shareUrl='';try{let u=new URL(location.href);u.searchParams.set('promo',code);shareUrl=u.href}catch(e){}let box=document.getElementById('adminPromoResult'),codeEl=document.getElementById('adminPromoCode'),linkEl=document.getElementById('adminPromoLink');if(box&&codeEl&&linkEl&&shareUrl){codeEl.textContent=code;linkEl.value=shareUrl;box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'nearest'});toast('Промокод создан. Ссылка появилась в админ-панели')}else toast('Не удалось сформировать ссылку. Открой BUSTER по адресу опубликованного сайта')}
+async function copyAdminPromoLink(){let el=document.getElementById('adminPromoLink');if(!el||!el.value){toast('Сначала создай промокод');return}let link=el.value;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(link);toast('Ссылка скопирована!');return}}catch(e){}try{el.removeAttribute('readonly');el.focus();el.select();el.setSelectionRange(0,link.length);let ok=document.execCommand('copy');el.setAttribute('readonly','readonly');if(ok){toast('Ссылка скопирована!');return}}catch(e){try{el.setAttribute('readonly','readonly')}catch(_){}}prompt('Автокопирование недоступно в этом браузере. Нажми и удерживай ссылку, затем выбери «Копировать»: ',link)}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));refreshAdminBadge();closeM('coopM');toast('Заявка сохранена в этом браузере')}
 function adminPurchaseRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
