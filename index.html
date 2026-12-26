@@ -184,10 +184,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
   <div id="v-deposit" class="view">
     <div class="box">
-      <h3 style="font-size:15px;margin-bottom:6px">1. Пополнение баланса (от 50 ₽ до 5 000 ₽)</h3>
-      <p style="font-size:12px;color:var(--mut);line-height:1.4">Сумма пополнения: <strong>от 50 ₽ до 5 000 ₽</strong>. Укажите ваш Telegram или Email, чтобы мы отправили вам одноразовый промокод после оплаты.</p>
+      <h3 style="font-size:15px;margin-bottom:6px">1. Пополнение баланса (от 50 ₽ до 10 000 ₽)</h3>
+      <p style="font-size:12px;color:var(--mut);line-height:1.4">Сумма пополнения: <strong>от 50 ₽ до 10 000 ₽</strong>. Укажите сумму, а также ваш Telegram или Email, чтобы мы отправили вам одноразовый промокод после оплаты.</p>
+      <div class="row"><input type="number" id="topupAmount" min="50" max="10000" step="1" placeholder="Сумма пополнения, ₽"></div>
       <div class="row"><input type="text" id="cIn" placeholder="Введите свой юз (@username) или Email"></div>
-      <a href="https://new.donatepay.ru/donate/1549608" target="_blank" class="btn-pay" onclick="return goPay()">Перейти к пополнению (от 50 ₽ до 5 000 ₽) ↗</a>
+      <a href="https://new.donatepay.ru/donate/1549608" target="_blank" class="btn-pay" onclick="return goPay()">Перейти к пополнению (от 50 ₽ до 10 000 ₽) ↗</a>
     </div>
     <div class="box">
       <h3 style="font-size:15px;margin-bottom:6px">2. Активация одноразового кода</h3>
@@ -199,7 +200,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
     <div class="sec-h"><h2>🎁 Бонусы BUSTER</h2></div>
     <div class="box">
       <h3 style="font-size:16px;margin-bottom:7px">Активировать бонусный промокод</h3>
-      <p style="font-size:12px;color:var(--mut);line-height:1.45;margin-bottom:10px">Введи код, который выдал владелец магазина. Например, промокод на бесплатный скин после покупок от 500 ₽.</p>
+      <p style="font-size:12px;color:var(--mut);line-height:1.45;margin-bottom:10px">Введи код, который выдал владелец магазина. Условия активации задаёт владелец: можно установить любую минимальную сумму покупок или указать 0 ₽ без ограничения.</p>
       <div class="row"><input type="text" id="bonusCodeIn" placeholder="Введи бонусный промокод"><button class="btn-ok" onclick="useBonusPromo()">Получить</button></div>
       <p id="bonusSpendInfo" style="font-size:12px;color:var(--mut);margin-top:9px"></p>
     </div>
@@ -459,9 +460,9 @@ function pickTar(id){
 function slots(){
   let l=document.getElementById('lSlot'),r=document.getElementById('rSlot'),b=document.getElementById('upBtn');
   l.classList.toggle('filled',!!bet);
-  l.innerHTML=bet?`<div style="font-size:32px">${bet.t==='cash'?'💵':bet.item.e}</div><div style="font-size:12px;font-weight:700;margin-top:4px">${bet.t==='cash'?'Ставка с баланса':bet.item.n}</div><div style="font-size:12px;color:var(--grn);font-weight:800;margin-top:2px">${bet.p} ₽</div>`:`<div style="font-size:26px;color:var(--mut);margin-bottom:6px">+</div><div style="font-size:12px;color:var(--mut)">Выберите скин или ставку (₽)</div>`;
+  l.innerHTML=bet?`<div style="height:76px;display:flex;align-items:center;justify-content:center">${bet.t==='cash'?'<span style="font-size:42px">💵</span>':itemVisual(bet.item,68)}</div><div style="font-size:12px;font-weight:700;margin-top:4px">${bet.t==='cash'?'Ставка с баланса':bet.item.n}</div><div style="font-size:12px;color:var(--grn);font-weight:800;margin-top:2px">${bet.p} ₽</div>`:`<div style="font-size:26px;color:var(--mut);margin-bottom:6px">+</div><div style="font-size:12px;color:var(--mut)">Выберите скин или ставку (₽)</div>`;
   r.classList.toggle('filled',!!tar);
-  r.innerHTML=tar?`<div style="font-size:32px">${tar.e}</div><div style="font-size:12px;font-weight:700;margin-top:4px">${tar.n}</div><div style="font-size:12px;color:var(--grn);font-weight:800;margin-top:2px">${tar.p} ₽</div>`:`<div style="font-size:26px;margin-bottom:6px">🎯</div><div style="font-size:12px;color:var(--mut)">Выберите желаемый скин</div>`;
+  r.innerHTML=tar?`<div style="height:76px;display:flex;align-items:center;justify-content:center">${itemVisual(tar,68)}</div><div style="font-size:12px;font-weight:700;margin-top:4px">${tar.n}</div><div style="font-size:12px;color:var(--grn);font-weight:800;margin-top:2px">${tar.p} ₽</div>`:`<div style="font-size:26px;margin-bottom:6px">🎯</div><div style="font-size:12px;color:var(--mut)">Выберите желаемый скин</div>`;
   if(bet&&tar&&tar.p>bet.p){arc(Math.max(5,Math.min(80,(bet.p/tar.p)*92)));b.disabled=false}else b.disabled=true;
 }
 
@@ -575,18 +576,20 @@ function renderInv(){
 function sell(i){let x=inv[i];if(!x)return;bal+=x.p;inv.splice(i,1);updBal();renderInv();toast('Продано за '+x.p+' ₽')}
 function goPay(){
  let c=document.getElementById('cIn').value.trim();
+ let amount=Number(document.getElementById('topupAmount').value);
+ if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Укажите сумму от 50 до 10 000 ₽');return false}
  if(!c){toast('Укажите Telegram (@username) или Email');return false}
  let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
- const req={id:'top_'+Date.now(),contact:c,date:new Date().toLocaleString('ru-RU'),status:'Ожидает оплату'};
+ const req={id:'top_'+Date.now(),contact:c,amount,date:new Date().toLocaleString('ru-RU'),status:'Ожидает оплату'};
  arr.unshift(req);
  try{localStorage.setItem('buster_topup_requests',JSON.stringify(arr))}catch(e){toast('Не удалось сохранить заявку');return false}
- toast('Заявка на промокод сохранена. После оплаты владелец увидит её в админ-панели.');
+ toast('Заявка на '+amount.toLocaleString('ru-RU')+' ₽ сохранена. После оплаты владелец увидит её в админ-панели.');
  return true;
 }
 function adminTopupRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
  const box=document.getElementById('adminRequestsBox');if(!box)return;
- box.innerHTML='<h4 style="margin:14px 0 8px">Заявки на пополнение / выдачу промокода</h4>'+(a.length?a.map((x,i)=>`<div class="box" style="margin:8px 0"><b>${x.contact||'Контакт не указан'}</b><p class="admin-note">${x.date||''}<br>Статус: <b>${x.status||'Новая'}</b></p>${(!x.status||x.status==='Ожидает оплату'||x.status==='Оплачено')?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-buy" onclick="setTopupStatus(${i},'Промокод отправлен')">Промокод отправлен</button><button class="admin-action" onclick="setTopupStatus(${i},'Отклонена')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Заявок на пополнение пока нет.</p>');
+ box.innerHTML='<h4 style="margin:14px 0 8px">Заявки на пополнение / выдачу промокода</h4>'+(a.length?a.map((x,i)=>`<div class="box" style="margin:8px 0"><b>${x.contact||'Контакт не указан'}</b><p class="admin-note">Сумма: ${Number(x.amount||0).toLocaleString('ru-RU')} ₽<br>${x.date||''}<br>Статус: <b>${x.status||'Новая'}</b></p>${(!x.status||x.status==='Ожидает оплату'||x.status==='Оплачено')?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-buy" onclick="setTopupStatus(${i},'Промокод отправлен')">Промокод отправлен</button><button class="admin-action" onclick="setTopupStatus(${i},'Отклонена')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Заявок на пополнение пока нет.</p>');
 }
 function setTopupStatus(index,status){let a=[];try{a=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}if(!a[index])return;a[index].status=status;localStorage.setItem('buster_topup_requests',JSON.stringify(a));adminTopupRequests();toast('Статус заявки обновлён')}
 
@@ -637,8 +640,8 @@ function useBonusPromo(){
 function adminBonusPromo(){
  const types=[['1','Бесплатный скин'],['2','Бонус на баланс'],['3','Скидка на следующую покупку'],['4','Бонусные UC PUBG'],['5','Бонусная голда Standoff 2'],['6','Бесплатные попытки апгрейда']];
  const kind=prompt('Выбери тип бонуса:\n'+types.map(x=>x[0]+' — '+x[1]).join('\n'),'1');if(kind===null)return;
- let b={minSpend:500};
- const min=Number(prompt('Минимальная сумма покупок для активации, ₽:','500'));if(!Number.isInteger(min)||min<0||min>1000000){toast('Некорректная сумма');return}
+ let b={minSpend:0};
+ const minRaw=prompt('Укажи свою минимальную сумму покупок для активации, ₽. Введи 0, если ограничение не нужно:','0');if(minRaw===null)return;const min=Number(minRaw);if(!Number.isSafeInteger(min)||min<0||min>100000000){toast('Укажи целую сумму от 0 до 100 000 000 ₽');return}
  b.minSpend=min;
  if(kind==='1'){
    const g=prompt('Игра: cs2, pubg или standoff2','cs2');if(!ITEMS[g]){toast('Неизвестная игра');return}
