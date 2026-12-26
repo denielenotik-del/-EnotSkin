@@ -175,7 +175,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
   <div id="v-shop" class="view">
     <div class="sec-h"><h2 id="shopH">Магазин скинов CS2</h2><span id="cs2Count" style="font-size:12px;color:var(--mut)">Загрузка каталога…</span></div>
-    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 показывает прежде всего оружейные скины, ножи и перчатки — без медалей и жетонов. В PUBG и Standoff 2 оставляются только скины с загружаемыми фото; валютные позиции сохраняются. Цены CS2: котировки skins.ai + 25% наценка BUSTER. <a href="https://skins.ai/developers" target="_blank" rel="noopener" style="color:var(--gold)">Источник цен</a>.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
+    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 показывает прежде всего оружейные скины, ножи и перчатки — без медалей и жетонов. PUBG и Standoff 2 отображаются с изображениями там, где они доступны.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
     <div class="box" id="shopFilters" style="margin-bottom:12px"><div style="font-weight:800;margin-bottom:8px">Сортировка и цена</div><select id="shopSort" onchange="shop()" style="width:100%;padding:11px;margin-bottom:8px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><option value="asc">От дешёвых к дорогим</option><option value="desc">От дорогих к дешёвым</option></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px;color:var(--mut)">Цена от, ₽<input id="shopMin" type="number" min="0" placeholder="Мин" oninput="shop()" style="width:100%;padding:11px;margin-top:5px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"></label><label style="font-size:12px;color:var(--mut)">Цена до, ₽<input id="shopMax" type="number" min="0" placeholder="Макс" oninput="shop()" style="width:100%;padding:11px;margin-top:5px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"></label></div></div>
     <div class="grid" id="shopG"></div>
   </div>
@@ -258,12 +258,6 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   <div class="sheet">
     <div class="m-head"><h3>Выберите ставку или скин</h3><button class="m-cls" onclick="closeM('betM')">✕</button></div>
     <div class="qbets">
-      <button class="chip" onclick="betCash(10)">10 ₽</button>
-      <button class="chip" onclick="betCash(13)">13 ₽</button>
-      <button class="chip" onclick="betCash(15)">15 ₽</button>
-      <button class="chip" onclick="betCash(20)">20 ₽</button>
-      <button class="chip" onclick="betCash(25)">25 ₽</button>
-      <button class="chip" onclick="betCash(30)">30 ₽</button>
       <button class="chip" onclick="betCash(50)">50 ₽</button>
       <button class="chip" onclick="betCash(100)">100 ₽</button>
       <button class="chip" onclick="betCash(250)">250 ₽</button>
@@ -437,19 +431,7 @@ for(const [id,url] of [['so2','https://standoffbase.ru/assets/images/items/11002
 
 // Восстановление локально сохранённого каталога (не синхронизируется между устройствами).
 let busterHasSavedItems=false; try { const savedItems=JSON.parse(localStorage.getItem('buster_items_v1')||'null'); if(savedItems&&savedItems.pubg&&savedItems.standoff2){ for(const g of ['pubg','standoff2']){const saved=savedItems[g];const byId=new Map(saved.map(x=>[x.id,x]));ITEMS[g]=ITEMS[g].map(x=>({...x,...(byId.get(x.id)||{})}));for(const x of saved)if(!ITEMS[g].some(y=>y.id===x.id))ITEMS[g].push(x);} busterHasSavedItems=true; } } catch(e){}
-// Убираем из PUBG и Standoff 2 только предметы-скины без фотографии.
-// Валютные позиции (UC/Gold) остаются, даже если у них нет изображения.
-for(const g of ['pubg','standoff2']) ITEMS[g]=ITEMS[g].filter(x=>String(x.r||'').toLowerCase()==='валюта'||(typeof x.img==='string'&&/^https:\/\//i.test(x.img)));
 let cs2Page=0; const CS2_PAGE_SIZE=60; let cs2CatalogStatus='Загрузка настоящих скинов CS2…';
-function removeBrokenCatalogImage(g,id){
-  if(!['pubg','standoff2'].includes(g))return;
-  const arr=ITEMS[g]||[];const x=arr.find(v=>String(v.id)===String(id));
-  if(!x||String(x.r||'').toLowerCase()==='валюта')return;
-  ITEMS[g]=arr.filter(v=>String(v.id)!==String(id));
-  try{localStorage.setItem('buster_items_v1',JSON.stringify({pubg:ITEMS.pubg,standoff2:ITEMS.standoff2}))}catch(e){}
-  if(game===g){shop();if(typeof renderTar==='function'&&document.getElementById('tarM')?.classList.contains('open'))renderTar();}
-}
-
 // Обновляем изображения для известных игровых скинов даже в ранее сохранённом каталоге.
 for(const [g,id,url] of [['pubg','pb6','https://cdn.madtamizha.com/i/463e0902b260ca5a-320.webp'],['pubg','pb27','https://cdn.madtamizha.com/i/a744f7bb4f96dab0-320.webp'],['standoff2','so6','https://standoffbase.ru/assets/images/items/51006.png'],['standoff2','so27','https://standoffbase.ru/assets/images/items/85104.png']]){let it=ITEMS[g].find(x=>x.id===id);if(!it){const base=(g==='pubg'?[{id:'pb27',n:'M416 «The Fool» (Ур. 1)',p:1900,e:'🔫',r:'Мифическое',img:url}]:[{id:'so27',n:'AWM «Treasure Hunter»',p:2200,e:'🎯',r:'Arcane',img:url}]).find(x=>x.id===id);if(base)ITEMS[g].push(base)}else if(!it.img)it.img=url;}
 // Изображения PUBG Mobile: сохраняем проверенные ссылки каталога и показываем их в магазине и апгрейдере.
@@ -528,7 +510,7 @@ function renderTar(){
   // Показываем весь каталог, включая дешёвые скины. Для апгрейда выбрать
   // можно только предмет дороже ставки; остальные остаются видимыми, но неактивны.
   // В апгрейде оставляем только предметы дороже текущей ставки.
-  let list=(Array.isArray(ITEMS[game])?ITEMS[game]:[]).filter(x=>x&&Number.isFinite(Number(x.p))&&Number(x.p)>0&&(!['pubg','standoff2'].includes(game)||String(x.r||'').toLowerCase()==='валюта'||!!x.img)&&(!bet||Number(x.p)>Number(bet.p)));
+  let list=(Array.isArray(ITEMS[game])?ITEMS[game]:[]).filter(x=>x&&Number.isFinite(Number(x.p))&&Number(x.p)>0&&(!bet||Number(x.p)>Number(bet.p)));
   if(q)list=list.filter(x=>String(x.n||'').toLocaleLowerCase('ru').includes(q)||String(x.r||'').toLocaleLowerCase('ru').includes(q));
   const sortOrder=document.getElementById('tarSort')?.value||'asc';
   list.sort((a,b)=>(Number(a.p)-Number(b.p))*(sortOrder==='desc'?-1:1)||String(a.n||'').localeCompare(String(b.n||''),'ru'));
@@ -587,8 +569,8 @@ function spin(){
   },3900);
 }
 
-function itemVisual(x,size=38){const g=x.g||game;return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:8px" onerror="this.onerror=null;removeBrokenCatalogImage('${g}','${String(x.id||'').replace(/[^a-zA-Z0-9_-]/g,'')}');this.remove()">`:`<span>${x.e||'🎮'}</span>`}
-function itemVisualUpgrade(x){const g=x.g||game;return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:100%;max-width:150px;height:96px;object-fit:contain;border-radius:8px" onerror="this.onerror=null;removeBrokenCatalogImage('${g}','${String(x.id||'').replace(/[^a-zA-Z0-9_-]/g,'')}');this.remove()">`:`<span style="font-size:48px">${x.e||'🎮'}</span>`}
+function itemVisual(x,size=38){return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:8px" onerror="this.onerror=null;this.style.display='none';this.insertAdjacentHTML('afterend','<span>🎮</span>')">`:`<span>${x.e||'🎮'}</span>`}
+function itemVisualUpgrade(x){return x.img?`<img src="${x.img}" alt="${String(x.n).replace(/"/g,'&quot;')}" style="width:100%;max-width:150px;height:96px;object-fit:contain;border-radius:8px">`:`<span style="font-size:48px">${x.e||'🎮'}</span>`}
 
 // Полная загрузка списка игровых предметов Standoff 2 из публичного списка ID.
 // Названия и ID настоящие; изображения берутся по ID из каталога Standoff Base.
@@ -627,7 +609,7 @@ async function loadFullStandoffCatalog(){
 }
 
 function shop(){
-  const all=ITEMS[game]||[];let list=all.slice();if(['pubg','standoff2'].includes(game))list=list.filter(x=>String(x.r||'').toLowerCase()==='валюта'||!!x.img);
+  const all=ITEMS[game]||[];let list=all.slice();
   const minRaw=document.getElementById('shopMin')?.value||'',maxRaw=document.getElementById('shopMax')?.value||'';
   const minPrice=minRaw===''?0:Number(minRaw),maxPrice=maxRaw===''?Infinity:Number(maxRaw);
   if(minRaw!==''&&Number.isFinite(minPrice))list=list.filter(x=>Number(x.p)>=minPrice);
@@ -638,7 +620,7 @@ function shop(){
     const q=(document.getElementById('cs2Search')?.value||'').trim().toLocaleLowerCase('ru');
     if(q)list=list.filter(x=>x.n.toLocaleLowerCase('ru').includes(q)||String(x.r).toLocaleLowerCase('ru').includes(q));
     const pages=Math.max(1,Math.ceil(list.length/CS2_PAGE_SIZE));cs2Page=Math.max(0,Math.min(cs2Page,pages-1));
-    const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' скинов CS2 — без медалей · '+cs2CatalogStatus:cs2CatalogStatus;
+    const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных скинов CS2 — без медалей':cs2CatalogStatus;
     const info=document.getElementById('cs2PageInfo');if(info)info.textContent=list.length?`${(cs2Page*CS2_PAGE_SIZE+1).toLocaleString('ru-RU')}–${Math.min((cs2Page+1)*CS2_PAGE_SIZE,list.length).toLocaleString('ru-RU')} из ${list.length.toLocaleString('ru-RU')}`:'Ничего не найдено';
     list=list.slice(cs2Page*CS2_PAGE_SIZE,(cs2Page+1)*CS2_PAGE_SIZE);
   }
@@ -649,10 +631,35 @@ function shop(){
 }
 function changeSoPage(delta){soPage=Math.max(0,soPage+delta);shop();document.getElementById('v-shop').scrollIntoView({block:'start',behavior:'smooth'})}
 function changeCs2Page(delta){cs2Page=Math.max(0,cs2Page+delta);shop();document.getElementById('v-shop').scrollIntoView({block:'start',behavior:'smooth'})}
-function cs2DefaultPrice(x){return 0;} // Не подставляем выдуманную цену: ждём котировку рынка.
-
+function cs2DefaultPrice(x){
+  const rarity=String(x.rarity?.name||'').toLowerCase();
+  const weapon=String(x.weapon?.name||'').toLowerCase();
+  const name=String(x.name||'').toLowerCase();
+  const id=String(x.id||'').toLowerCase();
+  let price=75;
+  if(id.startsWith('sticker-')||id.startsWith('sticker-slab-')) price=150;
+  else if(id.startsWith('crate-')) price=100;
+  else if(id.startsWith('agent-')) price=500;
+  else if(id.startsWith('music-kit-')) price=350;
+  else if(id.startsWith('graffiti-')) price=75;
+  else if(id.startsWith('patch-')||id.startsWith('keychain-')) price=125;
+  else if(id.startsWith('collectible-')||id.startsWith('highlight-')) price=250;
+  else if(id.startsWith('tool-')||id.startsWith('key-')) price=50;
+  if(rarity.includes('consumer')) price=50;
+  else if(rarity.includes('industrial')) price=100;
+  else if(rarity.includes('mil-spec')) price=200;
+  else if(rarity.includes('restricted')) price=450;
+  else if(rarity.includes('classified')) price=1100;
+  else if(rarity.includes('covert')) price=2800;
+  else if(rarity.includes('contraband')) price=9000;
+  else if(rarity.includes('extraordinary')) price=7500;
+  if(weapon.includes('knife')||weapon.includes('gloves')||name.includes('★')) price=Math.max(price,6500);
+  if(name.includes('stattrak')) price=Math.round(price*1.6);
+  if(name.includes('souvenir')) price=Math.round(price*1.8);
+  return Math.min(75000,Math.max(50,Math.ceil(price/25)*25));
+}
 async function loadRealCs2Catalog(){
-  const priceMap={};
+  const priceMap=(()=>{try{return JSON.parse(localStorage.getItem('buster_cs2_prices')||'{}')}catch(e){return {}}})();
   try{
     cs2CatalogStatus='Загружаю каталог CS2: только скины оружия, ножи и перчатки…';shop();
     const res=await fetch('https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/all.json',{cache:'no-cache'});
@@ -661,49 +668,18 @@ async function loadRealCs2Catalog(){
     if(!Array.isArray(data)||data.length<50000)throw new Error('Источник вернул неполный список предметов');
     const normalized=data.filter(x=>x&&x.id&&x.name&&x.image&&x.weapon?.name&&x.pattern?.name).map(x=>{
       const id='cs2_'+x.id;
-      return {id,n:x.name,p:0,e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
+      return {id,n:x.name,p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
     });
     if(normalized.length<1000)throw new Error('Источник не вернул достаточное количество настоящих скинов');
     ITEMS.cs2=normalized;
     cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' настоящих скинов CS2 (оружие, ножи и перчатки), медали исключены. Цены BUSTER.';
     // Не сохраняем большой каталог в localStorage: Safari может переполнить хранилище.
     try{localStorage.removeItem('buster_real_cs2_catalog_v1')}catch(e){}
-    cs2Page=0;shop();loadLiveCs2Prices();
+    cs2Page=0;shop();
   }catch(err){
     if(!ITEMS.cs2.length)cs2CatalogStatus='Не удалось загрузить каталог скинов. Нужен стабильный интернет; нажми «Обновить каталог скинов». Ошибка: '+(err?.message||'загрузка');
     shop();toast('Каталог CS2: '+(err?.message||'ошибка загрузки'));
   }
-}
-
-
-// Бесплатный публичный каталог skins.ai: реальные минимальные предложения рынка в USD.
-// Для розничной цены BUSTER добавляется 25%; курс USD/RUB запрашивается отдельно.
-let cs2LivePriceLoading=false;
-async function loadLiveCs2Prices(force=false){
-  if(cs2LivePriceLoading||!ITEMS.cs2.length)return;cs2LivePriceLoading=true;
-  try{
-    const cached=(()=>{try{return JSON.parse(localStorage.getItem('buster_cs2_live_prices_v1')||'null')}catch(e){return null}})();
-    let rows=null,fx=null;
-    if(!force&&cached&&Date.now()-Number(cached.savedAt||0)<30*60*1000){rows=cached.rows;fx=Number(cached.usdRub)||0;}
-    if(!rows||!fx){
-      const [namesRes,fxRes]=await Promise.all([
-        fetch('https://skins.ai/api/item-names',{cache:'no-store'}),
-        fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'})
-      ]);
-      if(!namesRes.ok||!fxRes.ok)throw new Error('Не удалось получить рыночные цены или курс валют');
-      rows=await namesRes.json();const fxData=await fxRes.json();fx=Number(fxData?.rates?.RUB);
-      if(!Array.isArray(rows)||!Number.isFinite(fx)||fx<=0)throw new Error('Источник цен вернул неполные данные');
-      try{localStorage.setItem('buster_cs2_live_prices_v1',JSON.stringify({rows,usdRub:fx,savedAt:Date.now()}))}catch(e){}
-    }
-    const map=new Map(rows.filter(v=>v&&v.g==='cs2'&&v.n&&Number(v.p)>0).map(v=>[String(v.n).trim().toLowerCase(),Number(v.p)]));
-    let updated=0;
-    for(const item of ITEMS.cs2){const usd=map.get(String(item.n).trim().toLowerCase());if(usd>0){item.marketUsd=usd;item.p=Math.max(1,Math.ceil(usd*fx*1.25));item.priceNote='Минимальная рыночная цена + 25% BUSTER';updated++;}else{item.p=0;item.priceNote='Нет актуальной котировки';}}
-    cs2CatalogStatus='Рыночные цены загружены: '+updated.toLocaleString('ru-RU')+' предметов · наценка BUSTER 25% · курс обновляется автоматически.';
-    shop();if(typeof renderTar==='function'&&document.getElementById('tarM')?.classList.contains('open'))renderTar();
-  }catch(err){
-    cs2CatalogStatus='Не удалось загрузить реальные цены рынка. Предметы без котировки временно нельзя купить. '+(err?.message||'');
-    ITEMS.cs2.forEach(x=>{x.p=0});shop();console.warn('BUSTER CS2 market prices:',err);
-  }finally{cs2LivePriceLoading=false;}
 }
 
 function inspect(id){
@@ -880,7 +856,7 @@ function adminBonusPromo(){
  }else{toast('Выбери тип из списка 1–6');return}
  const code='BONUS-'+Math.random().toString(36).slice(2,6).toUpperCase()+'-'+Math.random().toString(36).slice(2,6).toUpperCase();BONUS_PROMOS[code]=b;
  try{localStorage.setItem('buster_bonus_promos',JSON.stringify(BONUS_PROMOS))}catch(e){toast('Не удалось сохранить код');return}
- prompt('Бонусный промокод создан. Скопируй его:',code);toast('Бонусный промокод создан');
+ showPromoLink(code,'Бонусный промокод '+code+' создан. Ссылка подготовлена.','bonus');toast('Бонусный промокод создан');
 }
 function saveCases(){try{localStorage.setItem('buster_cases_v1',JSON.stringify(BUSTER_CASES))}catch(e){toast('Не удалось сохранить кейсы: память браузера заполнена')}}
 function rollCase(c){const pool=(c.items||[]).map(z=>({z,x:(ITEMS[c.game]||[]).find(q=>q.id===z.itemId)})).filter(v=>v.x&&Number(v.z.weight)>0);const total=pool.reduce((a,v)=>a+Number(v.z.weight),0);if(!total)return null;let r=Math.random()*total;for(const v of pool){r-=Number(v.z.weight);if(r<=0)return {...v.x,g:c.game}}return {...pool[pool.length-1].x,g:c.game}}
@@ -983,7 +959,9 @@ function adminAddItem(){let g=prompt('Категория: pubg или standoff2 
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];if(g==='cs2'){let q=prompt('Введи точное или часть названия скина:');if(!q)return null;let hits=list.filter(x=>x.n.toLowerCase().includes(q.toLowerCase())).slice(0,20);if(!hits.length){toast('Скин не найден');return null}let chosen=prompt('Найдено (первые 20):\n'+hits.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.p)>0?x.p+' ₽':'цена не задана')).join('\n')+'\nВведи номер:');let idx=Number(chosen);if(!Number.isInteger(idx)||idx<1||idx>hits.length)return null;return {g,list,x:hits[idx-1]}}let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
 function adminEditItem(){let a=adminPick();if(!a)return;if(a.g==='cs2'){let p=Number(prompt('Установи цену в ₽ для '+a.x.n+':',a.x.p||''));if(!Number.isFinite(p)||p<1||p>500000){toast('Укажи цену от 1 до 500000 ₽');return}a.x.p=p;saveAdminItems();toast('Цена скина сохранена');return}let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи-запасной значок:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let img=prompt('Прямая ссылка на картинку (https://...). Оставь пустым, чтобы убрать картинку:',a.x.img||'');if(img&&!/^https:\/\//i.test(img)){toast('Ссылка на изображение должна начинаться с https://');return}let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,img,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
-function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–10000):','100'));if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Номинал должен быть от 50 до 10000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){toast('Не удалось сохранить промокод: недостаточно места в браузере');return}prompt('Промокод создан. Скопируй его:',code)}
+function promoShareLink(code){try{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('promo',code);return u.toString()}catch(e){return 'Открой опубликованный адрес BUSTER и добавь ?promo='+encodeURIComponent(code)}}
+function showPromoLink(code,label,param='promo'){const link=promoShareLink(code).replace('promo=',encodeURIComponent(param)+'=');prompt(label+'\n\nСсылка для отправки покупателю (нажми и удерживай, чтобы скопировать):',link);}
+function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–10000):','100'));if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Номинал должен быть от 50 до 10000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){toast('Не удалось сохранить промокод: недостаточно места в браузере');return}showPromoLink(code,'Промокод '+code+' создан. Ссылка подготовлена.')}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));refreshAdminBadge();closeM('coopM');toast('Заявка сохранена в этом браузере')}
 function adminPurchaseRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
@@ -1014,8 +992,7 @@ function refreshAdminBadge(){
 }
 function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}let orders=0,withdrawals=0,topups=0;try{orders=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]').filter(x=>x.status==='Новая').length;withdrawals=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]').filter(x=>x.status==='Новая').length;topups=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]').filter(x=>x.status==='Ожидает оплату').length}catch(e){}document.getElementById('adminInfo').textContent='Новых заявок на покупку: '+orders+'. Заявок на вывод: '+withdrawals+'. Заявок на пополнение: '+topups+'. Заявок на сотрудничество: '+n+'. Реальных скинов CS2 в каталоге: '+ITEMS.cs2.length.toLocaleString('ru-RU')+'. Других товаров: '+(ITEMS.pubg.length+ITEMS.standoff2.length)+'.';refreshAdminBadge();}
 
-try{const refCode=new URLSearchParams(location.search).get('ref');if(refCode&&!localStorage.getItem('buster_referral_used')&&refCode.toUpperCase()!==localStorage.getItem('buster_referral_code'))localStorage.setItem('buster_referral_used',refCode.toUpperCase())}catch(e){}
-try{localStorage.setItem('buster_items_v1',JSON.stringify({pubg:ITEMS.pubg,standoff2:ITEMS.standoff2}))}catch(e){}
+try{const params=new URLSearchParams(location.search);const promoLinkCode=params.get('promo');if(promoLinkCode){const p=document.getElementById('pIn');if(p)p.value=promoLinkCode.toUpperCase();tab('deposit');toast('Промокод из ссылки загружен. Нажми ОК для активации.')}const bonusLinkCode=params.get('bonus');if(bonusLinkCode){const p=document.getElementById('bonusCodeIn');if(p)p.value=bonusLinkCode.toUpperCase();tab('bonuses');toast('Бонусный промокод из ссылки загружен. Нажми «Получить».')}const refCode=params.get('ref');if(refCode&&!localStorage.getItem('buster_referral_used')&&refCode.toUpperCase()!==localStorage.getItem('buster_referral_code'))localStorage.setItem('buster_referral_used',refCode.toUpperCase())}catch(e){}
 updBal();ticks();arc(50);shop();renderInv();refreshAdminBadge();loadRealCs2Catalog();loadFullStandoffCatalog();
 </script>
 </body>
