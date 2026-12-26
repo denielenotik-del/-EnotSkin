@@ -447,7 +447,7 @@ let BONUS_PROMOS={};try{BONUS_PROMOS=JSON.parse(localStorage.getItem('buster_bon
 let usedBonus=[];try{usedBonus=JSON.parse(localStorage.getItem('buster_used_bonus')||'[]')}catch(e){}
 let used=[];try{used=JSON.parse(localStorage.getItem('bst_used')||'[]')}catch(e){}
 let game='cs2',bal=0,inv=[],bet=null,tar=null,ch=50,busy=false,rot=0;
-let tarPage=0; const TAR_PAGE_SIZE=60;
+let tarPage=0,tarVisibleItems=[]; const TAR_PAGE_SIZE=60;
 let BUSTER_CASES=[];try{BUSTER_CASES=JSON.parse(localStorage.getItem('buster_cases_v1')||'[]');if(!Array.isArray(BUSTER_CASES))BUSTER_CASES=[]}catch(e){BUSTER_CASES=[]}
 try{bal=Number(localStorage.getItem('bst_balance')||0)||0;inv=JSON.parse(localStorage.getItem('buster_inventory')||'[]');if(!Array.isArray(inv))inv=[]}catch(e){inv=[]}
 
@@ -488,9 +488,15 @@ function betCash(v){
 }
 
 function betItem(i){
-  if(!inv[i]||inv[i].g!==game)return;
-  bet={t:'item',p:inv[i].p,item:inv[i],idx:i};closeM('betM');slots();
+  const item=inv[Number(i)];
+  if(!item||item.g!==game){toast('Не удалось выбрать предмет из инвентаря');return}
+  const price=Number(item.p);
+  if(!Number.isFinite(price)||price<=0){toast('У этого предмета не указана корректная цена');return}
+  bet={t:'item',p:price,item:{...item},idx:Number(i),invId:item.id};
+  tar=null;tarPage=0;
+  closeM('betM');slots();
 }
+
 
 function openTar(){
   const search=document.getElementById('tarSearch');if(search)search.value='';
@@ -501,21 +507,22 @@ function renderTar(){
   const q=(document.getElementById('tarSearch')?.value||'').trim().toLocaleLowerCase('ru');
   // Показываем весь каталог, включая дешёвые скины. Для апгрейда выбрать
   // можно только предмет дороже ставки; остальные остаются видимыми, но неактивны.
-  let list=ITEMS[game].filter(x=>Number(x.p)>0);
+  let list=(Array.isArray(ITEMS[game])?ITEMS[game]:[]).filter(x=>x&&Number.isFinite(Number(x.p))&&Number(x.p)>0);
   if(q)list=list.filter(x=>String(x.n||'').toLocaleLowerCase('ru').includes(q)||String(x.r||'').toLocaleLowerCase('ru').includes(q));
   list.sort((a,b)=>Number(a.p)-Number(b.p)||String(a.n||'').localeCompare(String(b.n||''),'ru'));
   const pages=Math.max(1,Math.ceil(list.length/TAR_PAGE_SIZE));tarPage=Math.max(0,Math.min(tarPage,pages-1));
-  const start=tarPage*TAR_PAGE_SIZE,visible=list.slice(start,start+TAR_PAGE_SIZE);
-  grid.innerHTML=visible.map(x=>{const canPick=!bet||Number(x.p)>Number(bet.p);return `<div class="card" ${canPick?`onclick="pickTar('${x.id}')"`:''} style="${canPick?'':'opacity:.5;filter:saturate(.45)'}"><div style="font-size:10px;font-weight:700;color:var(--gold)">${x.r||'Скин'}</div><div style="height:72px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,64)}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${Number(x.p).toLocaleString('ru-RU')} ₽</span><span class="btn-buy" style="${canPick?'':'opacity:.65;background:#555'}">${canPick?'Выбрать':'Дешевле ставки'}</span></div></div>`}).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">В каталоге пока нет предметов с ценой.</div>';
+  const start=tarPage*TAR_PAGE_SIZE,visible=list.slice(start,start+TAR_PAGE_SIZE);tarVisibleItems=visible;
+  grid.innerHTML=visible.map((x,j)=>{const canPick=!bet||Number(x.p)>Number(bet.p);return `<div class="card" ${canPick?`onclick="pickTarAt(${j})"`:''} style="${canPick?'cursor:pointer':'opacity:.5;filter:saturate(.45)'}"><div style="font-size:10px;font-weight:700;color:var(--gold)">${x.r||'Скин'}</div><div style="height:72px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,64)}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${Number(x.p).toLocaleString('ru-RU')} ₽</span><span class="btn-buy" style="${canPick?'':'opacity:.65;background:#555'}">${canPick?'Выбрать':'Дешевле ставки'}</span></div></div>`}).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">В каталоге пока нет предметов с ценой.</div>';
   const info=document.getElementById('tarPageInfo');if(info)info.textContent=list.length?`${start+1}–${Math.min(start+TAR_PAGE_SIZE,list.length)} из ${list.length.toLocaleString('ru-RU')} предметов · сначала дешёвые`:'Ничего не найдено';
   const buttons=document.querySelectorAll('#tarM .sheet > div:last-child button');if(buttons.length===2){buttons[0].disabled=tarPage===0;buttons[1].disabled=tarPage>=pages-1;}
 }
 function changeTarPage(delta){tarPage=Math.max(0,tarPage+delta);renderTar();}
 
-function pickTar(id){
-  let x=ITEMS[game].find(i=>i.id===id);
+function pickTarAt(index){const x=tarVisibleItems[Number(index)];if(x)pickTarItem(x);}
+function pickTar(id){const x=(Array.isArray(ITEMS[game])?ITEMS[game]:[]).find(i=>String(i.id)===String(id));if(x)pickTarItem(x);}
+function pickTarItem(x){
   if(!x)return;
-  if(bet&&x.p<=bet.p){toast('Желаемый скин должен быть дороже ставки');return}
+  if(bet&&Number(x.p)<=Number(bet.p)){toast('Желаемый скин должен быть дороже ставки');return}
   tar=x;closeM('tarM');slots();
 }
 
