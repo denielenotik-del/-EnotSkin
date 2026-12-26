@@ -175,7 +175,8 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
   <div id="v-shop" class="view">
     <div class="sec-h"><h2 id="shopH">Магазин скинов CS2</h2><span id="cs2Count" style="font-size:12px;color:var(--mut)">Загрузка каталога…</span></div>
-    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 показывает прежде всего оружейные скины, ножи и перчатки — без медалей и жетонов. Для PUBG и Standoff 2 добавлены отдельные скины с названиями, ценами и изображениями там, где они доступны; новые картинки можно указать в админ-панели.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
+    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 показывает прежде всего оружейные скины, ножи и перчатки — без медалей и жетонов. PUBG и Standoff 2 отображаются с изображениями там, где они доступны.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
+    <div class="box" id="shopFilters" style="margin-bottom:12px"><div style="font-weight:800;margin-bottom:8px">Сортировка и цена</div><select id="shopSort" onchange="shop()" style="width:100%;padding:11px;margin-bottom:8px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><option value="asc">От дешёвых к дорогим</option><option value="desc">От дорогих к дешёвым</option></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px;color:var(--mut)">Цена от, ₽<input id="shopMin" type="number" min="0" placeholder="Мин" oninput="shop()" style="width:100%;padding:11px;margin-top:5px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"></label><label style="font-size:12px;color:var(--mut)">Цена до, ₽<input id="shopMax" type="number" min="0" placeholder="Макс" oninput="shop()" style="width:100%;padding:11px;margin-top:5px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"></label></div></div>
     <div class="grid" id="shopG"></div>
   </div>
 
@@ -267,7 +268,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 </div>
 
 <div class="modal" id="tarM" onclick="if(event.target===this)closeM('tarM')">
-  <div class="sheet"><div class="m-head"><h3>Желаемый скин для апгрейда</h3><button class="m-cls" onclick="closeM('tarM')">✕</button></div><input id="tarSearch" type="search" placeholder="Поиск желаемого скина…" oninput="tarPage=0;renderTar()" style="width:100%;padding:12px;margin:10px 0;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div id="tarPageInfo" class="admin-note" style="text-align:center"></div><div class="grid" id="tarG"></div><div style="display:flex;justify-content:center;align-items:center;gap:12px;padding:12px"><button class="admin-action" style="width:auto" onclick="changeTarPage(-1)">← Назад</button><button class="admin-action" style="width:auto" onclick="changeTarPage(1)">Далее →</button></div></div>
+  <div class="sheet"><div class="m-head"><h3>Желаемый скин для апгрейда</h3><button class="m-cls" onclick="closeM('tarM')">✕</button></div><input id="tarSearch" type="search" placeholder="Поиск желаемого скина…" oninput="tarPage=0;renderTar()" style="width:100%;padding:12px;margin:10px 0;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><select id="tarSort" onchange="tarPage=0;renderTar()" style="width:100%;padding:11px;margin:0 0 10px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><option value="asc">Сначала дешёвые → дорогие</option><option value="desc">Сначала дорогие → дешёвые</option></select><div id="tarPageInfo" class="admin-note" style="text-align:center"></div><div class="grid" id="tarG"></div><div style="display:flex;justify-content:center;align-items:center;gap:12px;padding:12px"><button class="admin-action" style="width:auto" onclick="changeTarPage(-1)">← Назад</button><button class="admin-action" style="width:auto" onclick="changeTarPage(1)">Далее →</button></div></div>
 </div>
 
 <div class="modal" id="supM" onclick="if(event.target===this)closeM('supM')">
@@ -433,6 +434,7 @@ let busterHasSavedItems=false; try { const savedItems=JSON.parse(localStorage.ge
 let cs2Page=0; const CS2_PAGE_SIZE=60; let cs2CatalogStatus='Загрузка настоящих скинов CS2…';
 // Обновляем изображения для известных игровых скинов даже в ранее сохранённом каталоге.
 for(const [g,id,url] of [['pubg','pb6','https://cdn.madtamizha.com/i/463e0902b260ca5a-320.webp'],['pubg','pb27','https://cdn.madtamizha.com/i/a744f7bb4f96dab0-320.webp'],['standoff2','so6','https://standoffbase.ru/assets/images/items/51006.png'],['standoff2','so27','https://standoffbase.ru/assets/images/items/85104.png']]){let it=ITEMS[g].find(x=>x.id===id);if(!it){const base=(g==='pubg'?[{id:'pb27',n:'M416 «The Fool» (Ур. 1)',p:1900,e:'🔫',r:'Мифическое',img:url}]:[{id:'so27',n:'AWM «Treasure Hunter»',p:2200,e:'🎯',r:'Arcane',img:url}]).find(x=>x.id===id);if(base)ITEMS[g].push(base)}else if(!it.img)it.img=url;}
+// Изображения PUBG Mobile: сохраняем проверенные ссылки каталога и показываем их в магазине и апгрейдере.
 
 // Обновлённые розничные цены магазина: наценка 25%, округление до 25 ₽.
 if(!busterHasSavedItems){
@@ -500,20 +502,22 @@ function betItem(i){
 
 function openTar(){
   const search=document.getElementById('tarSearch');if(search)search.value='';
-  tarPage=0;renderTar();openM('tarM');
+  tarPage=0;const sort=document.getElementById('tarSort');if(sort)sort.value='asc';renderTar();openM('tarM');
 }
 function renderTar(){
   const grid=document.getElementById('tarG');if(!grid)return;
   const q=(document.getElementById('tarSearch')?.value||'').trim().toLocaleLowerCase('ru');
   // Показываем весь каталог, включая дешёвые скины. Для апгрейда выбрать
   // можно только предмет дороже ставки; остальные остаются видимыми, но неактивны.
-  let list=(Array.isArray(ITEMS[game])?ITEMS[game]:[]).filter(x=>x&&Number.isFinite(Number(x.p))&&Number(x.p)>0);
+  // В апгрейде оставляем только предметы дороже текущей ставки.
+  let list=(Array.isArray(ITEMS[game])?ITEMS[game]:[]).filter(x=>x&&Number.isFinite(Number(x.p))&&Number(x.p)>0&&(!bet||Number(x.p)>Number(bet.p)));
   if(q)list=list.filter(x=>String(x.n||'').toLocaleLowerCase('ru').includes(q)||String(x.r||'').toLocaleLowerCase('ru').includes(q));
-  list.sort((a,b)=>Number(a.p)-Number(b.p)||String(a.n||'').localeCompare(String(b.n||''),'ru'));
+  const sortOrder=document.getElementById('tarSort')?.value||'asc';
+  list.sort((a,b)=>(Number(a.p)-Number(b.p))*(sortOrder==='desc'?-1:1)||String(a.n||'').localeCompare(String(b.n||''),'ru'));
   const pages=Math.max(1,Math.ceil(list.length/TAR_PAGE_SIZE));tarPage=Math.max(0,Math.min(tarPage,pages-1));
   const start=tarPage*TAR_PAGE_SIZE,visible=list.slice(start,start+TAR_PAGE_SIZE);tarVisibleItems=visible;
-  grid.innerHTML=visible.map((x,j)=>{const canPick=!bet||Number(x.p)>Number(bet.p);return `<div class="card" ${canPick?`onclick="pickTarAt(${j})"`:''} style="${canPick?'cursor:pointer':'opacity:.5;filter:saturate(.45)'}"><div style="font-size:10px;font-weight:700;color:var(--gold)">${x.r||'Скин'}</div><div style="height:72px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,64)}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${Number(x.p).toLocaleString('ru-RU')} ₽</span><span class="btn-buy" style="${canPick?'':'opacity:.65;background:#555'}">${canPick?'Выбрать':'Дешевле ставки'}</span></div></div>`}).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">В каталоге пока нет предметов с ценой.</div>';
-  const info=document.getElementById('tarPageInfo');if(info)info.textContent=list.length?`${start+1}–${Math.min(start+TAR_PAGE_SIZE,list.length)} из ${list.length.toLocaleString('ru-RU')} предметов · сначала дешёвые`:'Ничего не найдено';
+  grid.innerHTML=visible.map((x,j)=>{const canPick=true;return `<div class="card" onclick="pickTarAt(${j})" style="cursor:pointer"><div style="font-size:10px;font-weight:700;color:var(--gold)">${x.r||'Скин'}</div><div style="height:72px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,64)}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${Number(x.p).toLocaleString('ru-RU')} ₽</span><span class="btn-buy" style="${canPick?'':'opacity:.65;background:#555'}">Выбрать</span></div></div>`}).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">В каталоге пока нет предметов с ценой.</div>';
+  const info=document.getElementById('tarPageInfo');if(info)info.textContent=list.length?`${start+1}–${Math.min(start+TAR_PAGE_SIZE,list.length)} из ${list.length.toLocaleString('ru-RU')} предметов · ${sortOrder==='desc'?'сначала дорогие':'сначала дешёвые'}`:'Ничего не найдено';
   const buttons=document.querySelectorAll('#tarM .sheet > div:last-child button');if(buttons.length===2){buttons[0].disabled=tarPage===0;buttons[1].disabled=tarPage>=pages-1;}
 }
 function changeTarPage(delta){tarPage=Math.max(0,tarPage+delta);renderTar();}
@@ -605,10 +609,16 @@ async function loadFullStandoffCatalog(){
 }
 
 function shop(){
-  const all=ITEMS[game]||[];let list=all;
+  const all=ITEMS[game]||[];let list=all.slice();
+  const minRaw=document.getElementById('shopMin')?.value||'',maxRaw=document.getElementById('shopMax')?.value||'';
+  const minPrice=minRaw===''?0:Number(minRaw),maxPrice=maxRaw===''?Infinity:Number(maxRaw);
+  if(minRaw!==''&&Number.isFinite(minPrice))list=list.filter(x=>Number(x.p)>=minPrice);
+  if(maxRaw!==''&&Number.isFinite(maxPrice))list=list.filter(x=>Number(x.p)<=maxPrice);
+  const shopSort=document.getElementById('shopSort')?.value||'asc';
+  list.sort((a,b)=>(Number(a.p)-Number(b.p))*(shopSort==='desc'?-1:1)||String(a.n||'').localeCompare(String(b.n||''),'ru'));
   if(game==='cs2'){
     const q=(document.getElementById('cs2Search')?.value||'').trim().toLocaleLowerCase('ru');
-    if(q)list=all.filter(x=>x.n.toLocaleLowerCase('ru').includes(q)||String(x.r).toLocaleLowerCase('ru').includes(q));
+    if(q)list=list.filter(x=>x.n.toLocaleLowerCase('ru').includes(q)||String(x.r).toLocaleLowerCase('ru').includes(q));
     const pages=Math.max(1,Math.ceil(list.length/CS2_PAGE_SIZE));cs2Page=Math.max(0,Math.min(cs2Page,pages-1));
     const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных скинов CS2 — без медалей':cs2CatalogStatus;
     const info=document.getElementById('cs2PageInfo');if(info)info.textContent=list.length?`${(cs2Page*CS2_PAGE_SIZE+1).toLocaleString('ru-RU')}–${Math.min((cs2Page+1)*CS2_PAGE_SIZE,list.length).toLocaleString('ru-RU')} из ${list.length.toLocaleString('ru-RU')}`:'Ничего не найдено';
