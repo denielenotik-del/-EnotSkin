@@ -72,7 +72,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 .policy-card{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;background:#181b22;border:1px solid var(--brd);border-radius:18px;padding:20px}
 .policy-card h2{font-size:20px;margin-bottom:8px}.policy-card p,.policy-card li{font-size:13px;line-height:1.5;color:#d4d8e2;margin:8px 0}.policy-card ul{padding-left:19px}.policy-check{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;margin:14px 0;color:#fff}.policy-check input{flex:0 0 18px;width:18px;height:18px;margin:0;accent-color:var(--gold)}
 .policy-accept{width:100%;padding:13px;border:0;border-radius:11px;background:var(--gold);font-weight:900;color:#000;font-size:14px;opacity:.45}.policy-accept:enabled{opacity:1}
-.toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#222733;border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;display:none;box-shadow:0 10px 25px rgba(0,0,0,.5);white-space:nowrap}
+.auth-panel{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:700;display:none;align-items:flex-end;justify-content:center;padding:0}.auth-panel.open{display:flex}.auth-sheet{width:100%;max-width:520px;background:#181b22;border:1px solid var(--brd);border-radius:20px 20px 0 0;padding:20px 16px 30px}.auth-sheet h2{margin-bottom:8px}.auth-sheet p{font-size:12px;color:var(--mut);line-height:1.45;margin:8px 0}.auth-sheet input{width:100%;margin:7px 0;padding:13px}.auth-btn{width:100%;padding:13px;margin-top:8px;border:0;border-radius:10px;background:var(--gold);color:#000;font-weight:900}.auth-secondary{background:#252a34;color:#fff;border:1px solid var(--brd)}.toast{position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#222733;border:1px solid var(--gold);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:600;z-index:200;display:none;box-shadow:0 10px 25px rgba(0,0,0,.5);white-space:nowrap}
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
@@ -82,6 +82,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
   <div class="logo"><div class="logo-b">B</div><span>BUSTER</span></div>
   <div class="h-right">
     <div class="bal"><span id="balTxt">0 ₽</span><button class="btn-p" onclick="tab('deposit')">+</button></div>
+    <button class="btn-i" onclick="openAuth()" title="Аккаунт">👤</button>
     <button class="btn-i" onclick="openM('supM')">🎧</button>
     <button class="btn-i" aria-label="Админ" title="Админ" onclick="adminLogin()">⚙️<span id="adminBadge" class="admin-badge" aria-label="Новые заявки">0</span></button>
   </div>
@@ -330,6 +331,23 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  </div>
 </div>
 
+<div class="auth-panel" id="authPanel" role="dialog" aria-modal="true">
+ <div class="auth-sheet">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>👤 Аккаунт BUSTER</h2><button class="m-cls" onclick="closeAuth()">✕</button></div>
+  <p id="authStatus">Войди или создай аккаунт по электронной почте.</p>
+  <div id="authForms">
+   <input id="authEmail" type="email" autocomplete="email" placeholder="Электронная почта">
+   <input id="authPassword" type="password" autocomplete="current-password" placeholder="Пароль (не менее 6 символов)">
+   <label class="policy-check"><input type="checkbox" id="authPolicy"><span>Принимаю <a href="#" onclick="showAuthPrivacy();return false" style="color:var(--gold)">политику конфиденциальности</a> и правила BUSTER.</span></label>
+   <button class="auth-btn" onclick="authSignUp()">Зарегистрироваться</button>
+   <button class="auth-btn auth-secondary" onclick="authSignIn()">Войти</button>
+  </div>
+  <div id="authLogged" style="display:none"><button class="auth-btn auth-secondary" onclick="authSignOut()">Выйти из аккаунта</button></div>
+  <p style="font-size:11px">Регистрация через Supabase. Баланс и инвентарь пока остаются локальными и ещё не синхронизируются между устройствами.</p>
+ </div>
+</div>
+<div class="policy-overlay" id="authPrivacy" style="z-index:800"><div class="policy-card"><h2>Политика конфиденциальности BUSTER</h2><p>При регистрации BUSTER использует адрес электронной почты для создания и защиты аккаунта, входа и связи по вопросам аккаунта.</p><p>Данные аутентификации обрабатываются сервисом Supabase. Не указывайте пароли от игровых аккаунтов и не передавайте их третьим лицам.</p><p>Данные аккаунта хранятся до удаления аккаунта или обращения владельца сервиса. Для вопросов по персональным данным обратитесь в поддержку BUSTER.</p><button class="auth-btn" onclick="document.getElementById('authPrivacy').classList.remove('open')">Закрыть</button></div></div>
+
 <div class="policy-overlay" id="policyGate" role="dialog" aria-modal="true" aria-labelledby="policyTitle">
   <div class="policy-card">
     <h2 id="policyTitle">Добро пожаловать в BUSTER</h2>
@@ -352,7 +370,19 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const BUSTER_SUPABASE_URL='https://xzyyoabxpjmnuiljocen.supabase.co';
+const BUSTER_SUPABASE_KEY='sb_publishable_ZcnmSNZL_6SP3niUipMj2Q_chfsgkKw';
+let busterSupabase=null,busterUser=null,pendingAuthTab=null,authReady=false;
+try{if(window.supabase?.createClient){busterSupabase=window.supabase.createClient(BUSTER_SUPABASE_URL,BUSTER_SUPABASE_KEY);busterSupabase.auth.getSession().then(({data})=>{busterUser=data.session?.user||null;authReady=true;updateAuthUI();if(!busterUser){document.getElementById('v-upgrade').classList.remove('active');openAuth('upgrade')}});busterSupabase.auth.onAuthStateChange((_event,session)=>{busterUser=session?.user||null;authReady=true;updateAuthUI()})}}catch(e){console.warn('Supabase auth init:',e)}
+function openAuth(nextTab){if(nextTab)pendingAuthTab=nextTab;document.getElementById('authPanel').classList.add('open');updateAuthUI()}
+function closeAuth(){document.getElementById('authPanel').classList.remove('open')}
+function updateAuthUI(){const logged=!!busterUser;document.getElementById('authForms').style.display=logged?'none':'block';document.getElementById('authLogged').style.display=logged?'block':'none';document.getElementById('authStatus').textContent=logged?'Вы вошли: '+busterUser.email:(pendingAuthTab==='deposit'?'Для пополнения баланса сначала войди или зарегистрируйся.':pendingAuthTab==='upgrade'?'Для использования апгрейдера сначала войди или зарегистрируйся.':'Войди или создай аккаунт по электронной почте.');}
+function showAuthPrivacy(){document.getElementById('authPrivacy').classList.add('open')}
+async function authSignUp(){if(!busterSupabase){toast('Не удалось подключиться к сервису регистрации');return}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||password.length<6){toast('Введи почту и пароль минимум из 6 символов');return}if(!document.getElementById('authPolicy').checked){toast('Сначала прими политику конфиденциальности');return}try{const {data,error}=await busterSupabase.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){busterUser=data.user;updateAuthUI();toast('Аккаунт создан!');if(pendingAuthTab){const t=pendingAuthTab;pendingAuthTab=null;closeAuth();tab(t)}}else{toast('Письмо подтверждения отправлено на почту. Подтверди адрес и затем войди.');document.getElementById('authStatus').textContent='Проверь почту и подтверди регистрацию.'}}catch(e){toast('Ошибка регистрации: '+(e.message||'попробуй позже'))}}
+async function authSignIn(){if(!busterSupabase){toast('Не удалось подключиться к сервису регистрации');return}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){toast('Введи почту и пароль');return}try{const {data,error}=await busterSupabase.auth.signInWithPassword({email,password});if(error)throw error;busterUser=data.user;updateAuthUI();toast('Вход выполнен');if(pendingAuthTab){const t=pendingAuthTab;pendingAuthTab=null;closeAuth();tab(t)}}catch(e){toast('Не удалось войти: '+(e.message||'проверь данные'))}}
+async function authSignOut(){try{const {error}=await busterSupabase.auth.signOut();if(error)throw error;busterUser=null;updateAuthUI();document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));pendingAuthTab='upgrade';openAuth('upgrade');toast('Ты вышел из аккаунта')}catch(e){toast('Ошибка выхода: '+e.message)}}
 const ITEMS={
   cs2:[],
   pubg:[
@@ -540,6 +570,7 @@ function slots(){
 }
 
 function spin(){
+  if(!busterUser){openAuth('upgrade');toast('Для апгрейдера нужен вход в аккаунт');return}
   // Защита от повторного нажатия и устаревшего индекса инвентаря.
   if(busy||!bet||!tar)return;
   const stake={...bet}, prize={...tar}, currentGame=game;
@@ -769,6 +800,7 @@ function renderInv(){
 
 function sell(i){let x=inv[i];if(!x)return;bal+=x.p;inv.splice(i,1);updBal();renderInv();toast('Продано за '+x.p+' ₽')}
 function goPay(){
+ if(!busterUser){openAuth('deposit');toast('Для пополнения сначала войди или зарегистрируйся');return false}
  let c=document.getElementById('cIn').value.trim();
  let amount=Number(document.getElementById('topupAmount').value);
  if(!Number.isInteger(amount)||amount<50||amount>10000){toast('Укажите сумму от 50 до 10 000 ₽');return false}
@@ -908,7 +940,7 @@ function usePromo(){
   }else toast('❌ Неверный или недействительный промокод');
 }
 
-function tab(t){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();}
+function tab(t){if((t==='deposit'||t==='upgrade')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
 function updBal(){document.getElementById('balTxt').textContent=bal+' ₽';try{localStorage.setItem('bst_balance',String(bal))}catch(e){}}
