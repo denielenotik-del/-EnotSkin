@@ -198,11 +198,13 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 
   <div id="v-deposit" class="view">
     <div class="box">
-      <h3 style="font-size:15px;margin-bottom:6px">1. Пополнение баланса (от 50 ₽ до 170 000 ₽)</h3>
-      <p style="font-size:12px;color:var(--mut);line-height:1.4">Сумма пополнения: <strong>от 50 ₽ до 170 000 ₽</strong>. Укажите сумму, а также ваш Telegram или Email, чтобы мы отправили вам одноразовый промокод после оплаты.</p>
-      <div class="row"><input type="number" id="topupAmount" min="50" max="170000" step="1" placeholder="Сумма пополнения, ₽"></div>
-      <div class="row"><input type="text" id="cIn" placeholder="Введите свой юз (@username) или Email"></div>
-      <a href="https://new.donatepay.ru/donate/1549608" target="_blank" class="btn-pay" onclick="return goPay()">Перейти к пополнению (от 50 ₽ до 170 000 ₽) ↗</a>
+      <h3 style="font-size:15px;margin-bottom:6px">1. Заказать промокод на баланс</h3>
+      <p style="font-size:12px;color:var(--mut);line-height:1.4">Выбери сумму от 50 ₽ до 170 000 ₽ и укажи Telegram или Email. Нажми кнопку ниже: заявка сохранится в BUSTER, затем откроется страница оплаты. После проверки оплаты владелец выдаст одноразовый код.</p>
+      <div class="row"><input type="number" id="topupAmount" min="50" max="170000" step="1" placeholder="Сумма промокода, ₽"></div>
+      <div class="row"><input type="text" id="cIn" placeholder="Твой Telegram (@username) или Email"></div>
+      <button type="button" class="btn-pay" onclick="submitPromoRequestAndPay()">💳 Создать заявку и перейти к оплате</button>
+      <p class="admin-note" style="margin-top:8px">После оплаты владелец проверит платёж и подтвердит заявку. Код появится в разделе «Мои заявки». На этой версии локальные заявки видны только на этом устройстве; для синхронизации между телефонами нужен сервер.</p>
+      <div id="myPromoRequests" style="margin-top:10px"><p class="admin-note">Здесь появятся твои заявки и выданные коды.</p></div>
     </div>
     <div class="box">
       <h3 style="font-size:15px;margin-bottom:6px">2. Активация одноразового кода</h3>
@@ -312,20 +314,23 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <button class="admin-action" onclick="adminAddItem()">＋ Добавить товар</button>
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
- <button class="admin-action" onclick="adminPromo()">💳 Создать промокод на баланс</button>
- <div id="adminPromoResult" class="box" style="display:none;margin:8px 0 12px"><b>🔗 Ссылка на промокод</b><p id="adminPromoCode" style="font-weight:800;letter-spacing:.5px;margin:8px 0"></p><input id="adminPromoLink" readonly style="width:100%;padding:11px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px;margin:4px 0 8px"><button class="btn-up" onclick="copyAdminPromoLink()">📋 Скопировать ссылку</button><p class="admin-note" style="margin-bottom:0">Ссылка откроет BUSTER и подставит промокод в поле активации.</p></div>
+ <button class="admin-action" onclick="adminPromo()">💳 Создать промокод на баланс (после проверки оплаты)</button>
+ <div id="adminPromoResult" class="box" style="display:none;margin:8px 0 12px"><b>Готовый промокод — обычный текст</b><p id="adminPromoCode" style="font-weight:900;letter-spacing:1px;font-size:18px;margin:10px 0;overflow-wrap:anywhere"></p><button class="btn-up" onclick="copyAdminPromoCode()">📋 Скопировать код</button><p class="admin-note" style="margin-bottom:0">Код также отображается в заявке покупателя. Это обычный текст, не ссылка.</p></div>
  <button class="admin-action" onclick="adminCreateCase()">🎁 Создать кейс</button>
  <button class="admin-action" onclick="adminManageCases()">🧰 Изменить / удалить кейс</button>
  <button class="admin-action" onclick="adminBonusPromo()">🎁 Сгенерировать бонусный промокод</button>
  <button class="admin-action" onclick="adminSetWeaponImage()">🖼️ Изменить модельку оружия / фото скина</button>
  <input id="weaponImageFile" type="file" accept="image/*" style="display:none" onchange="saveWeaponImage(event)">
  <button class="admin-action" onclick="adminSetPubgUC()">🪙 Настроить количество UC для скинов PUBG</button>
- <button class="admin-action" onclick="adminTopupRequests()">🎟 Заявки на пополнение / промокоды</button>
+ <button class="admin-action" onclick="adminTopupRequests()">🎟 Общие заявки на платные промокоды</button>
+ <button class="admin-action" onclick="adminPromoActivationsToday()">📋 Активированные промокоды сегодня</button>
  <button class="admin-action" onclick="adminPurchaseRequests()">🛒 История заявок на покупку</button>
  <button class="admin-action" onclick="adminWithdrawalRequests()">💸 Заявки на вывод</button>
  <button class="admin-action" onclick="adminStatistics()">📊 Статистика магазина</button>
  <div id="adminRequestsBox"></div>
  <button class="admin-action" onclick="adminApplications()">📨 Заявки на сотрудничество</button>
+ <button class="admin-action" onclick="adminSecurityPanel()">🛡️ Безопасность: бан / разморозка баланса</button>
+ <div id="adminSecurityBox"></div>
  <button class="admin-action" onclick="adminChangePassword()">🔐 Изменить локальный пароль</button>
  <div id="adminInfo" class="admin-note"></div>
  <button class="admin-action" onclick="adminLogout()">Выйти из админки</button>
@@ -376,7 +381,11 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
 const BUSTER_SUPABASE_URL='https://xzyyoabxpjmnuiljocen.supabase.co';
 const BUSTER_SUPABASE_KEY='sb_publishable_ZcnmSNZL_6SP3niUipMj2Q_chfsgkKw';
 let busterSupabase=null,busterUser=null,pendingAuthTab=null,authReady=false,authMode='signup',pendingSignupUser=null;
-try{if(window.supabase?.createClient){busterSupabase=window.supabase.createClient(BUSTER_SUPABASE_URL,BUSTER_SUPABASE_KEY);busterSupabase.auth.getSession().then(({data})=>{busterUser=data.session?.user||null;authReady=true;updateAuthUI();if(!busterUser){document.getElementById('v-upgrade').classList.remove('active');openAuth('upgrade')}});busterSupabase.auth.onAuthStateChange((_event,session)=>{busterUser=session?.user||null;authReady=true;updateAuthUI()})}}catch(e){console.warn('Supabase auth init:',e)}
+try{if(window.supabase?.createClient){busterSupabase=window.supabase.createClient(BUSTER_SUPABASE_URL,BUSTER_SUPABASE_KEY);busterSupabase.auth.getSession().then(({data})=>{busterUser=data.session?.user||null;authReady=true;updateAuthUI();if(busterUser)onBusterUserReady();if(!busterUser){document.getElementById('v-upgrade').classList.remove('active');openAuth('upgrade')}});busterSupabase.auth.onAuthStateChange((_event,session)=>{busterUser=session?.user||null;authReady=true;updateAuthUI();if(busterUser)onBusterUserReady()})}}catch(e){console.warn('Supabase auth init:',e)}
+async function onBusterUserReady(){if(!busterUser)return;if(isBusterLocallyBanned(busterUser)){toast('Аккаунт заблокирован навсегда. Причина: '+(getBusterLocalSecurity(busterUser)?.reason||'не указана'));try{await busterSupabase.auth.signOut()}catch(e){}busterUser=null;updateAuthUI();return}await refreshCloudPromoWallet();await renderMyPromoRequests()}
+function getBusterLocalSecurity(user){let a=[];try{a=JSON.parse(localStorage.getItem('buster_local_security')||'[]')}catch(e){}const keys=[String(user?.id||''),String(user?.email||'')].filter(Boolean).map(x=>x.toLowerCase());return a.find(x=>keys.includes(String(x.id||'').toLowerCase()))||null}
+function isBusterLocallyBanned(user){return !!getBusterLocalSecurity(user)?.banned}
+async function refreshCloudPromoWallet(){if(!busterSupabase||!busterUser)return;try{const {data,error}=await busterSupabase.rpc('buster_get_my_wallet_balance');if(error)throw error;const cloud=Math.max(0,Number(data)||0);let applied=0;try{applied=Number(localStorage.getItem('buster_cloud_wallet_applied')||0)||0}catch(e){}const delta=cloud-applied;if(delta>0){bal+=delta;updBal()}try{localStorage.setItem('buster_cloud_wallet_applied',String(cloud))}catch(e){}}catch(e){console.warn('Cloud wallet not ready:',e)}}
 function openAuth(nextTab){if(nextTab)pendingAuthTab=nextTab;document.getElementById('authAgeWrap').style.display=authMode==='signup'?'flex':'none';if(!busterUser&&authMode!=='signup'){authMode='signup';const b=document.getElementById('authPrimaryBtn');if(b){b.textContent='Создать аккаунт';b.onclick=authSignUp}const m=document.getElementById('authModeBtn');if(m)m.textContent='Уже есть аккаунт? Войти';document.getElementById('authPassword').autocomplete='new-password'}document.getElementById('authPanel').classList.add('open');updateAuthUI()}
 function closeAuth(){document.getElementById('authPanel').classList.remove('open')}
 function toggleAuthMode(){document.getElementById('authEmail').readOnly=false;document.getElementById('authPassword').style.display='';document.getElementById('authPrimaryBtn').style.display='';document.getElementById('authModeBtn').style.display='';authMode=authMode==='signup'?'signin':'signup';const signup=authMode==='signup';document.getElementById('authAgeWrap').style.display=signup?'flex':'none';document.getElementById('authAgeAgree').checked=false;document.getElementById('authPrimaryBtn').textContent=signup?'Создать аккаунт':'Войти';document.getElementById('authPrimaryBtn').onclick=signup?authSignUp:authSignIn;document.getElementById('authModeBtn').textContent=signup?'Уже есть аккаунт? Войти':'Впервые в BUSTER? Зарегистрироваться';document.getElementById('authPassword').autocomplete=signup?'new-password':'current-password';document.getElementById('authStatus').textContent=signup?'Впервые в BUSTER? Введи почту и пароль и подтверди, что тебе есть 18 лет.':'Уже зарегистрирован? Введи почту и пароль и нажми «Войти». '}
@@ -384,8 +393,8 @@ function updateAuthUI(){const logged=!!busterUser;document.getElementById('authF
 function showAuthPrivacy(){document.getElementById('authPrivacy').classList.add('open')}
 function continueAfterAuth(){if(pendingAuthTab){const t=pendingAuthTab;pendingAuthTab=null;closeAuth();tab(t)}else closeAuth()}
 function acceptAuthPrivacy(){if(!document.getElementById('authPrivacyAgree').checked)return;if(!busterUser){toast('Регистрация ещё не завершена. Попробуй зарегистрироваться снова.');return}localStorage.setItem('buster_privacy_accepted_'+busterUser.id,'1');document.getElementById('authPrivacy').classList.remove('open');document.getElementById('authPrivacyAgree').checked=false;document.getElementById('authPrivacyAccept').disabled=true;toast('Политика принята');continueAfterAuth()}
-async function authSignUp(){if(!busterSupabase){toast('Сервис регистрации не загрузился. Проверь интернет и открой BUSTER по ссылке сайта, а не как файл.');return}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!document.getElementById('authAgeAgree').checked){toast('Подтверди, что тебе исполнилось 18 лет');return}if(!email||password.length<6){toast('Введи почту и пароль минимум из 6 символов');return}try{const {data,error}=await busterSupabase.auth.signUp({email,password});if(error)throw error;if(data.session&&data.user){busterUser=data.user;pendingSignupUser=null;updateAuthUI();showAuthPrivacy();toast('Аккаунт создан. Прочитай политику конфиденциальности.')}else if(data.user){document.getElementById('authStatus').textContent='Не удалось завершить регистрацию. Попробуй позже или проверь введённые данные.';toast('Регистрация не завершена')}else{toast('Не удалось создать аккаунт. Попробуй ещё раз.')}}catch(e){toast('Не удалось создать аккаунт. Проверь почту и пароль и попробуй ещё раз.')}}
-async function authSignIn(){if(!busterSupabase){toast('Сервис регистрации не загрузился. Проверь интернет и открой BUSTER по ссылке сайта, а не как файл.');return}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){toast('Введи почту и пароль');return}try{const {data,error}=await busterSupabase.auth.signInWithPassword({email,password});if(error)throw error;busterUser=data.user;updateAuthUI();toast('Вход выполнен');if(pendingAuthTab){const t=pendingAuthTab;pendingAuthTab=null;closeAuth();tab(t)}}catch(e){toast('Не удалось войти. Проверь почту и пароль и попробуй ещё раз.')}}
+async function authSignUp(){if(!busterSupabase){toast('Сервис регистрации не загрузился. Проверь интернет и открой BUSTER по ссылке сайта, а не как файл.');return}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!document.getElementById('authAgeAgree').checked){toast('Подтверди, что тебе исполнилось 18 лет');return}if(!email||password.length<6){toast('Введи почту и пароль минимум из 6 символов');return}try{const {data,error}=await busterSupabase.auth.signUp({email,password});if(error)throw error;if(data.session&&data.user){busterUser=data.user;pendingSignupUser=null;updateAuthUI();onBusterUserReady();showAuthPrivacy();toast('Аккаунт создан. Прочитай политику конфиденциальности.')}else if(data.user){document.getElementById('authStatus').textContent='Не удалось завершить регистрацию. Попробуй позже или проверь введённые данные.';toast('Регистрация не завершена')}else{toast('Не удалось создать аккаунт. Попробуй ещё раз.')}}catch(e){toast('Не удалось создать аккаунт. Проверь почту и пароль и попробуй ещё раз.')}}
+async function authSignIn(){if(!busterSupabase){toast('Сервис регистрации не загрузился. Проверь интернет и открой BUSTER по ссылке сайта, а не как файл.');return}const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){toast('Введи почту и пароль');return}try{const {data,error}=await busterSupabase.auth.signInWithPassword({email,password});if(error)throw error;busterUser=data.user;updateAuthUI();onBusterUserReady();toast('Вход выполнен');if(pendingAuthTab){const t=pendingAuthTab;pendingAuthTab=null;closeAuth();tab(t)}}catch(e){toast('Не удалось войти. Проверь почту и пароль и попробуй ещё раз.')}}
 async function authSignOut(){try{const {error}=await busterSupabase.auth.signOut();if(error)throw error;busterUser=null;updateAuthUI();document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));pendingAuthTab='upgrade';openAuth('upgrade');toast('Ты вышел из аккаунта')}catch(e){toast('Ошибка выхода: '+e.message)}}
 const ITEMS={
   cs2:[],
@@ -721,19 +730,21 @@ async function loadRealCs2Catalog(){
     if(normalized.length<1000)throw new Error('Источник не вернул достаточное количество настоящих скинов');
     // Отдельные дорогие настоящие скины: доступны только как цели апгрейдера, не продаются в магазине.
     const premiumTargets=[
-      {q:/AWP\s*\|\s*Dragon Lore/i,p:250000},
-      {q:/AK-47\s*\|\s*Wild Lotus/i,p:180000},
-      {q:/M4A4\s*\|\s*Howl/i,p:160000},
-      {q:/AWP\s*\|\s*Gungnir/i,p:140000},
-      {q:/AWP\s*\|\s*Medusa/i,p:110000},
-      {q:/AK-47\s*\|\s*Fire Serpent/i,p:85000},
-      {q:/M4A1-S\s*\|\s*Knight/i,p:70000},
-      {q:/Glock-18\s*\|\s*Fade/i,p:45000},
-      {q:/Butterfly Knife\s*\|\s*Fade/i,p:95000},
-      {q:/Karambit\s*\|\s*Doppler/i,p:65000}
+      {q:'AWP | Dragon Lore',p:1000000},
+      {q:'AK-47 | Wild Lotus',p:500000},
+      {q:'M4A4 | Howl',p:450000},
+      {q:'AWP | Gungnir',p:400000},
+      {q:'AWP | Medusa',p:300000},
+      {q:'AK-47 | Fire Serpent',p:250000},
+      {q:'M4A1-S | Knight',p:200000},
+      {q:'Glock-18 | Fade',p:150000},
+      {q:'Butterfly Knife | Fade',p:180000},
+      {q:'Karambit | Doppler',p:160000}
     ];
     const premium=[];const usedPremium=new Set();
-    for(const spec of premiumTargets){const found=normalized.find(x=>spec.q.test(x.n)&&!usedPremium.has(x.id));if(found){usedPremium.add(found.id);premium.push({...found,p:spec.p,upgradeOnly:true,r:'Премиум · только апгрейдер'});}}
+    for(const spec of premiumTargets){const found=normalized.find(x=>x.n.toLocaleLowerCase('en').includes(spec.q.toLocaleLowerCase('en'))&&!usedPremium.has(x.id));if(found){usedPremium.add(found.id);premium.push({...found,p:spec.p,upgradeOnly:true,r:spec.q.includes('Dragon Lore')?'AWP Dragon Lore · премиум':'Премиум · только апгрейдер'});}}
+    // Уникальный секретный BUSTER-скин: существует только как цель апгрейдера, не попадает в магазин.
+    premium.push({id:'buster_secret_shadow_crown',n:'BUSTER | Shadow Crown',p:10000000,e:'👑',r:'🔒 Секретный скин · только апгрейдер',upgradeOnly:true});
     ITEMS.cs2=[...normalized.filter(x=>!usedPremium.has(x.id)),...premium];
     window.busterPremiumCs2Count=premium.length;
     cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' настоящих скинов CS2. Дополнительно '+premium.length+' дорогих скинов доступны только в апгрейдере, магазин не затронут.';
@@ -832,25 +843,59 @@ function renderInv(){
 }
 
 function sell(i){let x=inv[i];if(!x)return;bal+=x.p;inv.splice(i,1);updBal();renderInv();toast('Продано за '+x.p+' ₽')}
-function goPay(){
- if(!busterUser){openAuth('deposit');toast('Для пополнения сначала войди или зарегистрируйся');return false}
- let c=document.getElementById('cIn').value.trim();
- let amount=Number(document.getElementById('topupAmount').value);
- if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Укажите сумму от 50 до 170 000 ₽');return false}
- if(!c){toast('Укажите Telegram (@username) или Email');return false}
- let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
- const req={id:'top_'+Date.now(),contact:c,amount,date:new Date().toLocaleString('ru-RU'),status:'Ожидает оплату'};
- arr.unshift(req);
- try{localStorage.setItem('buster_topup_requests',JSON.stringify(arr));refreshAdminBadge()}catch(e){toast('Не удалось сохранить заявку');return false}
- toast('Заявка на '+amount.toLocaleString('ru-RU')+' ₽ сохранена. После оплаты владелец увидит её в админ-панели.');
- return true;
+function busterEsc(value){return String(value??'').replace(/[&<>\"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch]));}
+async function submitPromoRequest(){
+ if(!busterUser){openAuth('deposit');toast('Для заказа промокода сначала войди или зарегистрируйся');return false}
+ const contact=document.getElementById('cIn').value.trim();
+ const amount=Number(document.getElementById('topupAmount').value);
+ if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Укажи сумму от 50 до 170 000 ₽');return false}
+ if(!contact){toast('Укажи Telegram (@username) или Email');return false}
+ if(!busterSupabase){
+  let requests=[];try{requests=JSON.parse(localStorage.getItem('buster_local_promo_requests')||'[]')}catch(e){}
+  requests.unshift({id:'local_'+Date.now(),amount,contact,user:busterUser.email||busterUser.id,status:'Ожидает оплаты',code:'',date:new Date().toLocaleString('ru-RU')});
+  try{localStorage.setItem('buster_local_promo_requests',JSON.stringify(requests));document.getElementById('topupAmount').value='';await renderMyPromoRequests();toast('Заявка сохранена на этом устройстве. Сейчас откроется страница оплаты.');return true}catch(e){toast('Не удалось сохранить заявку в браузере');return false}
+ }
+ try{
+  const {data,error}=await busterSupabase.rpc('buster_submit_promo_request',{p_amount:amount,p_contact:contact});
+  if(error)throw error;
+  document.getElementById('topupAmount').value='';
+  toast('Заявка отправлена! Она появится у тебя и владельца.');
+  await renderMyPromoRequests();
+  return true;
+ }catch(e){console.error(e);toast('Не удалось отправить заявку. Сначала владелец должен подключить общую базу BUSTER (SQL-файл).');return false}
 }
-function adminTopupRequests(){
- let a=[];try{a=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}
+async function submitPromoRequestAndPay(){
+ const ok=await submitPromoRequest();if(!ok)return;
+ // Direct mobile-friendly checkout. The payment is still verified manually by the owner.
+ location.href='https://new.donatepay.ru/donate/1549608';
+}
+async function renderMyPromoRequests(){
+ const box=document.getElementById('myPromoRequests');if(!box||!busterUser)return;
+ if(!busterSupabase){let a=[];try{a=JSON.parse(localStorage.getItem('buster_local_promo_requests')||'[]')}catch(e){};box.innerHTML='<h4 style="font-size:14px;margin:12px 0 7px">Мои заявки на этом устройстве</h4>'+(a.length?a.map(x=>'<div class="box" style="margin:7px 0"><b>'+Number(x.amount).toLocaleString('ru-RU')+' ₽</b><p class="admin-note">'+x.date+' · '+x.status+'</p>'+(x.code?'<p style="font-size:17px;font-weight:900;overflow-wrap:anywhere">'+x.code+'</p><button class="btn-up" onclick="copyPromoText(\''+x.code+'\')">📋 Скопировать код</button>':'')+'</div>').join(''):'<p class="admin-note">Заявок пока нет.</p>');return}
+ try{
+  const {data,error}=await busterSupabase.from('buster_balance_promo_requests').select('id,amount,status,promo_code,created_at').eq('user_id',busterUser.id).order('created_at',{ascending:false}).limit(20);
+  if(error)throw error;
+  box.innerHTML='<h4 style="font-size:14px;margin:12px 0 7px">Мои заявки</h4>'+(data?.length?data.map(x=>`<div class="box" style="margin:7px 0"><b>${Number(x.amount).toLocaleString('ru-RU')} ₽</b><p class="admin-note">${new Date(x.created_at).toLocaleString('ru-RU')} · Статус: ${x.status==='approved'?'Подтверждена':x.status==='rejected'?'Отклонена':'Ожидает проверки оплаты'}</p>${x.promo_code?`<p style="font-size:17px;font-weight:900;letter-spacing:1px;overflow-wrap:anywhere;margin:8px 0">${x.promo_code}</p><button class="btn-up" onclick="copyPromoText('${x.promo_code}')">📋 Скопировать код</button>`:''}</div>`).join(''):'<p class="admin-note">Заявок пока нет.</p>');
+ }catch(e){console.warn('My promo requests:',e);box.innerHTML='<p class="admin-note">Не удалось загрузить заявки. Проверь подключение общей базы.</p>'}
+}
+async function copyPromoText(code){try{await navigator.clipboard.writeText(code);toast('Промокод скопирован')}catch(e){prompt('Скопируй промокод:',code)}}
+async function adminTopupRequests(){
  const box=document.getElementById('adminRequestsBox');if(!box)return;
- box.innerHTML='<h4 style="margin:14px 0 8px">Заявки на пополнение / выдачу промокода</h4>'+(a.length?a.map((x,i)=>`<div class="box" style="margin:8px 0"><b>${x.contact||'Контакт не указан'}</b><p class="admin-note">Сумма: ${Number(x.amount||0).toLocaleString('ru-RU')} ₽<br>${x.date||''}<br>Статус: <b>${x.status||'Новая'}</b></p>${(!x.status||x.status==='Ожидает оплату'||x.status==='Оплачено')?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-buy" onclick="setTopupStatus(${i},'Промокод отправлен')">Промокод отправлен</button><button class="admin-action" onclick="setTopupStatus(${i},'Отклонена')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Заявок на пополнение пока нет.</p>');
+ if(!busterSupabase){let a=[];try{a=JSON.parse(localStorage.getItem('buster_local_promo_requests')||'[]')}catch(e){};box.innerHTML='<h4 style="margin:14px 0 8px">Заявки на промокоды (это устройство)</h4>'+(a.length?a.map(x=>'<div class="box" style="margin:8px 0"><b>'+Number(x.amount).toLocaleString('ru-RU')+' ₽</b><p class="admin-note">'+busterEsc(x.user)+'<br>'+busterEsc(x.contact)+'<br>'+x.date+' · '+x.status+'</p>'+(x.code?'<b>'+x.code+'</b>':'<div style="display:flex;gap:7px"><button class="btn-buy" onclick="adminApproveLocalPromo(\''+x.id+'\')">Подтвердить и выдать код</button><button class="admin-action" onclick="adminRejectLocalPromo(\''+x.id+'\')">Отклонить</button></div>')+'</div>').join(''):'<p class="admin-note">Заявок пока нет.</p>');return}
+ if(!busterUser){box.innerHTML='<p class="admin-note">Для просмотра заявок войди под аккаунтом владельца.</p>';return}
+ box.innerHTML='<h4 style="margin:14px 0 8px">Общие заявки на платные промокоды</h4><p class="admin-note">Загружаю...</p>';
+ try{
+  const {data,error}=await busterSupabase.rpc('buster_admin_list_promo_requests');if(error)throw error;
+  box.innerHTML='<h4 style="margin:14px 0 8px">Общие заявки на платные промокоды</h4>'+(data?.length?data.map(x=>`<div class="box" style="margin:8px 0"><b>${Number(x.amount).toLocaleString('ru-RU')} ₽</b><p class="admin-note">${busterEsc(x.user_email||'Без email')}<br>Контакт: ${busterEsc(x.contact)}<br>${new Date(x.created_at).toLocaleString('ru-RU')}<br>Статус: <b>${x.status==='approved'?'Подтверждена':x.status==='rejected'?'Отклонена':'Ожидает проверки оплаты'}</b></p>${x.promo_code?`<p style="font-size:17px;font-weight:900;letter-spacing:1px;overflow-wrap:anywhere">${x.promo_code}</p><button class="btn-up" onclick="copyPromoText('${x.promo_code}')">📋 Скопировать код</button>`:x.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-buy" onclick="adminApprovePromoRequest('${x.id}')">Подтвердить оплату и выдать код</button><button class="admin-action" onclick="adminRejectPromoRequest('${x.id}')">Отклонить</button></div>`:''}</div>`).join(''):'<p class="admin-note">Общих заявок пока нет.</p>');
+ }catch(e){console.error(e);box.innerHTML='<p class="admin-note">Не удалось загрузить заявки. Проверь, что SQL-файл уже выполнен в Supabase и ты вошёл под аккаунтом владельца.</p>'}
 }
-function setTopupStatus(index,status){let a=[];try{a=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]')}catch(e){}if(!a[index])return;a[index].status=status;localStorage.setItem('buster_topup_requests',JSON.stringify(a));refreshAdminBadge();adminTopupRequests();toast('Статус заявки обновлён')}
+async function adminApprovePromoRequest(id){
+ if(!confirm('Подтвердить оплату и создать одноразовый промокод?'))return;
+ try{const {data,error}=await busterSupabase.rpc('buster_admin_approve_promo_request',{p_request_id:id});if(error)throw error;const code=typeof data==='string'?data:data?.code;toast('Промокод создан. Он появится у покупателя в его заявке.');const result=document.getElementById('adminPromoResult'),el=document.getElementById('adminPromoCode');if(result&&el&&code){el.textContent=code;result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'nearest'})}await adminTopupRequests()}catch(e){console.error(e);toast('Не удалось выдать код. Проверь права владельца и подключение базы.')}
+}
+async function adminRejectPromoRequest(id){if(!confirm('Отклонить заявку?'))return;try{const {error}=await busterSupabase.rpc('buster_admin_reject_promo_request',{p_request_id:id});if(error)throw error;toast('Заявка отклонена');await adminTopupRequests()}catch(e){console.error(e);toast('Не удалось отклонить заявку.')}}
+function setTopupStatus(){toast('Старые локальные заявки больше не используются. Открой общие заявки на платные промокоды.')}
+
 
 
 function getCustomerLevel(){
@@ -962,18 +1007,50 @@ function adminSetPubgUC(){
  x.uc=uc;saveAdminItems();toast('Для «'+x.n+'» установлено '+uc+' UC');
 }
 
-function usePromo(){
-  let inp=document.getElementById('pIn'),code=inp.value.trim().toUpperCase();
-  if(!code){toast('Введите одноразовый промокод');return}
-  if(used.includes(code)){toast('❌ Этот промокод уже был активирован');return}
-  if(Object.prototype.hasOwnProperty.call(PROMOS,code)){
-    let val=PROMOS[code];bal+=val;used.push(code);
-    try{localStorage.setItem('bst_used',JSON.stringify(used))}catch(e){}
-    updBal();inp.value='';toast('✅ Промокод активирован: +'+val+' ₽');
-  }else toast('❌ Неверный или недействительный промокод');
+async function usePromo(){
+ const inp=document.getElementById('pIn'),code=inp.value.trim().toUpperCase();
+ if(!code){toast('Введите одноразовый промокод');return}
+ if(!busterUser){openAuth('deposit');toast('Для активации промокода войди в аккаунт');return}
+ if(!busterSupabase){toast('Не удалось подключиться к общей базе промокодов');return}
+ try{
+  const {data,error}=await busterSupabase.rpc('buster_redeem_balance_promo',{p_code:code});
+  if(error)throw error;
+  const amount=Number(data?.amount)||0;
+  if(amount<=0)throw new Error('Промокод не найден или уже активирован');
+  bal+=amount;updBal();inp.value='';
+  try{const {data:wallet}=await busterSupabase.rpc('buster_get_my_wallet_balance');localStorage.setItem('buster_cloud_wallet_applied',String(Number(wallet)||0))}catch(e){}
+  savePromoActivationLog({code,amount,status:'Подтверждено'});
+  toast('✅ Промокод активирован: +'+amount.toLocaleString('ru-RU')+' ₽ на баланс');
+ }catch(e){
+  const msg=String(e?.message||'');
+  savePromoActivationLog({code,amount:0,status:'Не подтверждено'});
+  if(/already|used|redeemed|уже актив/i.test(msg))toast('❌ Этот промокод уже активирован');
+  else if(/not[_ ]found|invalid|не найден/i.test(msg))toast('❌ Промокод не найден или уже использован');
+  else{console.error(e);toast('Не удалось активировать код. Проверь подключение общей базы.')}
+ }
 }
 
-function tab(t){if((t==='deposit'||t==='upgrade')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();}
+function getBusterUserDetails(){
+ const u=busterUser||{},m=u.user_metadata||{},app=u.app_metadata||{};
+ const nick=m.nickname||m.nick||m.username||m.name||m.full_name||u.nickname||u.nick||'Не указан';
+ return {id:u.id||u.user_id||'Не указан',nick,email:u.email||m.email||'Не указан'};
+}
+function savePromoActivationLog(entry){
+ try{
+  const u=getBusterUserDetails(),rows=JSON.parse(localStorage.getItem('buster_promo_activation_log')||'[]');
+  rows.unshift({id:'pa_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),code:entry.code,amount:Number(entry.amount)||0,status:entry.status,userId:u.id,nick:u.nick,email:u.email,date:new Date().toISOString()});
+  localStorage.setItem('buster_promo_activation_log',JSON.stringify(rows.slice(0,1000)));
+ }catch(e){console.warn('Promo activation log:',e)}
+}
+function adminPromoActivationsToday(){
+ const box=document.getElementById('adminRequestsBox');if(!box)return;
+ let rows=[];try{rows=JSON.parse(localStorage.getItem('buster_promo_activation_log')||'[]')}catch(e){}
+ const now=new Date(),today=now.toLocaleDateString('sv-SE');
+ rows=rows.filter(x=>new Date(x.date).toLocaleDateString('sv-SE')===today);
+ box.innerHTML='<h4 style="margin:14px 0 8px">📋 Активированные промокоды сегодня</h4><p class="admin-note">Записи на этом устройстве. Статус «Подтверждено» означает успешную активацию; «Не подтверждено» — неуспешную попытку.</p>'+(rows.length?rows.map(x=>'<div class="box" style="margin:8px 0"><b>'+busterEsc(x.code)+'</b><p class="admin-note">Сумма: '+Number(x.amount||0).toLocaleString('ru-RU')+' ₽<br>Статус: <b>'+busterEsc(x.status)+'</b><br>BUSTER ID: '+busterEsc(x.userId)+'<br>Ник: '+busterEsc(x.nick)+'<br>Почта: '+busterEsc(x.email)+'<br>Дата: '+new Date(x.date).toLocaleString('ru-RU')+'</p></div>').join(''):'<p class="admin-note">Сегодня активаций пока нет.</p>');
+}
+
+function tab(t){if((t==='deposit'||t==='upgrade')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();if(t==='deposit'&&busterUser){renderMyPromoRequests();refreshCloudPromoWallet();}}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
 function updBal(){document.getElementById('balTxt').textContent=bal+' ₽';try{localStorage.setItem('bst_balance',String(bal))}catch(e){}}
@@ -1010,6 +1087,19 @@ function openWeapon3D(name){
  document.getElementById('model3dPanel').classList.add('open');
 }
 function close3D(){document.getElementById('model3dPanel').classList.remove('open');document.getElementById('model3dStage').innerHTML=''}
+function adminSecurityPanel(){
+ const box=document.getElementById('adminSecurityBox');if(!box)return;
+ let list=[];try{list=JSON.parse(localStorage.getItem('buster_local_security')||'[]')}catch(e){}
+ box.innerHTML='<div class="box" style="margin:8px 0"><b>Локальная безопасность</b><p class="admin-note">Бан и заморозка сохраняются только в этом браузере. Это не защищает аккаунт на другом устройстве и после очистки данных.</p><input id="secUserId" placeholder="BUSTER ID / email пользователя" style="width:100%;padding:11px;margin:6px 0;background:#101318;color:white;border:1px solid var(--brd);border-radius:9px"><input id="secReason" placeholder="Причина блокировки" style="width:100%;padding:11px;margin:6px 0;background:#101318;color:white;border:1px solid var(--brd);border-radius:9px"><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn-buy" onclick="localSecurityAction(\'ban\')">Заблокировать навсегда</button><button class="admin-action" onclick="localSecurityAction(\'freeze\')">Заморозить баланс</button><button class="admin-action" onclick="localSecurityAction(\'unban\')">Разблокировать</button><button class="admin-action" onclick="localSecurityAction(\'unfreeze\')">Разморозить баланс</button></div><div style="margin-top:10px">'+(list.length?list.map(x=>'<div class="admin-note" style="border-top:1px solid var(--brd);padding:8px 0"><b>'+busterEsc(x.id)+'</b><br>'+ (x.banned?'🔒 Заблокирован навсегда':'Активен')+' · '+(x.frozen?'Баланс заморожен':'Баланс доступен')+'<br>Причина: '+busterEsc(x.reason||'—')+'</div>').join(''):'<p class="admin-note">Записей пока нет.</p>')+'</div></div>';
+}
+function localSecurityAction(action){
+ const id=(document.getElementById('secUserId')?.value||'').trim();const reason=(document.getElementById('secReason')?.value||'').trim();if(!id){toast('Введи BUSTER ID или email');return}
+ let a=[];try{a=JSON.parse(localStorage.getItem('buster_local_security')||'[]')}catch(e){};let x=a.find(v=>v.id.toLowerCase()===id.toLowerCase());if(!x){x={id,banned:false,frozen:false,reason:''};a.push(x)}
+ if(action==='ban'){x.banned=true;x.reason=reason||'Причина не указана'}if(action==='freeze')x.frozen=true;if(action==='unban'){x.banned=false;x.reason=''}if(action==='unfreeze')x.frozen=false;
+ localStorage.setItem('buster_local_security',JSON.stringify(a));toast('Изменения безопасности сохранены на этом устройстве');adminSecurityPanel();
+}
+async function adminApproveLocalPromo(id){let a=[];try{a=JSON.parse(localStorage.getItem('buster_local_promo_requests')||'[]')}catch(e){}const x=a.find(v=>v.id===id);if(!x||x.code)return; x.status='Подтверждена';x.code='BST-'+x.amount+'-'+Math.random().toString(36).slice(2,10).toUpperCase();localStorage.setItem('buster_local_promo_requests',JSON.stringify(a));adminTopupRequests();toast('Код создан. Он сохранён на этом устройстве.');}
+async function adminRejectLocalPromo(id){let a=[];try{a=JSON.parse(localStorage.getItem('buster_local_promo_requests')||'[]')}catch(e){}const x=a.find(v=>v.id===id);if(!x)return;x.status='Отклонена';localStorage.setItem('buster_local_promo_requests',JSON.stringify(a));adminTopupRequests();}
 function adminLogin(){
  let saved=localStorage.getItem('buster_owner_pass');
  if(!saved){let a=prompt('Первичная настройка админки. Придумай отдельный пароль (не пароль от почты), минимум 6 символов:');if(!a)return;if(a.length<6){toast('Пароль должен быть не короче 6 символов');return}localStorage.setItem('buster_owner_pass',a);toast('Пароль создан. Админка открыта.');document.getElementById('adminPanel').classList.add('open');renderAdminInfo();return}
@@ -1023,8 +1113,14 @@ function adminAddItem(){let g=prompt('Категория: pubg или standoff2 
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];if(g==='cs2'){let q=prompt('Введи точное или часть названия скина:');if(!q)return null;let hits=list.filter(x=>x.n.toLowerCase().includes(q.toLowerCase())).slice(0,20);if(!hits.length){toast('Скин не найден');return null}let chosen=prompt('Найдено (первые 20):\n'+hits.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.p)>0?x.p+' ₽':'цена не задана')).join('\n')+'\nВведи номер:');let idx=Number(chosen);if(!Number.isInteger(idx)||idx<1||idx>hits.length)return null;return {g,list,x:hits[idx-1]}}let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
 function adminEditItem(){let a=adminPick();if(!a)return;if(a.g==='cs2'){let p=Number(prompt('Установи цену в ₽ для '+a.x.n+':',a.x.p||''));if(!Number.isFinite(p)||p<1||p>500000){toast('Укажи цену от 1 до 500000 ₽');return}a.x.p=p;saveAdminItems();toast('Цена скина сохранена');return}let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи-запасной значок:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let img=prompt('Прямая ссылка на картинку (https://...). Оставь пустым, чтобы убрать картинку:',a.x.img||'');if(img&&!/^https:\/\//i.test(img)){toast('Ссылка на изображение должна начинаться с https://');return}let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,img,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
-function adminPromo(){let amount=Number(prompt('Номинал промокода в ₽ (50–170 000):','100'));if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Номинал должен быть от 50 до 170 000 ₽');return}let code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase();PROMOS[code]=amount;try{localStorage.setItem('buster_local_promos',JSON.stringify(PROMOS))}catch(e){toast('Не удалось сохранить промокод: недостаточно места в браузере');return}let shareUrl='';try{let u=new URL(location.href);u.searchParams.set('promo',code);shareUrl=u.href}catch(e){}let box=document.getElementById('adminPromoResult'),codeEl=document.getElementById('adminPromoCode'),linkEl=document.getElementById('adminPromoLink');if(box&&codeEl&&linkEl&&shareUrl){codeEl.textContent=code;linkEl.value=shareUrl;box.style.display='block';box.scrollIntoView({behavior:'smooth',block:'nearest'});toast('Промокод создан. Ссылка появилась в админ-панели')}else toast('Не удалось сформировать ссылку. Открой BUSTER по адресу опубликованного сайта')}
-async function copyAdminPromoLink(){let el=document.getElementById('adminPromoLink');if(!el||!el.value){toast('Сначала создай промокод');return}let link=el.value;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(link);toast('Ссылка скопирована!');return}}catch(e){}try{el.removeAttribute('readonly');el.focus();el.select();el.setSelectionRange(0,link.length);let ok=document.execCommand('copy');el.setAttribute('readonly','readonly');if(ok){toast('Ссылка скопирована!');return}}catch(e){try{el.setAttribute('readonly','readonly')}catch(_){}}prompt('Автокопирование недоступно в этом браузере. Нажми и удерживай ссылку, затем выбери «Копировать»: ',link)}
+function adminPromo(){toast('Теперь промокоды создаются через общие заявки: открой «Общие заявки на платные промокоды» и подтверди оплату покупателя. Код появится у тебя и у покупателя.')}
+
+async function copyAdminPromoCode(){
+ const el=document.getElementById('adminPromoCode');const code=el?.textContent?.trim();if(!code){toast('Сначала создай промокод');return}
+ try{await navigator.clipboard.writeText(code);toast('Промокод скопирован!');return}catch(e){}
+ try{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();if(ok){toast('Промокод скопирован!');return}}catch(e){}
+ prompt('Скопируй обычный текстовый промокод:',code);
+}
 function submitCoop(){let contact=document.getElementById('coopContact').value,value=document.getElementById('coopValue').value.trim();if(!value||!document.getElementById('coopAge').checked){toast('Укажи контакт и подтверди 18+');return}let arr=[];try{arr=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]')}catch(e){}arr.unshift({contact,value,youtube:document.getElementById('coopYT').value.trim(),tiktok:document.getElementById('coopTT').value.trim(),other:document.getElementById('coopOther').value.trim(),date:new Date().toLocaleString('ru-RU'),status:'Новая'});localStorage.setItem('buster_coop_apps',JSON.stringify(arr));refreshAdminBadge();closeM('coopM');toast('Заявка сохранена в этом браузере')}
 function adminPurchaseRequests(){
  let a=[];try{a=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]')}catch(e){}
@@ -1056,8 +1152,7 @@ function refreshAdminBadge(){
 function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}let orders=0,withdrawals=0,topups=0;try{orders=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]').filter(x=>x.status==='Новая').length;withdrawals=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]').filter(x=>x.status==='Новая').length;topups=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]').filter(x=>x.status==='Ожидает оплату').length}catch(e){}document.getElementById('adminInfo').textContent='Новых заявок на покупку: '+orders+'. Заявок на вывод: '+withdrawals+'. Заявок на пополнение: '+topups+'. Заявок на сотрудничество: '+n+'. Реальных скинов CS2 в каталоге: '+ITEMS.cs2.length.toLocaleString('ru-RU')+'. Других товаров: '+(ITEMS.pubg.length+ITEMS.standoff2.length)+'.';refreshAdminBadge();}
 
 try{const params=new URLSearchParams(location.search);const refCode=params.get('ref');if(refCode&&!localStorage.getItem('buster_referral_used')&&refCode.toUpperCase()!==localStorage.getItem('buster_referral_code'))localStorage.setItem('buster_referral_used',refCode.toUpperCase())}catch(e){}
-// Автоподстановка промокода из ссылки, созданной в админ-панели.
-try{const promoFromLink=new URLSearchParams(location.search).get('promo');if(promoFromLink){const field=document.getElementById('pIn');if(field){field.value=promoFromLink.toUpperCase();setTimeout(()=>{try{tab('bonuses')}catch(e){}},250);}}}catch(e){}
+// Промокоды BUSTER распространяются только обычным текстом, URL-активация отключена.
 updBal();ticks();arc(50);shop();renderInv();refreshAdminBadge();loadRealCs2Catalog();loadFullStandoffCatalog();
 </script>
 </body>
