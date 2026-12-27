@@ -315,7 +315,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
  <button class="admin-action" onclick="adminPromo()">💳 Создать промокод на баланс (после проверки оплаты)</button>
- <div id="adminPromoResult" class="box" style="display:none;margin:8px 0 12px"><b>Готовый промокод — обычный текст</b><p id="adminPromoCode" style="font-weight:900;letter-spacing:1px;font-size:18px;margin:10px 0;overflow-wrap:anywhere"></p><button class="btn-up" onclick="copyAdminPromoCode()">📋 Скопировать код</button><p class="admin-note" style="margin-bottom:0">Код также отображается в заявке покупателя. Это обычный текст, не ссылка.</p></div>
+ <div id="adminPromoResult" class="box" style="display:none;margin:8px 0 12px"><b>Готовый промокод — обычный текст</b><p id="adminPromoCode" style="font-weight:900;letter-spacing:1px;font-size:18px;margin:10px 0;overflow-wrap:anywhere"></p><button class="btn-up" onclick="copyAdminPromoCode()">📋 Скопировать код</button><p class="admin-note" style="margin-bottom:0">Это общий одноразовый код: отправь его покупателю обычным сообщением. После активации он больше не сработает.</p></div>
  <button class="admin-action" onclick="adminCreateCase()">🎁 Создать кейс</button>
  <button class="admin-action" onclick="adminManageCases()">🧰 Изменить / удалить кейс</button>
  <button class="admin-action" onclick="adminManageCaseDrops()">🎯 Настроить шансы выпадения в кейсах</button>
@@ -1147,10 +1147,21 @@ function adminAddItem(){let g=prompt('Категория: pubg или standoff2 
 function adminPick(){let g=prompt('Категория: cs2, pubg или standoff2',game);if(!ITEMS[g])return null;let list=ITEMS[g];if(g==='cs2'){let q=prompt('Введи точное или часть названия скина:');if(!q)return null;let hits=list.filter(x=>x.n.toLowerCase().includes(q.toLowerCase())).slice(0,20);if(!hits.length){toast('Скин не найден');return null}let chosen=prompt('Найдено (первые 20):\n'+hits.map((x,i)=>(i+1)+'. '+x.n+' — '+(Number(x.p)>0?x.p+' ₽':'цена не задана')).join('\n')+'\nВведи номер:');let idx=Number(chosen);if(!Number.isInteger(idx)||idx<1||idx>hits.length)return null;return {g,list,x:hits[idx-1]}}let desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽'+(g==='pubg'?' | выдача: '+(Number(x.uc)||0)+' UC':'')).join('\n');let idx=Number(prompt('Выбери номер товара:\n'+desc));if(!Number.isInteger(idx)||idx<1||idx>list.length)return null;return {g,list,x:list[idx-1]}}
 function adminEditItem(){let a=adminPick();if(!a)return;if(a.g==='cs2'){let p=Number(prompt('Установи цену в ₽ для '+a.x.n+':',a.x.p||''));if(!Number.isFinite(p)||p<1||p>500000){toast('Укажи цену от 1 до 500000 ₽');return}a.x.p=p;saveAdminItems();toast('Цена скина сохранена');return}let n=prompt('Название:',a.x.n);if(n===null)return;let p=Number(prompt('Цена в ₽:',a.x.p));if(!Number.isFinite(p)||p<1){toast('Некорректная цена');return}let e=prompt('Эмодзи-запасной значок:',a.x.e)||a.x.e;let r=prompt('Тип / редкость:',a.x.r)||a.x.r;let img=prompt('Прямая ссылка на картинку (https://...). Оставь пустым, чтобы убрать картинку:',a.x.img||'');if(img&&!/^https:\/\//i.test(img)){toast('Ссылка на изображение должна начинаться с https://');return}let uc=a.x.uc;if(a.g==='pubg'){let rawUC=prompt('Сколько UC получит покупатель при выводе? Цена товара остаётся в рублях.',String(Number(a.x.uc)||0));if(rawUC===null)return;uc=Number(rawUC);if(!Number.isInteger(uc)||uc<0){toast('Некорректное количество UC');return}}Object.assign(a.x,{n,p,e,r,img,...(a.g==='pubg'?{uc}: {})});saveAdminItems();toast('Товар обновлён')}
 function adminDeleteItem(){let a=adminPick();if(!a)return;if(!confirm('Удалить «'+a.x.n+'»?'))return;a.list.splice(a.list.indexOf(a.x),1);saveAdminItems();toast('Товар удалён')}
-function adminPromo(){
- const raw=prompt('На какую сумму создать промокод? Введи сумму в рублях (от 50 до 170000):');if(raw===null)return;const amount=Number(raw);if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Укажи целую сумму от 50 до 170 000 ₽');return}
- let code;do{code='BST-'+amount+'-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(PROMOS[code]);PROMOS[code]=amount;let saved={};try{saved=JSON.parse(localStorage.getItem('buster_local_promos')||'{}')}catch(e){}saved[code]=amount;localStorage.setItem('buster_local_promos',JSON.stringify(saved));
- const result=document.getElementById('adminPromoResult'),el=document.getElementById('adminPromoCode');if(result&&el){el.textContent=code;result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'nearest'})}toast('Промокод создан: '+code+' · '+amount+' ₽');
+async function adminPromo(){
+ const raw=prompt('На какую сумму создать промокод? Введи сумму в рублях (от 50 до 170000):');
+ if(raw===null)return;
+ const amount=Number(raw);
+ if(!Number.isInteger(amount)||amount<50||amount>170000){toast('Укажи целую сумму от 50 до 170 000 ₽');return}
+ if(!busterSupabase||!busterUser){toast('Для создания общего промокода войди в аккаунт и проверь подключение BUSTER Cloud.');return}
+ try{
+  const {data,error}=await busterSupabase.rpc('buster_admin_create_balance_promo',{p_amount:amount});
+  if(error)throw error;
+  const code=typeof data==='string'?data:data?.code;
+  if(!code)throw new Error('Сервер не вернул промокод');
+  const result=document.getElementById('adminPromoResult'),el=document.getElementById('adminPromoCode');
+  if(result&&el){el.textContent=code;result.style.display='block';result.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  toast('Общий промокод создан: '+amount+' ₽. Отправь его покупателю.');
+ }catch(e){console.error('Create shared promo:',e);toast('Не удалось создать общий код. Нужно один раз обновить SQL BUSTER Cloud.');}
 }
 
 async function copyAdminPromoCode(){
