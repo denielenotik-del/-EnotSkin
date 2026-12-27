@@ -661,7 +661,7 @@ function shop(){
   const shopSort=document.getElementById('shopSort')?.value||'asc';
   list.sort((a,b)=>(Number(a.p)-Number(b.p))*(shopSort==='desc'?-1:1)||String(a.n||'').localeCompare(String(b.n||''),'ru'));
   if(game==='cs2'){
-    const q=(document.getElementById('cs2Search')?.value||'').trim().toLocaleLowerCase('ru');
+    const q=(document.getElementById('cs2Search')?.value||'').replace(/^[★☆]\s*/,'').trim().toLocaleLowerCase('ru');
     if(q)list=list.filter(x=>x.n.toLocaleLowerCase('ru').includes(q)||String(x.r).toLocaleLowerCase('ru').includes(q));
     const pages=Math.max(1,Math.ceil(list.length/CS2_PAGE_SIZE));cs2Page=Math.max(0,Math.min(cs2Page,pages-1));
     const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных скинов CS2 — без медалей':cs2CatalogStatus;
@@ -710,7 +710,7 @@ function cs2DefaultPrice(x){
   else if(rarity.includes('covert')) price=300;
   else if(rarity.includes('contraband')) price=9000;
   else if(rarity.includes('extraordinary')) price=7500;
-  if(weapon.includes('knife')||weapon.includes('gloves')||name.includes('★')) price=Math.max(price,6500);
+  if(weapon.includes('knife')||weapon.includes('gloves')||name.includes('★')) price=600+(Number(id.replace(/\D/g,''))%13)*100;
   if(name.includes('stattrak')) price=Math.round(price*1.6);
   if(name.includes('souvenir')) price=Math.round(price*1.8);
   return Math.min(75000,Math.max(10,Math.ceil(price/5)*5));
@@ -725,7 +725,7 @@ async function loadRealCs2Catalog(){
     if(!Array.isArray(data)||data.length<50000)throw new Error('Источник вернул неполный список предметов');
     const normalized=data.filter(x=>x&&x.id&&x.name&&x.image&&x.weapon?.name&&x.pattern?.name).map(x=>{
       const id='cs2_'+x.id;
-      return {id,n:x.name,p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
+      return {id,n:String(x.name).replace(/^[★☆]\s*/,'').trim(),p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
     });
     if(normalized.length<1000)throw new Error('Источник не вернул достаточное количество настоящих скинов');
     // Отдельные дорогие настоящие скины: доступны только как цели апгрейдера, не продаются в магазине.
