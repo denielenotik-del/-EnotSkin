@@ -318,6 +318,7 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#13161c;border-top:1px sol
  <div id="adminPromoResult" class="box" style="display:none;margin:8px 0 12px"><b>Готовый промокод — обычный текст</b><p id="adminPromoCode" style="font-weight:900;letter-spacing:1px;font-size:18px;margin:10px 0;overflow-wrap:anywhere"></p><button class="btn-up" onclick="copyAdminPromoCode()">📋 Скопировать код</button><p class="admin-note" style="margin-bottom:0">Код также отображается в заявке покупателя. Это обычный текст, не ссылка.</p></div>
  <button class="admin-action" onclick="adminCreateCase()">🎁 Создать кейс</button>
  <button class="admin-action" onclick="adminManageCases()">🧰 Изменить / удалить кейс</button>
+ <button class="admin-action" onclick="adminManageCaseDrops()">🎯 Настроить шансы выпадения в кейсах</button>
  <button class="admin-action" onclick="adminBonusPromo()">🎁 Сгенерировать бонусный промокод</button>
  <button class="admin-action" onclick="adminSetWeaponImage()">🖼️ Изменить модельку оружия / фото скина</button>
  <input id="weaponImageFile" type="file" accept="image/*" style="display:none" onchange="saveWeaponImage(event)">
@@ -974,6 +975,26 @@ function renderCases(){const el=document.getElementById('casesGrid');if(!el)retu
 function openCase(id,free){const c=BUSTER_CASES.find(x=>x.id===id);if(!c)return;if(!free&&bal<Number(c.price)){toast('Недостаточно средств для открытия кейса');tab('deposit');return}const result=rollCase(c);if(!result){toast('В кейсе нет доступных предметов');return}if(!free){bal-=Number(c.price);updBal()}inv.unshift({...result,id:'casewin_'+Date.now(),p:free?0:Number(result.p)||0,r:free?'Бесплатный кейс · '+c.name:'Кейс · '+c.name});renderInv();toast('🎉 Выпало: '+result.n+'! Предмет добавлен в инвентарь.');}
 function adminCreateCase(){const g=prompt('Для какой игры создать кейс? Введи cs2, pubg или standoff2:','pubg');if(!ITEMS[g]){toast('Неизвестная игра');return}const name=prompt('Название кейса:');if(!name)return;const price=Number(prompt('Цена открытия кейса, ₽:','199'));if(!Number.isInteger(price)||price<1||price>10000000){toast('Цена должна быть от 1 до 10 000 000 ₽');return}const img=prompt('HTTPS-ссылка на картинку кейса (можно оставить пустой):','')||'';if(img&&!/^https:\/\//i.test(img)){toast('Картинка должна иметь HTTPS-ссылку');return}const list=ITEMS[g];if(!list.length){toast('В каталоге этой игры пока нет предметов');return}const desc=list.map((x,i)=>(i+1)+'. '+x.n+' — '+x.p+' ₽').join('\n');const raw=prompt('Укажи номера предметов через запятую, которые могут выпасть:\n'+desc,'1,2,3');if(!raw)return;const nums=[...new Set(raw.split(',').map(x=>Number(x.trim())).filter(x=>Number.isInteger(x)&&x>=1&&x<=list.length))];if(!nums.length){toast('Не выбраны предметы');return}const items=[];for(const n of nums){const x=list[n-1],w=Number(prompt('Вес / шанс для «'+x.n+'» (большее число = чаще выпадет):','1'));if(!Number.isFinite(w)||w<=0){toast('Вес должен быть больше нуля');return}items.push({itemId:x.id,weight:w})}BUSTER_CASES.push({id:'case_'+Date.now(),game:g,name,price,img,items});saveCases();renderCases();toast('Кейс создан! Он появился в разделе «Кейсы».')}
 function adminManageCases(){if(!BUSTER_CASES.length){toast('Кейсов пока нет');return}const desc=BUSTER_CASES.map((c,i)=>(i+1)+'. '+c.name+' · '+c.game+' · '+c.price+' ₽').join('\n');const ix=Number(prompt('Выбери кейс для изменения или удаления:\n'+desc,'1'));if(!Number.isInteger(ix)||ix<1||ix>BUSTER_CASES.length)return;const c=BUSTER_CASES[ix-1];const act=prompt('Введи 1 — изменить цену, 2 — удалить кейс','1');if(act==='2'){if(confirm('Удалить кейс «'+c.name+'»?')){BUSTER_CASES.splice(ix-1,1);saveCases();renderCases();toast('Кейс удалён')}}else if(act==='1'){const p=Number(prompt('Новая цена, ₽:',String(c.price)));if(!Number.isInteger(p)||p<1||p>10000000){toast('Некорректная цена');return}c.price=p;saveCases();renderCases();toast('Цена кейса изменена')}}
+function adminManageCaseDrops(){
+ if(!BUSTER_CASES.length){toast('Сначала создай кейс');return}
+ const desc=BUSTER_CASES.map((c,i)=>(i+1)+'. '+c.name+' · '+c.game.toUpperCase()).join('\\n');
+ const ix=Number(prompt('Выбери кейс для настройки шансов:\\n'+desc,'1'));
+ if(!Number.isInteger(ix)||ix<1||ix>BUSTER_CASES.length)return;
+ const c=BUSTER_CASES[ix-1],items=(c.items||[]).map(z=>({z,x:(ITEMS[c.game]||[]).find(q=>q.id===z.itemId)})).filter(v=>v.x&&Number(v.z.weight)>0);
+ if(!items.length){toast('В кейсе нет предметов');return}
+ const total=items.reduce((a,v)=>a+Number(v.z.weight),0);
+ const itemList=items.map((v,i)=>(i+1)+'. '+v.x.n+' — '+(Number(v.z.weight)/total*100).toFixed(2)+'%').join('\\n');
+ const n=Number(prompt('Выбери предмет для изменения шанса:\\n'+itemList+'\\nВведи номер:','1'));
+ if(!Number.isInteger(n)||n<1||n>items.length)return;
+ if(items.length===1){toast('В кейсе только один предмет — его шанс всегда 100%');return}
+ const target=items[n-1],oldTotal=items.reduce((a,v)=>a+Number(v.z.weight),0),oldTarget=Number(target.z.weight);
+ const pct=Number(prompt('Новый шанс выпадения для «'+target.x.n+'» в процентах (от 0.01 до 99.99):',String((oldTarget/oldTotal*100).toFixed(2))));
+ if(!Number.isFinite(pct)||pct<0.01||pct>99.99){toast('Укажи шанс от 0.01% до 99.99%');return}
+ const otherTotal=oldTotal-oldTarget;
+ target.z.weight=pct;
+ for(const v of items){if(v!==target)v.z.weight=(Number(v.z.weight)/otherTotal)*(100-pct)}
+ saveCases();toast('Шанс обновлён: '+pct.toFixed(2)+'%. Остальные шансы пересчитаны автоматически.');
+}
 function adminSetWeaponImage(){const a=adminPick();if(!a)return;window.busterImageTarget={game:a.g,id:a.x.id};const f=document.getElementById('weaponImageFile');if(f){f.value='';f.click()}}
 function saveWeaponImage(event){
  const file=event.target.files&&event.target.files[0],target=window.busterImageTarget;
@@ -1011,7 +1032,20 @@ async function usePromo(){
  const inp=document.getElementById('pIn'),code=inp.value.trim().toUpperCase();
  if(!code){toast('Введите одноразовый промокод');return}
  if(!busterUser){openAuth('deposit');toast('Для активации промокода войди в аккаунт');return}
- if(!busterSupabase){toast('Не удалось подключиться к общей базе промокодов');return}
+ if(!busterSupabase){
+  // Локальная одноразовая активация: работает только в этом браузере/на этом устройстве.
+  const amount=Number(PROMOS[code]||0);
+  if(!amount){toast('❌ Промокод не найден');savePromoActivationLog({code,amount:0,status:'Не подтверждено'});return}
+  let localUsed=[];try{localUsed=JSON.parse(localStorage.getItem('bst_used')||'[]')}catch(e){}
+  if(localUsed.includes(code)){toast('❌ Этот промокод уже активирован');savePromoActivationLog({code,amount:0,status:'Не подтверждено'});return}
+  // Записываем использование до начисления, чтобы повторный клик не дал повторную выплату.
+  localUsed.push(code);
+  try{localStorage.setItem('bst_used',JSON.stringify(localUsed));used=localUsed}catch(e){toast('Не удалось сохранить статус промокода');return}
+  bal+=amount;updBal();inp.value='';
+  savePromoActivationLog({code,amount,status:'Подтверждено'});
+  toast('✅ Промокод активирован: +'+amount.toLocaleString('ru-RU')+' ₽ на баланс');
+  return;
+ }
  try{
   const {data,error}=await busterSupabase.rpc('buster_redeem_balance_promo',{p_code:code});
   if(error)throw error;
