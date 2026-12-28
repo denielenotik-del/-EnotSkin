@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BUSTER — Апгрейдер и Магазин CS2 / PUBG / Standoff 2</title>
+<title>BUSTER — Апгрейдер, Jet и Магазин CS2 / PUBG / Standoff 2</title>
 <style>
 :root{--bg:#0e1014;--card:#171a21;--hov:#20242e;--brd:#282d39;--txt:#fff;--mut:#8b93a7;--gold:#f5b014;--org:#ff5500;--grn:#8ce02c}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -29,13 +29,13 @@ header{display:flex;align-items:center;justify-content:space-between;padding:12p
 .g-btn.active{background:linear-gradient(180deg,rgba(245,176,20,.2),rgba(255,85,0,.12));border-color:var(--gold);color:#fff;box-shadow:0 0 14px rgba(245,176,20,.18)}
 .wrap{max-width:520px;margin:0 auto;padding:10px 16px}
 .view{display:none}.view.active{display:block}
-.wheel-box{position:relative;width:316px;height:316px;margin:6px auto 14px;display:flex;align-items:center;justify-content:center;user-select:none}
-.wheel-svg{width:100%;height:100%;overflow:visible}
+.wheel-box{position:relative;width:min(100%,520px);aspect-ratio:1/1;height:auto;margin:6px auto 14px;display:flex;align-items:center;justify-content:center;user-select:none;isolation:isolate}
+.wheel-svg{width:100%;height:100%;overflow:visible;display:block}
 .w-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
 .c-val{font-size:40px;font-weight:800;color:#8ce02c;line-height:1.05;text-shadow:0 2px 16px rgba(140,224,44,.22)}
 .c-lbl{font-size:16px;color:#d2d7e3;margin-top:4px}
-.spin-box{position:absolute;inset:0;pointer-events:none;transition:transform 3.8s cubic-bezier(.12,.85,.18,1)}
-.arrow{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:28px;height:38px;filter:drop-shadow(0 0 8px rgba(255,196,0,.75))}
+.spin-box{position:absolute;inset:0;pointer-events:none;transition:transform 3.8s cubic-bezier(.12,.85,.18,1);will-change:transform}
+.arrow{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);width:7%;height:12%;filter:drop-shadow(0 0 10px rgba(255,196,0,.75))}
 .mults{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
 .m-btn{background:var(--card);border:1px solid var(--brd);color:var(--mut);padding:8px 0;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}
 .m-btn.active{border-color:var(--gold);color:#fff;background:#232732}
@@ -118,6 +118,32 @@ header,nav{background:#0d0918;border-color:#422064}
 .linegame-info{padding:14px;margin-top:12px;border:1px solid #30253f;border-radius:14px;background:#15121d;font-size:12px}
 .linegame-info p{color:var(--mut);line-height:1.55;margin:7px 0 0}
 
+
+/* Отдельная игра Jet */
+.jet-card{background:linear-gradient(160deg,#171c29,#10131b);border:1px solid #30394b;border-radius:18px;padding:16px;margin:12px 0}
+.jet-screen{height:210px;border-radius:14px;background:radial-gradient(ellipse at 50% 100%,#263d55 0%,#111827 58%,#090d14 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #334257}
+.jet-screen:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#31d6ff,transparent);box-shadow:0 0 18px #31d6ff}
+.jet-mult{font-size:54px;font-weight:950;color:#8ce02c;text-shadow:0 0 24px #8ce02c55;z-index:1}
+.jet-status{font-size:13px;color:#c5cede;margin-top:8px;z-index:1}
+.jet-plane{font-size:42px;position:absolute;left:10%;bottom:28px;filter:drop-shadow(0 0 12px #42caff);transition:transform .1s linear}
+.jet-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.jet-bet{background:#202735;border:1px solid #39465b;color:#fff;border-radius:10px;padding:10px 4px;font-weight:800}
+.jet-bet.active{border-color:#31cfff;background:#153143}
+.jet-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.jet-start,.jet-cashout{border:0;border-radius:12px;padding:14px 8px;font-weight:900;font-size:15px}
+.jet-start{background:linear-gradient(100deg,#168ee8,#31cfff);color:#06121b}
+.jet-cashout{background:linear-gradient(100deg,#8ce02c,#d2ff55);color:#101800}
+.jet-start:disabled,.jet-cashout:disabled{opacity:.42}
+
+
+.line-upgrade-picks{display:grid;grid-template-columns:1fr 24px 1fr;gap:8px;align-items:center;margin:4px 0 18px}
+.line-pick{min-width:0;min-height:112px;padding:12px 8px;border:1px solid #44306e;border-radius:13px;background:#15111f;color:#fff;text-align:center}
+.line-pick span{display:block;color:var(--mut);font-size:9px;font-weight:900;letter-spacing:.7px;margin-bottom:10px}
+.line-pick div{font-size:12px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.line-pick-arrow{text-align:center;color:#bd8aff;font-size:20px;font-weight:900}
+.line-upgrade-winzone{position:absolute;right:0;top:0;bottom:0;width:5%;border-radius:0 99px 99px 0;background:linear-gradient(90deg,#35c77b,#b5ffbd);box-shadow:0 0 18px #42e68c99;transition:width .2s}
+.linegame-track{overflow:hidden!important}
+.linegame-pointer{z-index:3!important}
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
@@ -141,14 +167,53 @@ header,nav{background:#0d0918;border-color:#422064}
 
 <div class="wrap">
   <div id="v-upgrade" class="view active">
-    <div class="line-upgrade-panel">
-      <div class="line-chance">ШАНС УСПЕХА <b id="chTxt">50.00%</b><span id="chLbl">средний шанс</span></div>
-      <div class="upgrade-track-wrap">
-        <div class="upgrade-track" id="upgradeTrack"><div class="upgrade-track-fill" id="upgradeTrackFill"></div><div class="upgrade-marker" id="upgradeMarker"><span>➤</span></div></div>
+    <div class="wheel-box">
+      <svg class="wheel-svg" viewBox="0 0 800 800" role="img" aria-label="Колесо шанса">
+        <defs>
+          <linearGradient id="arcG" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f3df00"/><stop offset="28%" stop-color="#ffd000"/>
+            <stop offset="62%" stop-color="#ff8a08"/><stop offset="100%" stop-color="#e63a25"/>
+          </linearGradient>
+          <linearGradient id="rimG" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f4df00"/><stop offset="50%" stop-color="#ff5428"/><stop offset="100%" stop-color="#f4df00"/>
+          </linearGradient>
+          <radialGradient id="hubG"><stop offset="0%" stop-color="#202124"/><stop offset="100%" stop-color="#151618"/></radialGradient>
+        </defs>
+        <circle cx="400" cy="400" r="389" fill="none" stroke="#292a2d" stroke-width="3"/>
+        <g id="tOut"></g>
+        <circle cx="400" cy="400" r="326" fill="none" stroke="#202124" stroke-width="78"/>
+        <path id="arcPath" fill="none" stroke="url(#arcG)" stroke-width="78" stroke-linecap="butt"/>
+        <path d="M 82 456 A 326 326 0 0 0 718 456" fill="none" stroke="url(#rimG)" stroke-width="5"/>
+        <circle cx="400" cy="400" r="257" fill="url(#hubG)" stroke="#202124" stroke-width="3"/>
+        <g id="tIn"></g>
+        <g transform="translate(400,400)" opacity=".075" fill="#fff">
+          <polygon points="0,-145 -45,-82 -18,-82 -92,-8 -38,-8 -132,76 132,76 38,-8 92,-8 18,-82 45,-82"/>
+          <rect x="-18" y="76" width="36" height="58"/>
+        </g>
+        <g stroke="#fff" stroke-width="4" opacity=".13" stroke-linecap="round">
+          <g transform="translate(388,278) scale(2.4)"><line x1="0" y1="-8" x2="0" y2="8"/><line x1="-7" y1="-4" x2="7" y2="4"/><line x1="-7" y1="4" x2="7" y2="-4"/></g>
+          <g transform="translate(520,350) scale(1.8)"><line x1="0" y1="-8" x2="0" y2="8"/><line x1="-7" y1="-4" x2="7" y2="4"/><line x1="-7" y1="4" x2="7" y2="-4"/></g>
+          <g transform="translate(290,458) scale(1.8)"><line x1="0" y1="-8" x2="0" y2="8"/><line x1="-7" y1="-4" x2="7" y2="4"/><line x1="-7" y1="4" x2="7" y2="-4"/></g>
+          <g transform="translate(400,560) scale(2.2)"><line x1="0" y1="-8" x2="0" y2="8"/><line x1="-7" y1="-4" x2="7" y2="4"/><line x1="-7" y1="4" x2="7" y2="-4"/></g>
+        </g>
+        <text x="400" y="137" text-anchor="middle" fill="#a2a2a5" font-size="29" font-weight="500">100%</text>
+        <text x="91" y="454" text-anchor="middle" fill="#aaa" font-size="28" font-weight="500">50%</text>
+        <text x="709" y="454" text-anchor="middle" fill="#aaa" font-size="28" font-weight="500">50%</text>
+        <circle cx="15" cy="266" r="2.5" fill="#aaa" opacity=".55"/><circle cx="757" cy="267" r="2.5" fill="#aaa" opacity=".5"/>
+        <circle cx="205" cy="767" r="4" fill="#aaa" opacity=".55"/><circle cx="600" cy="778" r="4" fill="#aaa" opacity=".55"/>
+      </svg>
+      <div class="w-center">
+        <div class="c-val" id="chTxt">50.00%</div>
+        <div class="c-lbl" id="chLbl">средний шанс</div>
       </div>
-      <div class="line-ends"><span>СТАРТ</span><span>ЦЕЛЬ</span></div>
-      <div class="line-status" id="lineStatus">Выбери предметы — и запускай стрелку</div>
+      <div class="spin-box" id="spinner">
+        <svg class="arrow" viewBox="0 0 30 42">
+          <defs><linearGradient id="aG" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#ffe259"/><stop offset="100%" stop-color="#ffa700"/></linearGradient></defs>
+          <polygon points="15,0 26,24 18,20 15,42 12,20 4,24" fill="url(#aG)" stroke="#b86b00" stroke-width=".8"/>
+        </svg>
+      </div>
     </div>
+
     <div class="mults">
       <button class="m-btn" onclick="mult(1.5)">1.5x</button>
       <button class="m-btn active" onclick="mult(2)">2x</button>
@@ -174,33 +239,43 @@ header,nav{background:#0d0918;border-color:#422064}
 
   <div id="v-linegame" class="view">
     <div class="linegame-head">
-      <div class="linegame-kicker">BUSTER · ОТДЕЛЬНАЯ ИГРА</div>
-      <h2>ЛИНИЯ</h2>
-      <p>Выбери ставку, запусти стрелку и попробуй попасть в призовую зону.</p>
+      <div class="linegame-kicker">BUSTER · ОТДЕЛЬНЫЙ АПГРЕЙДЕР</div>
+      <h2>АПГРЕЙД · ЛИНИЯ</h2>
+      <p>Выбери предмет для обмена и желаемый скин. Стрелка покажет результат.</p>
     </div>
     <div class="linegame-card">
-      <div class="linegame-top"><span>ТВОЯ СТАВКА</span><b id="lineBetLabel">100 ₽</b></div>
+      <div class="line-upgrade-picks">
+        <button class="line-pick" onclick="openM('betM')"><span>ТВОЙ ПРЕДМЕТ / СТАВКА</span><div id="lineStakePreview">＋ Выбрать предмет</div></button>
+        <div class="line-pick-arrow">→</div>
+        <button class="line-pick" onclick="openTar()"><span>ЖЕЛАЕМЫЙ СКИН</span><div id="lineTargetPreview">🎯 Выбрать скин</div></button>
+      </div>
+      <div class="linegame-top"><span>ШАНС УСПЕХА</span><b id="lineChanceLabel">—</b></div>
       <div class="linegame-track-wrap">
-        <div class="linegame-zones"><span>0x</span><span>1.5x</span><span>2x</span><span>5x</span></div>
+        <div class="linegame-zones"><span>НЕУДАЧА</span><span>ЗОНА ВЫИГРЫША</span></div>
         <div class="linegame-track" id="lineGameTrack">
-          <div class="linegame-zone zone-one"></div><div class="linegame-zone zone-two"></div><div class="linegame-zone zone-three"></div>
+          <div class="line-upgrade-winzone" id="lineUpgradeWinzone"></div>
           <div class="linegame-pointer" id="lineGamePointer">▼</div>
         </div>
         <div class="linegame-track-labels"><span>СТАРТ</span><span>ФИНИШ</span></div>
       </div>
-      <div class="linegame-result" id="lineGameResult">Нажми «Запустить», чтобы начать игру</div>
-      <div class="linegame-bets">
-        <button class="linegame-bet active" onclick="chooseLineBet(100,this)">100 ₽</button>
-        <button class="linegame-bet" onclick="chooseLineBet(250,this)">250 ₽</button>
-        <button class="linegame-bet" onclick="chooseLineBet(500,this)">500 ₽</button>
-        <button class="linegame-bet" onclick="chooseLineBet(1000,this)">1 000 ₽</button>
-      </div>
-      <button class="linegame-start" id="lineGameStart" onclick="playLineGame()">ЗАПУСТИТЬ</button>
-      <div class="linegame-foot">Игра использует баланс BUSTER. Результаты этой версии рассчитываются в браузере.</div>
+      <div class="linegame-result" id="lineGameResult">Выбери два предмета, чтобы начать апгрейд</div>
+      <button class="linegame-start" id="lineGameStart" onclick="playLineUpgrade()" disabled>АПГРЕЙД ПО ЛИНИИ</button>
+      <div class="linegame-foot">При успехе выбранный скин попадёт в инвентарь. При неудаче предмет для обмена сгорает.</div>
     </div>
     <div class="linegame-info">
-      <b>Как играть?</b>
-      <p>Выбери размер ставки. Стрелка пройдёт по линии и остановится в одной из зон. Множитель зоны определит результат раунда.</p>
+      <b>Как работает?</b>
+      <p>Стрелка движется по линии. Если остановится в выделенной зоне справа — апгрейд успешен. Чем дороже желаемый скин относительно твоего предмета, тем меньше шанс.</p>
+    </div>
+  </div>
+
+  <div id="v-jet" class="view">
+    <div class="linegame-head"><div class="linegame-kicker">BUSTER · ОТДЕЛЬНАЯ ИГРА</div><h2>JET</h2><p>Множитель растёт — забери выигрыш до того, как самолёт улетит.</p></div>
+    <div class="jet-card">
+      <div class="jet-screen"><div class="jet-mult" id="jetMultiplier">1.00x</div><div class="jet-status" id="jetStatus">Выбери ставку и нажми «Старт»</div><div class="jet-plane" id="jetPlane">✈️</div></div>
+      <div class="linegame-top" style="margin-top:14px"><span>ТВОЯ СТАВКА</span><b id="jetBetLabel">100 ₽</b></div>
+      <div class="jet-bets"><button class="jet-bet active" onclick="chooseJetBet(100,this)">100 ₽</button><button class="jet-bet" onclick="chooseJetBet(250,this)">250 ₽</button><button class="jet-bet" onclick="chooseJetBet(500,this)">500 ₽</button><button class="jet-bet" onclick="chooseJetBet(1000,this)">1 000 ₽</button></div>
+      <div class="jet-controls"><button class="jet-start" id="jetStart" onclick="startJetRound()">СТАРТ</button><button class="jet-cashout" id="jetCashout" onclick="cashoutJet()" disabled>ЗАБРАТЬ 0 ₽</button></div>
+      <div class="linegame-foot" style="margin-top:12px">Ставка списывается при старте. Если успеешь забрать — получишь ставку × текущий множитель. Если наступит краш — ставка проиграна.</div>
     </div>
   </div>
 
@@ -268,6 +343,7 @@ header,nav{background:#0d0918;border-color:#422064}
 <nav>
   <button class="n-btn active" id="n-upgrade" onclick="tab('upgrade')"><span style="font-size:18px">⚡</span><span>Апгрейд</span></button>
   <button class="n-btn" id="n-linegame" onclick="tab('linegame')"><span style="font-size:18px">🎯</span><span>Линия</span></button>
+  <button class="n-btn" id="n-jet" onclick="tab('jet')"><span style="font-size:18px">✈️</span><span>Jet</span></button>
   <button class="n-btn" id="n-shop" onclick="tab('shop')"><span style="font-size:18px">🛒</span><span>Магазин</span></button>
   <button class="n-btn" id="n-cases" onclick="tab('cases')"><span style="font-size:18px">🎁</span><span>Кейсы</span></button>
   <button class="n-btn" id="n-inventory" onclick="tab('inventory')"><span style="font-size:18px">🎒</span><span>Инвентарь</span></button>
@@ -533,18 +609,18 @@ try{bal=Number(localStorage.getItem('bst_balance')||0)||0;inv=JSON.parse(localSt
 
 function ticks(){
   let o='',i='';
-  for(let k=0;k<36;k++){let a=k*10*Math.PI/180,r2=k%3?149:153;o+=`<line x1="${(160+144*Math.cos(a)).toFixed(1)}" y1="${(160+144*Math.sin(a)).toFixed(1)}" x2="${(160+r2*Math.cos(a)).toFixed(1)}" y2="${(160+r2*Math.sin(a)).toFixed(1)}" stroke="#383d47" stroke-width="1.4"/>`}
-  for(let k=0;k<24;k++){let a=k*15*Math.PI/180;i+=`<line x1="${(160+94*Math.cos(a)).toFixed(1)}" y1="${(160+94*Math.sin(a)).toFixed(1)}" x2="${(160+101*Math.cos(a)).toFixed(1)}" y2="${(160+101*Math.sin(a)).toFixed(1)}" stroke="#2e333d" stroke-width="1.5"/>`}
-  document.getElementById('tOut').innerHTML=o;document.getElementById('tIn').innerHTML=i;
+  for(let k=0;k<60;k++){let a=k*6*Math.PI/180,r2=k%3?375:394;o+=`<line x1="${(400+389*Math.cos(a)).toFixed(1)}" y1="${(400+389*Math.sin(a)).toFixed(1)}" x2="${(400+r2*Math.cos(a)).toFixed(1)}" y2="${(400+r2*Math.sin(a)).toFixed(1)}" stroke="#343538" stroke-width="3"/>`}
+  for(let k=0;k<36;k++){let a=k*10*Math.PI/180;i+=`<line x1="${(400+255*Math.cos(a)).toFixed(1)}" y1="${(400+255*Math.sin(a)).toFixed(1)}" x2="${(400+292*Math.cos(a)).toFixed(1)}" y2="${(400+292*Math.sin(a)).toFixed(1)}" stroke="#303135" stroke-width="3"/>`}
+  const out=document.getElementById('tOut'),inside=document.getElementById('tIn');if(out)out.innerHTML=o;if(inside)inside.innerHTML=i;
 }
 
 function arc(pct){
   ch=Math.max(1,Math.min(80,pct));
-  document.getElementById('chTxt').textContent=ch.toFixed(2)+'%';
-  document.getElementById('chLbl').textContent=ch>=60?'высокий шанс':ch>=35?'средний шанс':'низкий шанс';
-  const fill=document.getElementById('upgradeTrackFill');if(fill)fill.style.width=ch+'%';
-  let h=(ch/100)*180,s=(90+h)*Math.PI/180,e=(90-h)*Math.PI/180,r=118;
-  document.getElementById('arcPath').setAttribute('d',`M ${(160+r*Math.cos(s)).toFixed(2)} ${(160+r*Math.sin(s)).toFixed(2)} A ${r} ${r} 0 ${h*2>180?1:0} 0 ${(160+r*Math.cos(e)).toFixed(2)} ${(160+r*Math.sin(e)).toFixed(2)}`);
+  const val=document.getElementById('chTxt'),lbl=document.getElementById('chLbl');
+  if(val)val.textContent=ch.toFixed(2)+'%';
+  if(lbl)lbl.textContent=ch>=60?'высокий шанс':ch>=35?'средний шанс':'низкий шанс';
+  let h=(ch/100)*180,s=(90+h)*Math.PI/180,e=(90-h)*Math.PI/180,r=326;
+  const path=document.getElementById('arcPath');if(path)path.setAttribute('d',`M ${(400+r*Math.cos(s)).toFixed(2)} ${(400+r*Math.sin(s)).toFixed(2)} A ${r} ${r} 0 ${h*2>180?1:0} 0 ${(400+r*Math.cos(e)).toFixed(2)} ${(400+r*Math.sin(e)).toFixed(2)}`);
 }
 
 function setGame(g){
@@ -617,6 +693,7 @@ function slots(){
   r.classList.toggle('filled',!!tar);
   r.innerHTML=tar?`<div style="height:76px;display:flex;align-items:center;justify-content:center">${itemVisual(tar,68)}</div><div style="font-size:12px;font-weight:700;margin-top:4px">${tar.n}</div><div style="font-size:12px;color:var(--grn);font-weight:800;margin-top:2px">${tar.p} ₽</div>`:`<div style="font-size:26px;margin-bottom:6px">🎯</div><div style="font-size:12px;color:var(--mut)">Выберите желаемый скин</div>`;
   if(bet&&tar&&tar.p>bet.p){arc(Math.max(5,Math.min(80,(bet.p/tar.p)*92)));b.disabled=false}else b.disabled=true;
+  if(typeof renderLineUpgradeSlots==='function')renderLineUpgradeSlots();
 }
 
 function spin(){
@@ -637,14 +714,17 @@ function spin(){
   if(stake.t==='cash'){bal-=Number(stake.p);updBal();}
   else{inv.splice(stakeIndex,1);renderInv();}
   const win=Math.random()*100<ch;
-  const marker=document.getElementById('upgradeMarker'),status=document.getElementById('lineStatus');
-  const finalPos=win?Math.max(3,Math.min(96,ch-2)):Math.max(3,Math.min(97,ch+5+Math.random()*(95-ch)));
-  if(status)status.textContent='Стрелка движется по линии…';
-  if(marker){marker.style.transition='none';marker.style.left='0%';void marker.offsetWidth;marker.style.transition='left 3.5s cubic-bezier(.12,.82,.16,1)';marker.style.left=finalPos+'%';}
+  const status=document.getElementById('lineStatus');
+  const spinner=document.getElementById('spinner');
+  const h=(ch/100)*180;
+  const offset=win?(Math.random()*2-1)*(h-4):(Math.random()>.5?1:-1)*(h+14+Math.random()*(180-h-22));
+  rot+=1440+(offset-(rot%360));
+  if(status)status.textContent='Колесо вращается…';
+  if(spinner){spinner.style.transition='none';spinner.style.transform=`rotate(${rot-1440}deg)`;void spinner.offsetWidth;spinner.style.transition='transform 3.8s cubic-bezier(.12,.85,.18,1)';spinner.style.transform=`rotate(${rot}deg)`;}
   window.setTimeout(()=>{
     try{
-      if(win){inv.unshift({...prize,g:currentGame,id:'upgrade_'+Date.now()});renderInv();if(status)status.textContent='🎉 Стрелка попала в цель! Победа!';toast('🎉 Успешный апгрейд! Получен: '+prize.n);}
-      else{if(status)status.textContent='Стрелка не попала в цель. Попробуй ещё раз.';toast('Не повезло в этот раз. Попробуйте ещё!');}
+      if(win){inv.unshift({...prize,g:currentGame,id:'upgrade_'+Date.now()});renderInv();if(status)status.textContent='🎉 Колесо остановилось на выигрыше!';toast('🎉 Успешный апгрейд! Получен: '+prize.n);}
+      else{if(status)status.textContent='Колесо остановилось вне выигрышной зоны. Попробуй ещё раз.';toast('Не повезло в этот раз. Попробуйте ещё!');}
     }catch(err){console.error('BUSTER upgrade result:',err);toast('Апгрейд завершился, но не удалось обновить экран. Перезагрузи страницу.');}
     finally{busy=false;bet=null;tar=null;slots();const b=document.getElementById('upBtn');if(b)b.disabled=true;}
   },3650);
@@ -1130,44 +1210,56 @@ function adminPromoActivationsToday(){
 }
 
 
-// Отдельная игра «Линия». Не меняет механику основного апгрейдера.
-let lineGameBet = 100;
-let lineGameBusy = false;
-function chooseLineBet(amount, button){
-  if(lineGameBusy)return;
-  lineGameBet=Number(amount)||100;
-  document.querySelectorAll('.linegame-bet').forEach(b=>b.classList.remove('active'));
-  if(button)button.classList.add('active');
-  const label=document.getElementById('lineBetLabel');if(label)label.textContent=lineGameBet.toLocaleString('ru-RU')+' ₽';
+// Отдельный линейный апгрейдер. Использует те же предметы и баланс, что и круговой.
+let lineUpgradeBusy=false;
+function renderLineUpgradeSlots(){
+  const a=document.getElementById('lineStakePreview'),b=document.getElementById('lineTargetPreview');
+  const chance=document.getElementById('lineChanceLabel'),zone=document.getElementById('lineUpgradeWinzone'),button=document.getElementById('lineGameStart');
+  if(a)a.innerHTML=bet?`${bet.t==='cash'?'💵':itemVisual(bet.item,42)}<br>${bet.t==='cash'?'Ставка с баланса':bet.item.n}<br><b style="color:#62e6a0">${Number(bet.p).toLocaleString('ru-RU')} ₽</b>`:'＋ Выбрать предмет';
+  if(b)b.innerHTML=tar?`${itemVisual(tar,42)}<br>${tar.n}<br><b style="color:#62e6a0">${Number(tar.p).toLocaleString('ru-RU')} ₽</b>`:'🎯 Выбрать скин';
+  const valid=!!(bet&&tar&&Number(tar.p)>Number(bet.p)&&!lineUpgradeBusy);
+  if(chance)chance.textContent=valid?ch+'%':'—';
+  if(zone)zone.style.width=(valid?ch:5)+'%';
+  if(button)button.disabled=!valid;
 }
-function playLineGame(){
+function playLineUpgrade(){
   if(!busterUser){openAuth('linegame');toast('Сначала войди в аккаунт');return;}
-  if(lineGameBusy)return;
-  if(!Number.isFinite(Number(lineGameBet))||lineGameBet<=0||bal<lineGameBet){toast('Недостаточно средств для ставки');return;}
-  lineGameBusy=true;
-  const start=document.getElementById('lineGameStart');
-  const pointer=document.getElementById('lineGamePointer');
-  const result=document.getElementById('lineGameResult');
-  if(start)start.disabled=true;
-  bal-=lineGameBet;updBal();
-  if(result)result.textContent='Стрелка движется…';
-  if(pointer){pointer.style.transition='none';pointer.style.left='0%';void pointer.offsetWidth;pointer.style.transition='left 2.8s cubic-bezier(.12,.82,.16,1)';}
-  const roll=Math.random()*100;
-  let multiplier=0,position=0;
-  if(roll<42){multiplier=0;position=8+Math.random()*31;}
-  else if(roll<72){multiplier=1.5;position=45+Math.random()*24;}
-  else if(roll<91){multiplier=2;position=74+Math.random()*15;}
-  else{multiplier=5;position=92+Math.random()*6;}
+  if(lineUpgradeBusy||!bet||!tar)return;
+  const stake={...bet},prize={...tar},currentGame=game;
+  let stakeIndex=-1;
+  if(stake.t==='cash'){
+    if(!Number.isFinite(Number(stake.p))||Number(stake.p)<=0||bal<Number(stake.p)){toast('Недостаточно средств для ставки');return;}
+  }else{
+    stakeIndex=inv.findIndex((x,i)=>x===stake.item||(stake.invId!=null&&String(x.id)===String(stake.invId))||i===Number(stake.idx));
+    if(stakeIndex<0||inv[stakeIndex].g!==currentGame){toast('Этот предмет больше не найден в инвентаре. Выбери его заново.');bet=null;slots();return;}
+  }
+  if(prize.g&&prize.g!==currentGame){toast('Выбранный скин относится к другой игре');return;}
+  if(!(Number(prize.p)>Number(stake.p))){toast('Желаемый скин должен быть дороже ставки');return;}
+  lineUpgradeBusy=true;renderLineUpgradeSlots();
+  if(stake.t==='cash'){bal-=Number(stake.p);updBal();}else{inv.splice(stakeIndex,1);renderInv();}
+  const pointer=document.getElementById('lineGamePointer'),result=document.getElementById('lineGameResult'),button=document.getElementById('lineGameStart');
+  if(result)result.textContent='Стрелка движется по линии…';
+  if(pointer){pointer.style.transition='none';pointer.style.left='0%';void pointer.offsetWidth;pointer.style.transition='left 3.2s cubic-bezier(.12,.82,.16,1)';}
+  const chanceNow=Math.max(1,Math.min(80,Number(ch)||1));
+  const roll=Math.random()*100,position=roll;
   if(pointer)pointer.style.left=position+'%';
   window.setTimeout(()=>{
-    const payout=Math.floor(lineGameBet*multiplier);
-    if(payout>0){bal+=payout;updBal();if(result)result.textContent='🎉 '+multiplier+'x · Выигрыш '+payout.toLocaleString('ru-RU')+' ₽';toast('Выигрыш: '+payout.toLocaleString('ru-RU')+' ₽');}
-    else{if(result)result.textContent='Не повезло — ставка проиграна';toast('В этот раз без выигрыша');}
-    lineGameBusy=false;if(start)start.disabled=false;
-  },2900);
+    const won=roll>=100-chanceNow;
+    if(won){inv.unshift({...prize,g:currentGame,id:'line_upgrade_'+Date.now()});renderInv();if(result)result.textContent='🎉 УСПЕХ! Стрелка попала в зону выигрыша — '+prize.n;toast('Успешный апгрейд! Получен: '+prize.n);}
+    else{if(result)result.textContent='Неудача — стрелка остановилась вне зоны выигрыша';toast('Апгрейд не удался. Предмет потерян.');}
+    bet=null;tar=null;lineUpgradeBusy=false;slots();renderLineUpgradeSlots();if(button)button.disabled=true;
+  },3300);
 }
 
-function tab(t){if((t==='deposit'||t==='upgrade'||t==='linegame')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));document.getElementById('v-'+t).classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();if(t==='deposit'&&busterUser){renderMyPromoRequests();refreshCloudPromoWallet();}}
+// Отдельная игра Jet: ставка, растущий множитель и ручной вывод до краша.
+let jetBet=100,jetActive=false,jetStartTime=0,jetCrashAt=0,jetTimer=null,jetCurrent=1;
+function chooseJetBet(amount,button){if(jetActive)return;jetBet=Number(amount)||100;document.querySelectorAll('.jet-bet').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const label=document.getElementById('jetBetLabel');if(label)label.textContent=jetBet.toLocaleString('ru-RU')+' ₽';}
+function startJetRound(){if(!busterUser){openAuth('jet');toast('Сначала войди в аккаунт');return}if(jetActive)return;if(!Number.isFinite(jetBet)||jetBet<=0||bal<jetBet){toast('Недостаточно средств для ставки');return}bal-=jetBet;updBal();jetActive=true;jetCurrent=1;jetStartTime=Date.now();jetCrashAt=1.15+Math.pow(Math.random(),1.7)*7.5;const start=document.getElementById('jetStart'),take=document.getElementById('jetCashout'),status=document.getElementById('jetStatus');if(start)start.disabled=true;if(take)take.disabled=false;if(status)status.textContent='Самолёт взлетел! Забирай вовремя.';if(jetTimer)clearInterval(jetTimer);jetTimer=setInterval(updateJetRound,50);updateJetRound();}
+function updateJetRound(){if(!jetActive)return;const elapsed=(Date.now()-jetStartTime)/1000;jetCurrent=Math.min(50,Math.exp(elapsed*0.22));if(jetCurrent>=jetCrashAt){jetCurrent=jetCrashAt;finishJetCrash();return}const mult=document.getElementById('jetMultiplier'),take=document.getElementById('jetCashout'),plane=document.getElementById('jetPlane');if(mult)mult.textContent=jetCurrent.toFixed(2)+'x';if(take)take.textContent='ЗАБРАТЬ '+Math.floor(jetBet*jetCurrent).toLocaleString('ru-RU')+' ₽';if(plane){const t=Math.min(1,elapsed/15);plane.style.transform=`translate(${Math.round(t*190)}px,${Math.round(-t*115)}px) rotate(-18deg)`;}}
+function finishJetCrash(){if(!jetActive)return;jetActive=false;if(jetTimer)clearInterval(jetTimer);jetTimer=null;const mult=document.getElementById('jetMultiplier'),status=document.getElementById('jetStatus'),take=document.getElementById('jetCashout'),start=document.getElementById('jetStart');if(mult)mult.textContent=jetCrashAt.toFixed(2)+'x';if(status)status.textContent='💥 КРАШ! Ставка проиграна';if(take){take.disabled=true;take.textContent='ЗАБРАТЬ 0 ₽'}if(start)start.disabled=false;const plane=document.getElementById('jetPlane');if(plane)plane.style.transform='translate(190px,-115px) rotate(-18deg)';toast('Краш! Ставка '+jetBet.toLocaleString('ru-RU')+' ₽ потеряна');}
+function cashoutJet(){if(!jetActive)return;const payout=Math.floor(jetBet*jetCurrent);jetActive=false;if(jetTimer)clearInterval(jetTimer);jetTimer=null;bal+=payout;updBal();const mult=document.getElementById('jetMultiplier'),status=document.getElementById('jetStatus'),take=document.getElementById('jetCashout'),start=document.getElementById('jetStart');if(mult)mult.textContent=jetCurrent.toFixed(2)+'x';if(status)status.textContent='🎉 Забрано '+payout.toLocaleString('ru-RU')+' ₽';if(take){take.disabled=true;take.textContent='ЗАБРАТЬ 0 ₽'}if(start)start.disabled=false;toast('Выигрыш: '+payout.toLocaleString('ru-RU')+' ₽');}
+
+function tab(t){if((t==='deposit'||t==='upgrade'||t==='linegame'||t==='jet')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));const view=document.getElementById('v-'+t);if(!view)return;view.classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();if(t==='deposit'&&busterUser){renderMyPromoRequests();refreshCloudPromoWallet();}}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
 function updBal(){document.getElementById('balTxt').textContent=bal+' ₽';try{localStorage.setItem('bst_balance',String(bal))}catch(e){}}
