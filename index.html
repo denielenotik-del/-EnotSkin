@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>BUSTER — Апгрейдер, Jet и Магазин CS2 / PUBG / Standoff 2</title>
+<title>BUSTER — Апгрейдер, Crash и Магазин CS2 / PUBG / Standoff 2</title>
 <style>
 :root{--bg:#0e1014;--card:#171a21;--hov:#20242e;--brd:#282d39;--txt:#fff;--mut:#8b93a7;--gold:#f5b014;--org:#ff5500;--grn:#8ce02c}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
@@ -119,21 +119,21 @@ header,nav{background:#0d0918;border-color:#422064}
 .linegame-info p{color:var(--mut);line-height:1.55;margin:7px 0 0}
 
 
-/* Отдельная игра Jet */
-.jet-card{background:linear-gradient(160deg,#171c29,#10131b);border:1px solid #30394b;border-radius:18px;padding:16px;margin:12px 0}
-.jet-screen{height:210px;border-radius:14px;background:radial-gradient(ellipse at 50% 100%,#263d55 0%,#111827 58%,#090d14 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #334257}
-.jet-screen:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#31d6ff,transparent);box-shadow:0 0 18px #31d6ff}
-.jet-mult{font-size:54px;font-weight:950;color:#8ce02c;text-shadow:0 0 24px #8ce02c55;z-index:1}
-.jet-status{font-size:13px;color:#c5cede;margin-top:8px;z-index:1}
-.jet-plane{font-size:42px;position:absolute;left:10%;bottom:28px;filter:drop-shadow(0 0 12px #42caff);transition:transform .1s linear}
-.jet-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
-.jet-bet{background:#202735;border:1px solid #39465b;color:#fff;border-radius:10px;padding:10px 4px;font-weight:800}
-.jet-bet.active{border-color:#31cfff;background:#153143}
-.jet-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.jet-start,.jet-cashout{border:0;border-radius:12px;padding:14px 8px;font-weight:900;font-size:15px}
-.jet-start{background:linear-gradient(100deg,#168ee8,#31cfff);color:#06121b}
-.jet-cashout{background:linear-gradient(100deg,#8ce02c,#d2ff55);color:#101800}
-.jet-start:disabled,.jet-cashout:disabled{opacity:.42}
+/* Отдельная игра Crash */
+.crash-card{background:linear-gradient(160deg,#171c29,#10131b);border:1px solid #30394b;border-radius:18px;padding:16px;margin:12px 0}
+.crash-screen{height:210px;border-radius:14px;background:radial-gradient(ellipse at 50% 100%,#263d55 0%,#111827 58%,#090d14 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;border:1px solid #334257}
+.crash-screen:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,#31d6ff,transparent);box-shadow:0 0 18px #31d6ff}
+.crash-mult{font-size:54px;font-weight:950;color:#8ce02c;text-shadow:0 0 24px #8ce02c55;z-index:1}
+.crash-status{font-size:13px;color:#c5cede;margin-top:8px;z-index:1}
+.crash-plane{font-size:42px;position:absolute;left:10%;bottom:28px;filter:drop-shadow(0 0 12px #42caff);transition:transform .1s linear}
+.crash-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}
+.crash-bet{background:#202735;border:1px solid #39465b;color:#fff;border-radius:10px;padding:10px 4px;font-weight:800}
+.crash-bet.active{border-color:#31cfff;background:#153143}
+.crash-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.crash-start,.crash-cashout{border:0;border-radius:12px;padding:14px 8px;font-weight:900;font-size:15px}
+.crash-start{background:linear-gradient(100deg,#168ee8,#31cfff);color:#06121b}
+.crash-cashout{background:linear-gradient(100deg,#8ce02c,#d2ff55);color:#101800}
+.crash-start:disabled,.crash-cashout:disabled{opacity:.42}
 
 
 .line-upgrade-picks{display:grid;grid-template-columns:1fr 24px 1fr;gap:8px;align-items:center;margin:4px 0 18px}
@@ -144,6 +144,19 @@ header,nav{background:#0d0918;border-color:#422064}
 .line-upgrade-winzone{position:absolute;right:0;top:0;bottom:0;width:5%;border-radius:0 99px 99px 0;background:linear-gradient(90deg,#35c77b,#b5ffbd);box-shadow:0 0 18px #42e68c99;transition:width .2s}
 .linegame-track{overflow:hidden!important}
 .linegame-pointer{z-index:3!important}
+
+.contract-wrap{background:linear-gradient(160deg,#1b202b,#141820);border:1px solid var(--brd);border-radius:18px;padding:14px;margin:12px 0}
+.contract-head{margin-bottom:12px}.contract-head h2{font-size:22px;font-weight:900}.contract-head p{font-size:12px;color:var(--mut);margin-top:5px;line-height:1.45}
+.contract-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.contract-item{background:#202631;border:1px solid #343d4c;border-radius:12px;padding:10px;text-align:left;color:#fff;min-width:0;cursor:pointer;position:relative}
+.contract-item.selected{border:2px solid var(--gold);background:#302817;padding:9px;box-shadow:0 0 12px #f5b01430}
+.contract-item:disabled{opacity:.4;cursor:not-allowed}
+.contract-check{position:absolute;right:8px;top:8px;width:20px;height:20px;border-radius:50%;background:#343d4c;display:grid;place-items:center;font-size:12px}
+.contract-item.selected .contract-check{background:var(--gold);color:#111}
+.contract-summary{display:flex;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid var(--brd);margin-top:12px;font-size:13px}
+.contract-result{margin-top:12px;border:1px dashed #596477;border-radius:14px;padding:16px;text-align:center;background:#111720;min-height:110px}
+.contract-result strong{display:block;margin-bottom:8px}.contract-action{width:100%;border:0;border-radius:12px;background:linear-gradient(90deg,#f5b014,#ff7900);color:#111;font-weight:900;padding:14px;margin-top:12px;font-size:14px}.contract-action:disabled{opacity:.4}
+
 </style>
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </head>
@@ -268,20 +281,20 @@ header,nav{background:#0d0918;border-color:#422064}
     </div>
   </div>
 
-  <div id="v-jet" class="view">
-    <div class="linegame-head"><div class="linegame-kicker">BUSTER · ОТДЕЛЬНАЯ ИГРА</div><h2>JET</h2><p>Множитель растёт — забери выигрыш до того, как самолёт улетит.</p></div>
-    <div class="jet-card">
-      <div class="jet-screen"><div class="jet-mult" id="jetMultiplier">1.00x</div><div class="jet-status" id="jetStatus">Выбери ставку и нажми «Старт»</div><div class="jet-plane" id="jetPlane">✈️</div></div>
-      <div class="linegame-top" style="margin-top:14px"><span>ТВОЯ СТАВКА</span><b id="jetBetLabel">100 ₽</b></div>
-      <div class="jet-bets"><button class="jet-bet active" onclick="chooseJetBet(100,this)">100 ₽</button><button class="jet-bet" onclick="chooseJetBet(250,this)">250 ₽</button><button class="jet-bet" onclick="chooseJetBet(500,this)">500 ₽</button><button class="jet-bet" onclick="chooseJetBet(1000,this)">1 000 ₽</button></div>
-      <div class="jet-controls"><button class="jet-start" id="jetStart" onclick="startJetRound()">СТАРТ</button><button class="jet-cashout" id="jetCashout" onclick="cashoutJet()" disabled>ЗАБРАТЬ 0 ₽</button></div>
+  <div id="v-crash" class="view">
+    <div class="linegame-head"><div class="linegame-kicker">BUSTER · ОТДЕЛЬНАЯ ИГРА</div><h2>CRASH</h2><p>Множитель растёт — забери выигрыш до того, как наступит краш.</p></div>
+    <div class="crash-card">
+      <div class="crash-screen"><div class="crash-mult" id="crashMultiplier">1.00x</div><div class="crash-status" id="crashStatus">Выбери ставку и нажми «Старт»</div><div class="crash-plane" id="crashPlane">📈</div></div>
+      <div class="linegame-top" style="margin-top:14px"><span>ТВОЯ СТАВКА</span><b id="crashBetLabel">100 ₽</b></div>
+      <div class="crash-bets"><button class="crash-bet active" onclick="chooseCrashBet(100,this)">100 ₽</button><button class="crash-bet" onclick="chooseCrashBet(250,this)">250 ₽</button><button class="crash-bet" onclick="chooseCrashBet(500,this)">500 ₽</button><button class="crash-bet" onclick="chooseCrashBet(1000,this)">1 000 ₽</button></div>
+      <div class="crash-controls"><button class="crash-start" id="crashStart" onclick="startCrashRound()">СТАРТ</button><button class="crash-cashout" id="crashCashout" onclick="cashoutCrash()" disabled>ЗАБРАТЬ 0 ₽</button></div>
       <div class="linegame-foot" style="margin-top:12px">Ставка списывается при старте. Если успеешь забрать — получишь ставку × текущий множитель. Если наступит краш — ставка проиграна.</div>
     </div>
   </div>
 
   <div id="v-shop" class="view">
     <div class="sec-h"><h2 id="shopH">Магазин скинов CS2</h2><span id="cs2Count" style="font-size:12px;color:var(--mut)">Загрузка каталога…</span></div>
-    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 показывает прежде всего оружейные скины, ножи и перчатки — без медалей и жетонов. PUBG и Standoff 2 отображаются с изображениями там, где они доступны.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button></div>
+    <div id="cs2Tools" class="box" style="margin-bottom:12px"><input id="cs2Search" type="search" placeholder="Поиск по названию скина…" oninput="cs2Page=0;shop()" style="width:100%;padding:12px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px"><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(-1)">← Назад</button><span id="cs2PageInfo" class="admin-note" style="margin:0;text-align:center"></span><button class="admin-action" style="width:auto;margin:0" onclick="changeCs2Page(1)">Далее →</button></div><p class="admin-note" style="margin-bottom:0">Каталог CS2 показывает прежде всего оружейные скины, ножи и перчатки — без медалей и жетонов. PUBG и Standoff 2 отображаются с изображениями там, где они доступны.</p><button class="admin-action" style="margin-top:9px" onclick="loadRealCs2Catalog()">↻ Обновить каталог скинов</button><div style="font-size:10px;color:var(--mut);margin-top:7px">Рыночные цены Steam · обновление с кэшем до 30 минут · <a href="https://tastyrock.com/projects/marketplace/api" target="_blank" rel="noopener" style="color:var(--gold)">Data by TastyRock</a></div></div>
     <div class="box" id="shopFilters" style="margin-bottom:12px"><div style="font-weight:800;margin-bottom:8px">Сортировка и цена</div><select id="shopSort" onchange="shop()" style="width:100%;padding:11px;margin-bottom:8px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><option value="asc">От дешёвых к дорогим</option><option value="desc">От дорогих к дешёвым</option></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label style="font-size:12px;color:var(--mut)">Цена от, ₽<input id="shopMin" type="number" min="0" placeholder="Мин" oninput="shop()" style="width:100%;padding:11px;margin-top:5px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"></label><label style="font-size:12px;color:var(--mut)">Цена до, ₽<input id="shopMax" type="number" min="0" placeholder="Макс" oninput="shop()" style="width:100%;padding:11px;margin-top:5px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"></label></div></div>
     <div class="grid" id="shopG"></div>
   </div>
@@ -298,6 +311,18 @@ header,nav{background:#0d0918;border-color:#422064}
     <div class="box" style="margin-top:16px">
       <h3 style="font-size:16px;margin-bottom:10px">📦 Мои заказы</h3>
       <div id="myOrdersBox"><p class="admin-note">Заказов пока нет.</p></div>
+    </div>
+  </div>
+
+  <div id="v-contract" class="view">
+    <div class="contract-wrap">
+      <div class="contract-head"><h2>📜 КОНТРАКТ</h2><p>Выбери от 3 до 5 своих скинов одной игры. Они будут обменяны на один случайный скин более высокой стоимости. При создании контракта выбранные предметы исчезнут из инвентаря.</p></div>
+      <div class="linegame-top"><span>ТВОЙ ИНВЕНТАРЬ</span><b id="contractCount">0 / 5</b></div>
+      <div id="contractItems" class="contract-grid"></div>
+      <div class="contract-summary"><span>Суммарная стоимость</span><b id="contractTotal" style="color:var(--grn)">0 ₽</b></div>
+      <div class="contract-result" id="contractResult"><strong>🎁 Результат контракта</strong><span style="color:var(--mut);font-size:12px">Выбери минимум 3 скина</span></div>
+      <button class="contract-action" id="contractCreate" onclick="createContract()" disabled>СОЗДАТЬ КОНТРАКТ</button>
+      <p class="admin-note" style="margin-top:10px">Контракт работает с предметами из инвентаря этого браузера. Выдача и списание пока локальные, без облачной синхронизации между устройствами.</p>
     </div>
   </div>
 
@@ -343,7 +368,8 @@ header,nav{background:#0d0918;border-color:#422064}
 <nav>
   <button class="n-btn active" id="n-upgrade" onclick="tab('upgrade')"><span style="font-size:18px">⚡</span><span>Апгрейд</span></button>
   <button class="n-btn" id="n-linegame" onclick="tab('linegame')"><span style="font-size:18px">🎯</span><span>Линия</span></button>
-  <button class="n-btn" id="n-jet" onclick="tab('jet')"><span style="font-size:18px">✈️</span><span>Jet</span></button>
+  <button class="n-btn" id="n-contract" onclick="tab('contract')"><span style="font-size:18px">📜</span><span>Контракт</span></button>
+  <button class="n-btn" id="n-crash" onclick="tab('crash')"><span style="font-size:18px">📈</span><span>Crash</span></button>
   <button class="n-btn" id="n-shop" onclick="tab('shop')"><span style="font-size:18px">🛒</span><span>Магазин</span></button>
   <button class="n-btn" id="n-cases" onclick="tab('cases')"><span style="font-size:18px">🎁</span><span>Кейсы</span></button>
   <button class="n-btn" id="n-inventory" onclick="tab('inventory')"><span style="font-size:18px">🎒</span><span>Инвентарь</span></button>
@@ -422,7 +448,7 @@ header,nav{background:#0d0918;border-color:#422064}
  <button class="admin-action" onclick="adminAddItem()">＋ Добавить товар</button>
  <button class="admin-action" onclick="adminEditItem()">✏️ Изменить товар / цену</button>
  <button class="admin-action" onclick="adminDeleteItem()">🗑 Удалить товар</button>
- <div class="box" style="margin:8px 0 12px"><b>☁️ Общие промокоды (Google Таблица)</b><p class="admin-note">Вставь ссылку опубликованного веб-приложения Apps Script и секрет владельца. Тогда создание и одноразовая проверка донат-кодов будут общими для всех телефонов.</p><input id="busterPromoEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;padding:11px;margin:5px 0;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><input id="busterPromoSecret" type="password" placeholder="Ключ владельца из setupBuster()" style="width:100%;padding:11px;margin:5px 0 9px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><button class="btn-up" onclick="saveBusterRemotePromoSettings()">Сохранить подключение</button><p id="busterPromoCloudStatus" class="admin-note">Общее хранилище не подключено.</p></div>
+ <div class="box" style="margin:8px 0 12px"><b>☁️ Общие промокоды (Google Таблица)</b><p class="admin-note">Вставь ссылку опубликованного веб-приложения Apps Script и секрет владельца. Тогда создание и одноразовая проверка донат-кодов будут общими для всех телефонов. Покупателю аккаунт не нужен для активации кода.</p><input id="busterPromoEndpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="width:100%;padding:11px;margin:5px 0;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><input id="busterPromoSecret" type="password" placeholder="Ключ владельца из setupBuster()" style="width:100%;padding:11px;margin:5px 0 9px;background:#101318;color:white;border:1px solid var(--brd);border-radius:10px"><button class="btn-up" onclick="saveBusterRemotePromoSettings()">Сохранить подключение</button><p id="busterPromoCloudStatus" class="admin-note">Общее хранилище не подключено.</p></div>
  <button class="admin-action" onclick="adminPromo()">💳 Создать промокод на баланс вручную</button>
  <div id="adminPromoResult" class="box" style="display:none;margin:8px 0 12px"><b>Готовый промокод — обычный текст</b><p id="adminPromoCode" style="font-weight:900;letter-spacing:1px;font-size:18px;margin:10px 0;overflow-wrap:anywhere"></p><button class="btn-up" onclick="copyAdminPromoCode()">📋 Скопировать код</button><p class="admin-note" style="margin-bottom:0">Это общий одноразовый код: отправь его покупателю обычным сообщением. После активации он больше не сработает.</p></div>
  <div class="box" style="margin:8px 0 12px"><b>📄 Список созданных промокодов</b><p class="admin-note">Все коды, созданные в этой админке на этом устройстве. Скачай их одним TXT-файлом, чтобы хранить или отправлять покупателям.</p><div id="adminPromoList" class="admin-note">Промокодов пока нет.</div><button class="btn-up" onclick="downloadAdminPromoTxt()">⬇️ Скачать список TXT</button></div>
@@ -443,6 +469,7 @@ header,nav{background:#0d0918;border-color:#422064}
  <button class="admin-action" onclick="adminSecurityPanel()">🛡️ Безопасность: бан / разморозка баланса</button>
  <div id="adminSecurityBox"></div>
  <button class="admin-action" onclick="adminChangePassword()">🔐 Изменить локальный пароль</button>
+ <div class="box" style="margin:10px 0"><b>🗄️ Локальная база BUSTER</b><p id="busterLocalDbStatus" class="admin-note">Подключаем IndexedDB…</p><button class="admin-action" onclick="checkBusterLocalDB()">Проверить базу</button><button class="admin-action" onclick="downloadBusterLocalDB()">⬇️ Скачать резервную копию данных</button><p class="admin-note">Сохраняет данные этого браузера на этом устройстве. Это не облачная база и не синхронизирует баланс между пользователями или телефонами.</p></div>
  <div id="adminInfo" class="admin-note"></div>
  <button class="admin-action" onclick="adminLogout()">Выйти из админки</button>
  </div>
@@ -489,6 +516,29 @@ header,nav{background:#0d0918;border-color:#422064}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+/* BUSTER local database: IndexedDB mirror for browser data. This is device-local, not cloud sync. */
+(function(){
+  const DB_NAME='buster_local_database_v1', STORE='records';
+  const native={set:Storage.prototype.setItem,remove:Storage.prototype.removeItem,clear:Storage.prototype.clear};
+  let db=null, dbError=null, writes=Promise.resolve();
+  const ready=new Promise((resolve)=>{
+    if(!('indexedDB' in window)){dbError='IndexedDB недоступна';resolve(null);return;}
+    let req;try{req=indexedDB.open(DB_NAME,1)}catch(e){dbError=e.message;resolve(null);return;}
+    req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'key'});};
+    req.onsuccess=()=>{db=req.result;db.onversionchange=()=>db.close();resolve(db);};
+    req.onerror=()=>{dbError=req.error?.message||'Не удалось открыть IndexedDB';resolve(null);};
+  });
+  function enqueue(op){writes=writes.then(async()=>{const d=await ready;if(!d)throw new Error(dbError||'База недоступна');await new Promise((resolve,reject)=>{const tx=d.transaction(STORE,'readwrite');op(tx.objectStore(STORE));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error('Операция отменена'));});}).catch(e=>{dbError=e.message;console.warn('BUSTER local DB:',e);});return writes;}
+  Storage.prototype.setItem=function(k,v){native.set.call(this,k,v);if(this===localStorage)enqueue(st=>st.put({key:String(k),value:String(v),updatedAt:Date.now()}));};
+  Storage.prototype.removeItem=function(k){native.remove.call(this,k);if(this===localStorage)enqueue(st=>st.delete(String(k)));};
+  Storage.prototype.clear=function(){native.clear.call(this);if(this===localStorage)enqueue(st=>st.clear());};
+  window.busterLocalDB={
+    ready,
+    async status(){const d=await ready;if(!d)return {ok:false,error:dbError||'База недоступна',count:0};await writes;return await new Promise(resolve=>{const tx=d.transaction(STORE,'readonly'),req=tx.objectStore(STORE).count();req.onsuccess=()=>resolve({ok:true,count:req.result,error:null});req.onerror=()=>resolve({ok:false,count:0,error:req.error?.message||'Ошибка чтения'});});},
+    async export(){const d=await ready;if(!d)throw new Error(dbError||'База недоступна');await writes;return await new Promise((resolve,reject)=>{const tx=d.transaction(STORE,'readonly'),req=tx.objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);});}
+  };
+  ready.then(async d=>{if(!d)return;try{const rows=[];for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key!==null)rows.push({key,value:localStorage.getItem(key),updatedAt:Date.now()});}if(rows.length)await enqueue(st=>rows.forEach(row=>st.put(row)));}catch(e){dbError=e.message;console.warn('BUSTER DB migration:',e);}});
+})();
 const BUSTER_SUPABASE_URL='https://xzyyoabxpjmnuiljocen.supabase.co';
 const BUSTER_SUPABASE_KEY='sb_publishable_ZcnmSNZL_6SP3niUipMj2Q_chfsgkKw';
 let busterSupabase=null,busterUser=null,pendingAuthTab=null,authReady=false,authMode='signup',pendingSignupUser=null;
@@ -781,7 +831,7 @@ function shop(){
     const q=(document.getElementById('cs2Search')?.value||'').replace(/^[★☆]\s*/,'').trim().toLocaleLowerCase('ru');
     if(q)list=list.filter(x=>x.n.toLocaleLowerCase('ru').includes(q)||String(x.r).toLocaleLowerCase('ru').includes(q));
     const pages=Math.max(1,Math.ceil(list.length/CS2_PAGE_SIZE));cs2Page=Math.max(0,Math.min(cs2Page,pages-1));
-    const count=document.getElementById('cs2Count');if(count)count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных скинов CS2 — без медалей':cs2CatalogStatus;
+    const count=document.getElementById('cs2Count');if(count){const pi=window.busterCs2PriceInfo;count.textContent=all.length?all.length.toLocaleString('ru-RU')+' реальных скинов CS2 — без медалей'+(pi?.count?' · цены Steam: '+Number(pi.count).toLocaleString('ru-RU'):' · '+(pi?.error?'рыночные цены временно недоступны':'цены загружаются')):cs2CatalogStatus;}
     const info=document.getElementById('cs2PageInfo');if(info)info.textContent=list.length?`${(cs2Page*CS2_PAGE_SIZE+1).toLocaleString('ru-RU')}–${Math.min((cs2Page+1)*CS2_PAGE_SIZE,list.length).toLocaleString('ru-RU')} из ${list.length.toLocaleString('ru-RU')}`:'Ничего не найдено';
     list=list.slice(cs2Page*CS2_PAGE_SIZE,(cs2Page+1)*CS2_PAGE_SIZE);
   }
@@ -842,9 +892,42 @@ async function loadRealCs2Catalog(){
     if(!Array.isArray(data)||data.length<50000)throw new Error('Источник вернул неполный список предметов');
     const normalized=data.filter(x=>x&&x.id&&x.name&&x.image&&x.weapon?.name&&x.pattern?.name).map(x=>{
       const id='cs2_'+x.id;
-      return {id,n:String(x.name).replace(/^[★☆]\s*/,'').trim(),p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
+      return {id,n:String(x.name).replace(/^[★☆]\s*/,'').trim(),marketName:String(x.name),p:Number(priceMap[id])>0?Number(priceMap[id]):cs2DefaultPrice(x),e:'🔫',r:x.rarity?.name||'Неизвестная',rarityColor:x.rarity?.color||'',img:x.image,weapon:x.weapon?.name||'',sourceId:x.id};
     });
     if(normalized.length<1000)throw new Error('Источник не вернул достаточное количество настоящих скинов');
+    // Реальные цены Steam через публичный TastyRock endpoint: ключ и регистрация не нужны.
+    // Кэшируем ответ на 30 минут, чтобы не перегружать источник и Safari.
+    try{
+      let marketCache=null;
+      try{marketCache=JSON.parse(localStorage.getItem('buster_cs2_market_cache_v1')||'null')}catch(e){}
+      if(!marketCache||!marketCache.savedAt||Date.now()-marketCache.savedAt>30*60*1000||!marketCache.items){
+        const [priceRes,fxRes]=await Promise.all([
+          fetch('https://tastyrock.com/api/public/prices/730',{cache:'no-store'}),
+          fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'})
+        ]);
+        if(!priceRes.ok)throw new Error('Источник рыночных цен недоступен: HTTP '+priceRes.status);
+        if(!fxRes.ok)throw new Error('Не удалось получить курс USD/RUB');
+        const priceData=await priceRes.json(),fxData=await fxRes.json();
+        const usdRub=Number(fxData?.rates?.RUB);
+        if(!Array.isArray(priceData?.items)||!Number.isFinite(usdRub)||usdRub<=0)throw new Error('Неверный ответ источника цен или курса');
+        marketCache={savedAt:Date.now(),generatedAt:priceData.generated_at||null,usdRub,items:priceData.items};
+        try{localStorage.setItem('buster_cs2_market_cache_v1',JSON.stringify(marketCache))}catch(e){}
+      }
+      const livePrices=new Map(marketCache.items.map(v=>[String(v.market_hash_name||'').toLocaleLowerCase('en'),Number(v.price_cents)]));
+      let liveCount=0;
+      for(const item of normalized){
+        const cents=livePrices.get(String(item.marketName||item.n).toLocaleLowerCase('en'));
+        if(Number.isFinite(cents)&&cents>0){item.p=Math.max(1,Math.round((cents/100)*marketCache.usdRub));item.priceSource='Steam Community Market';liveCount++;}
+        // Ручная цена владельца имеет приоритет над автоматической.
+        if(Number(priceMap[item.id])>0)item.p=Number(priceMap[item.id]);
+      }
+      window.busterCs2PriceInfo={count:liveCount,updatedAt:marketCache.savedAt,generatedAt:marketCache.generatedAt,usdRub:marketCache.usdRub};
+      cs2CatalogStatus='Загружено '+normalized.length.toLocaleString('ru-RU')+' скинов; реальные цены Steam обновлены для '+liveCount.toLocaleString('ru-RU')+' позиций.';
+    }catch(priceErr){
+      console.warn('BUSTER CS2 market prices:',priceErr);
+      window.busterCs2PriceInfo={count:0,error:priceErr?.message||'ошибка загрузки'};
+      cs2CatalogStatus='Каталог скинов загружен; рыночные цены временно недоступны, используются резервные цены.';
+    }
     // Отдельные дорогие настоящие скины: доступны только как цели апгрейдера, не продаются в магазине.
     const premiumTargets=[
       {q:'AWP | Dragon Lore',p:1000000},
@@ -957,6 +1040,7 @@ function renderInv(){
   renderMyOrders();
   document.getElementById('invG').innerHTML=inv.length?inv.map((x,i)=>`<div class="card"><div style="font-size:10px;color:var(--gold);font-weight:700">${x.g.toUpperCase()}</div><div style="height:72px;display:flex;align-items:center;justify-content:center;margin:8px 0">${itemVisual(x,64)}</div><div style="font-size:13px;font-weight:700">${x.n}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span style="color:var(--grn);font-weight:800">${x.p} ₽</span><button class="btn-buy" onclick="sell(${i})">Продать</button></div></div>`).join(''):'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Инвентарь пуст</div>';
   document.getElementById('betInvG').innerHTML=inv.map((x,i)=>({x,i})).filter(v=>v.x.g===game).map(({x,i})=>`<div class="card" onclick="betItem(${i})"><div style="font-size:10px;color:var(--gold);font-weight:700">${x.g.toUpperCase()}</div><div style="height:64px;display:flex;align-items:center;justify-content:center;margin:6px 0">${itemVisual(x,58)}</div><div style="font-size:12px;font-weight:700">${x.n}</div>${x.g==='pubg'?`<div style="font-size:10px;color:var(--mut);margin-top:4px">Вывод: ${Number(x.uc)>0?x.uc+' UC':'UC не настроено'}</div>`:''}<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span style="color:var(--grn);font-weight:800;font-size:12px">${x.p} ₽</span><span class="btn-buy">В ставку</span></div></div>`).join('')||'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:24px">Нет скинов этой игры в инвентаре</div>';
+  renderContract();
 }
 
 function sell(i){let x=inv[i];if(!x)return;bal+=x.p;inv.splice(i,1);updBal();renderInv();toast('Продано за '+x.p+' ₽')}
@@ -1152,8 +1236,11 @@ function adminSetPubgUC(){
 async function usePromo(){
  const inp=document.getElementById('pIn'),code=inp.value.trim().toUpperCase();
  if(!code){toast('Введите одноразовый промокод');return}
- if(!busterUser){openAuth('deposit');toast('Для активации промокода войди в аккаунт');return}
- const remoteCfg=getBusterRemotePromoConfig();if(remoteCfg.url){try{const result=await busterRemotePromoCall('redeem',{code,user:String(busterUser.id||'')});const amount=Number(result.amount)||0;if(amount<=0)throw new Error('Сервер вернул неверную сумму');bal+=amount;updBal();inp.value='';savePromoActivationLog({code,amount,status:'Подтверждено (общее хранилище)'});toast('Промокод активирован: +'+amount.toLocaleString('ru-RU')+' ₽');return}catch(e){toast('Промокод не активирован: '+e.message);return}}
+ // Для общего хранилища промокодов аккаунт не требуется. Устройство получает локальный ID.
+ let deviceId=localStorage.getItem('buster_device_id');
+ if(!deviceId){deviceId='BST-DEVICE-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));localStorage.setItem('buster_device_id',deviceId)}
+ const remoteCfg=getBusterRemotePromoConfig();if(remoteCfg.url){try{const result=await busterRemotePromoCall('redeem',{code,user:deviceId});const amount=Number(result.amount)||0;if(amount<=0)throw new Error('Сервер вернул неверную сумму');bal+=amount;updBal();inp.value='';savePromoActivationLog({code,amount,status:'Подтверждено (общее хранилище)'});toast('Промокод активирован: +'+amount.toLocaleString('ru-RU')+' ₽');return}catch(e){toast('Промокод не активирован: '+e.message);return}}
+ if(!busterUser){toast('Общее хранилище не подключено. Без него промокоды работают только на этом телефоне.');return}
  if(!busterSupabase){
   // Локальная одноразовая активация: работает только в этом браузере/на этом устройстве.
   const amount=Number(PROMOS[code]||0);
@@ -1251,15 +1338,62 @@ function playLineUpgrade(){
   },3300);
 }
 
-// Отдельная игра Jet: ставка, растущий множитель и ручной вывод до краша.
-let jetBet=100,jetActive=false,jetStartTime=0,jetCrashAt=0,jetTimer=null,jetCurrent=1;
-function chooseJetBet(amount,button){if(jetActive)return;jetBet=Number(amount)||100;document.querySelectorAll('.jet-bet').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const label=document.getElementById('jetBetLabel');if(label)label.textContent=jetBet.toLocaleString('ru-RU')+' ₽';}
-function startJetRound(){if(!busterUser){openAuth('jet');toast('Сначала войди в аккаунт');return}if(jetActive)return;if(!Number.isFinite(jetBet)||jetBet<=0||bal<jetBet){toast('Недостаточно средств для ставки');return}bal-=jetBet;updBal();jetActive=true;jetCurrent=1;jetStartTime=Date.now();jetCrashAt=1.15+Math.pow(Math.random(),1.7)*7.5;const start=document.getElementById('jetStart'),take=document.getElementById('jetCashout'),status=document.getElementById('jetStatus');if(start)start.disabled=true;if(take)take.disabled=false;if(status)status.textContent='Самолёт взлетел! Забирай вовремя.';if(jetTimer)clearInterval(jetTimer);jetTimer=setInterval(updateJetRound,50);updateJetRound();}
-function updateJetRound(){if(!jetActive)return;const elapsed=(Date.now()-jetStartTime)/1000;jetCurrent=Math.min(50,Math.exp(elapsed*0.22));if(jetCurrent>=jetCrashAt){jetCurrent=jetCrashAt;finishJetCrash();return}const mult=document.getElementById('jetMultiplier'),take=document.getElementById('jetCashout'),plane=document.getElementById('jetPlane');if(mult)mult.textContent=jetCurrent.toFixed(2)+'x';if(take)take.textContent='ЗАБРАТЬ '+Math.floor(jetBet*jetCurrent).toLocaleString('ru-RU')+' ₽';if(plane){const t=Math.min(1,elapsed/15);plane.style.transform=`translate(${Math.round(t*190)}px,${Math.round(-t*115)}px) rotate(-18deg)`;}}
-function finishJetCrash(){if(!jetActive)return;jetActive=false;if(jetTimer)clearInterval(jetTimer);jetTimer=null;const mult=document.getElementById('jetMultiplier'),status=document.getElementById('jetStatus'),take=document.getElementById('jetCashout'),start=document.getElementById('jetStart');if(mult)mult.textContent=jetCrashAt.toFixed(2)+'x';if(status)status.textContent='💥 КРАШ! Ставка проиграна';if(take){take.disabled=true;take.textContent='ЗАБРАТЬ 0 ₽'}if(start)start.disabled=false;const plane=document.getElementById('jetPlane');if(plane)plane.style.transform='translate(190px,-115px) rotate(-18deg)';toast('Краш! Ставка '+jetBet.toLocaleString('ru-RU')+' ₽ потеряна');}
-function cashoutJet(){if(!jetActive)return;const payout=Math.floor(jetBet*jetCurrent);jetActive=false;if(jetTimer)clearInterval(jetTimer);jetTimer=null;bal+=payout;updBal();const mult=document.getElementById('jetMultiplier'),status=document.getElementById('jetStatus'),take=document.getElementById('jetCashout'),start=document.getElementById('jetStart');if(mult)mult.textContent=jetCurrent.toFixed(2)+'x';if(status)status.textContent='🎉 Забрано '+payout.toLocaleString('ru-RU')+' ₽';if(take){take.disabled=true;take.textContent='ЗАБРАТЬ 0 ₽'}if(start)start.disabled=false;toast('Выигрыш: '+payout.toLocaleString('ru-RU')+' ₽');}
+// Отдельная игра Crash: ставка, растущий множитель и ручной вывод до краша.
+let crashBet=100,crashActive=false,crashStartTime=0,crashCrashAt=0,crashTimer=null,crashCurrent=1;
+function chooseCrashBet(amount,button){if(crashActive)return;crashBet=Number(amount)||100;document.querySelectorAll('.crash-bet').forEach(b=>b.classList.remove('active'));if(button)button.classList.add('active');const label=document.getElementById('crashBetLabel');if(label)label.textContent=crashBet.toLocaleString('ru-RU')+' ₽';}
+function startCrashRound(){if(!busterUser){openAuth('crash');toast('Сначала войди в аккаунт');return}if(crashActive)return;if(!Number.isFinite(crashBet)||crashBet<=0||bal<crashBet){toast('Недостаточно средств для ставки');return}bal-=crashBet;updBal();crashActive=true;crashCurrent=1;crashStartTime=Date.now();crashCrashAt=1.15+Math.pow(Math.random(),1.7)*7.5;const start=document.getElementById('crashStart'),take=document.getElementById('crashCashout'),status=document.getElementById('crashStatus');if(start)start.disabled=true;if(take)take.disabled=false;if(status)status.textContent='Раунд начался! Забирай выигрыш вовремя.';if(crashTimer)clearInterval(crashTimer);crashTimer=setInterval(updateCrashRound,50);updateCrashRound();}
+function updateCrashRound(){if(!crashActive)return;const elapsed=(Date.now()-crashStartTime)/1000;crashCurrent=Math.min(50,Math.exp(elapsed*0.22));if(crashCurrent>=crashCrashAt){crashCurrent=crashCrashAt;finishCrashCrash();return}const mult=document.getElementById('crashMultiplier'),take=document.getElementById('crashCashout'),plane=document.getElementById('crashPlane');if(mult)mult.textContent=crashCurrent.toFixed(2)+'x';if(take)take.textContent='ЗАБРАТЬ '+Math.floor(crashBet*crashCurrent).toLocaleString('ru-RU')+' ₽';if(plane){const t=Math.min(1,elapsed/15);plane.style.transform=`translate(${Math.round(t*190)}px,${Math.round(-t*115)}px) rotate(-18deg)`;}}
+function finishCrashCrash(){if(!crashActive)return;crashActive=false;if(crashTimer)clearInterval(crashTimer);crashTimer=null;const mult=document.getElementById('crashMultiplier'),status=document.getElementById('crashStatus'),take=document.getElementById('crashCashout'),start=document.getElementById('crashStart');if(mult)mult.textContent=crashCrashAt.toFixed(2)+'x';if(status)status.textContent='💥 КРАШ! Ставка проиграна';if(take){take.disabled=true;take.textContent='ЗАБРАТЬ 0 ₽'}if(start)start.disabled=false;const plane=document.getElementById('crashPlane');if(plane)plane.style.transform='translate(190px,-115px) rotate(-18deg)';toast('Краш! Ставка '+crashBet.toLocaleString('ru-RU')+' ₽ потеряна');}
+function cashoutCrash(){if(!crashActive)return;const payout=Math.floor(crashBet*crashCurrent);crashActive=false;if(crashTimer)clearInterval(crashTimer);crashTimer=null;bal+=payout;updBal();const mult=document.getElementById('crashMultiplier'),status=document.getElementById('crashStatus'),take=document.getElementById('crashCashout'),start=document.getElementById('crashStart');if(mult)mult.textContent=crashCurrent.toFixed(2)+'x';if(status)status.textContent='🎉 Забрано '+payout.toLocaleString('ru-RU')+' ₽';if(take){take.disabled=true;take.textContent='ЗАБРАТЬ 0 ₽'}if(start)start.disabled=false;toast('Выигрыш: '+payout.toLocaleString('ru-RU')+' ₽');}
 
-function tab(t){if((t==='deposit'||t==='upgrade'||t==='linegame'||t==='jet')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));const view=document.getElementById('v-'+t);if(!view)return;view.classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();if(t==='deposit'&&busterUser){renderMyPromoRequests();refreshCloudPromoWallet();}}
+// Контракт: выбор 3–5 предметов из локального инвентаря и обмен на предмет той же игры дороже суммы.
+let contractSelected=[];
+function renderContract(){
+ const grid=document.getElementById('contractItems');if(!grid)return;
+ contractSelected=contractSelected.filter(i=>i>=0&&i<inv.length);
+ const count=document.getElementById('contractCount'),totalEl=document.getElementById('contractTotal'),button=document.getElementById('contractCreate');
+ const total=contractSelected.reduce((sum,i)=>sum+Math.max(0,Number(inv[i]?.p)||0),0);
+ if(count)count.textContent=contractSelected.length+' / 5';
+ if(totalEl)totalEl.textContent=total.toLocaleString('ru-RU')+' ₽';
+ if(grid){
+  grid.innerHTML=inv.length?inv.map((x,i)=>{const selected=contractSelected.includes(i);const blocked=contractSelected.length>=5&&!selected;return `<button type="button" class="contract-item ${selected?'selected':''}" ${blocked?'disabled':''} onclick="toggleContractItem(${i})"><span class="contract-check">${selected?'✓':'+'}</span><div style="font-size:9px;color:var(--gold);font-weight:800;margin-bottom:5px">${String(x.g||'').toUpperCase()}</div><div style="height:62px;display:flex;align-items:center;justify-content:center">${itemVisual(x,54)}</div><div style="font-size:12px;font-weight:800;margin-top:5px;overflow-wrap:anywhere">${busterEsc(x.n||'Скин')}</div><div style="color:var(--grn);font-size:12px;font-weight:900;margin-top:4px">${Number(x.p||0).toLocaleString('ru-RU')} ₽</div></button>`}).join(''):'<div style="grid-column:1/-1;text-align:center;color:var(--mut);padding:22px">Инвентарь пуст. Сначала получи скины.</div>';
+ }
+ const valid=contractSelected.length>=3&&contractSelected.length<=5&&total>0;
+ if(button)button.disabled=!valid;
+ const result=document.getElementById('contractResult');
+ if(result&&result.dataset.done!=='yes')result.innerHTML='<strong>🎁 Результат контракта</strong><span style="color:var(--mut);font-size:12px">'+(contractSelected.length<3?'Выбери минимум 3 скина':`Выбрано ${contractSelected.length} предмета · стоимость ${total.toLocaleString('ru-RU')} ₽` )+'</span>';
+}
+function toggleContractItem(index){
+ index=Number(index);if(!inv[index])return;
+ const at=contractSelected.indexOf(index);
+ if(at>=0)contractSelected.splice(at,1);
+ else{if(contractSelected.length>=5){toast('Можно выбрать максимум 5 скинов');return;}if(contractSelected.length&&inv[contractSelected[0]].g!==inv[index].g){toast('Для одного контракта выбирай скины одной игры');return;}contractSelected.push(index);}
+ const result=document.getElementById('contractResult');if(result){result.dataset.done='';}
+ renderContract();
+}
+function createContract(){
+ if(!busterUser){openAuth('contract');toast('Сначала войди в аккаунт');return;}
+ if(contractSelected.length<3||contractSelected.length>5){toast('Выбери от 3 до 5 скинов');return;}
+ const chosen=contractSelected.map(i=>({index:i,item:inv[i]}));
+ if(chosen.some(x=>!x.item)){toast('Один из предметов уже недоступен');contractSelected=[];renderContract();return;}
+ const gameKey=chosen[0].item.g;
+ if(chosen.some(x=>x.item.g!==gameKey)){toast('В одном контракте должны быть предметы одной игры');return;}
+ const total=chosen.reduce((sum,x)=>sum+Math.max(0,Number(x.item.p)||0),0);
+ const candidates=(Array.isArray(ITEMS[gameKey])?ITEMS[gameKey]:[]).filter(x=>x&&Number(x.p)>total&&Number(x.p)<=total*2.5);
+ if(!candidates.length){toast('Пока нет доступного скина дороже суммы контракта. Выбери другие предметы.');return;}
+ const prize={...candidates[Math.floor(Math.random()*candidates.length)],g:gameKey,id:'contract_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)};
+ const result=document.getElementById('contractResult');
+ // Удаляем предметы с конца массива, чтобы индексы не смещались.
+ chosen.map(x=>x.index).sort((a,b)=>b-a).forEach(i=>inv.splice(i,1));
+ inv.push(prize);contractSelected=[];
+ try{localStorage.setItem('buster_inventory',JSON.stringify(inv));}catch(e){toast('Не удалось сохранить инвентарь. Проверь память браузера.');return;}
+ renderInv();
+ if(result){result.dataset.done='yes';result.innerHTML='<strong>🎉 Контракт выполнен!</strong><div style="height:75px;display:flex;align-items:center;justify-content:center">'+itemVisual(prize,66)+'</div><b>'+busterEsc(prize.n||'Новый скин')+'</b><div style="color:var(--grn);font-weight:900;margin-top:5px">'+Number(prize.p).toLocaleString('ru-RU')+' ₽</div><div style="color:var(--mut);font-size:11px;margin-top:4px">Обменено предметов: '+chosen.length+' · сумма: '+total.toLocaleString('ru-RU')+' ₽</div>';}
+ const button=document.getElementById('contractCreate');if(button)button.disabled=true;
+ toast('Контракт выполнен! Новый скин добавлен в инвентарь.');
+}
+
+function tab(t){if((t==='deposit'||t==='upgrade'||t==='linegame'||t==='crash'||t==='contract')&&!busterUser){pendingAuthTab=t;openAuth(t);toast('Сначала войди или зарегистрируйся');return}document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.querySelectorAll('.n-btn').forEach(b=>b.classList.remove('active'));const view=document.getElementById('v-'+t);if(!view)return;view.classList.add('active');let n=document.getElementById('n-'+t);if(n)n.classList.add('active');if(t==='bonuses')updateBonusInfo();if(t==='cases')renderCases();if(t==='contract')renderContract();if(t==='deposit'&&busterUser){renderMyPromoRequests();refreshCloudPromoWallet();}}
 function openM(id){document.getElementById(id).classList.add('open')}
 function closeM(id){document.getElementById(id).classList.remove('open')}
 function updBal(){document.getElementById('balTxt').textContent=bal+' ₽';try{localStorage.setItem('bst_balance',String(bal))}catch(e){}}
@@ -1393,6 +1527,8 @@ function refreshAdminBadge(){
  const badge=document.getElementById('adminBadge');if(badge){badge.textContent=count>99?'99+':String(count);badge.style.display=count?'flex':'none';}
  return count;
 }
+async function checkBusterLocalDB(){const el=document.getElementById('busterLocalDbStatus');if(el)el.textContent='Проверяем IndexedDB…';try{const st=await window.busterLocalDB.status();if(!st.ok)throw new Error(st.error);if(el)el.textContent='Подключена и работает · записей: '+st.count+' · хранение на этом устройстве.';toast('Локальная база работает');}catch(e){if(el)el.textContent='Ошибка базы: '+e.message;toast('Не удалось проверить локальную базу');}}
+async function downloadBusterLocalDB(){try{const rows=await window.busterLocalDB.export();const payload={app:'BUSTER',type:'local-database-backup',createdAt:new Date().toISOString(),records:rows};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='BUSTER-local-database-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Резервная копия скачивается');}catch(e){toast('Ошибка экспорта базы: '+e.message);}}
 function renderAdminInfo(){let n=0;try{n=JSON.parse(localStorage.getItem('buster_coop_apps')||'[]').length}catch(e){}let orders=0,withdrawals=0,topups=0;try{orders=JSON.parse(localStorage.getItem('buster_purchase_requests')||'[]').filter(x=>x.status==='Новая').length;withdrawals=JSON.parse(localStorage.getItem('buster_withdraw_requests')||'[]').filter(x=>x.status==='Новая').length;topups=JSON.parse(localStorage.getItem('buster_topup_requests')||'[]').filter(x=>x.status==='Ожидает оплату').length}catch(e){}document.getElementById('adminInfo').textContent='Новых заявок на покупку: '+orders+'. Заявок на вывод: '+withdrawals+'. Заявок на пополнение: '+topups+'. Заявок на сотрудничество: '+n+'. Реальных скинов CS2 в каталоге: '+ITEMS.cs2.length.toLocaleString('ru-RU')+'. Других товаров: '+(ITEMS.pubg.length+ITEMS.standoff2.length)+'.';refreshAdminBadge();}
 
 try{const params=new URLSearchParams(location.search);const refCode=params.get('ref');if(refCode&&!localStorage.getItem('buster_referral_used')&&refCode.toUpperCase()!==localStorage.getItem('buster_referral_code'))localStorage.setItem('buster_referral_used',refCode.toUpperCase())}catch(e){}
